@@ -28,6 +28,10 @@ app.state.budget = Budget()
 app.state.registry = Registry()
 app.mount("/static", StaticFiles(directory=STATIC), name="static")
 
+from api.outreach_routes import setup as setup_outreach  # noqa: E402
+
+setup_outreach(app)
+
 
 class RunRequest(BaseModel):
     lead_row: int | None = Field(default=None, ge=2)
@@ -177,3 +181,14 @@ def config():
 @app.get("/")
 def index():
     return FileResponse(STATIC / "index.html")
+
+
+@app.get("/outreach")
+def outreach_page():
+    return FileResponse(STATIC / "outreach.html")
+
+
+@app.get("/demo-site")
+def demo_site():
+    """A fake tenant website with a contact form, used for the demo and the E2E tests."""
+    return FileResponse(STATIC / "demo-site.html")

@@ -1,0 +1,48 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Six Flow Nursing — Contact</title>
+<style>
+  body{margin:0;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif;color:#1b1b1b;background:#fff}
+  header{padding:18px 32px;border-bottom:1px solid #eee;display:flex;justify-content:space-between;align-items:center}
+  header b{font-size:18px}header nav a{margin-left:18px;color:#555;text-decoration:none;font-size:14px}
+  main{max-width:960px;margin:0 auto;padding:48px 24px;display:grid;grid-template-columns:1fr 1fr;gap:48px}
+  h1{font-size:40px;line-height:1.05;margin:0 0 12px;letter-spacing:-.02em}p{color:#555;line-height:1.5}
+  form{border:1px solid #e6e6e6;border-radius:14px;padding:24px;box-shadow:0 10px 30px rgba(0,0,0,.05)}
+  label{display:block;font-size:13px;color:#333;margin:12px 0 4px}input,textarea{width:100%;box-sizing:border-box;padding:10px 12px;border:1px solid #d9d9d9;border-radius:8px;font:inherit}
+  button[type=submit]{margin-top:16px;background:#1b1b1b;color:#fff;border:0;padding:12px 18px;border-radius:999px;font-weight:600;cursor:pointer}
+  .hp{position:absolute;left:-9999px}
+  .note{font-size:12px;color:#888;margin-top:16px}
+  @media(max-width:760px){main{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+<header><b>Six Flow Nursing</b><nav><a href="#">Jobs</a><a href="#">About</a><a href="#">Contact</a></nav></header>
+<main>
+  <section>
+    <h1>Talk to a recruiter about your next nursing contract.</h1>
+    <p>Travel, per-diem and permanent roles across the US. Fill in the form and a consultant will call you back, usually within a minute.</p>
+    <p class="note">This page is a demo tenant site. The widget below is loaded by a single script tag.</p>
+  </section>
+  <form id="contact" onsubmit="event.preventDefault(); document.getElementById('sent').textContent='Form submitted to the site backend (demo).';">
+    <label for="fname">Your name</label><input id="fname" name="name" placeholder="Jane Doe" required>
+    <label for="fphone">Phone number</label><input id="fphone" name="phone" type="tel" placeholder="+1 555 010 0099" required>
+    <label for="femail">Email</label><input id="femail" name="email" type="email" placeholder="jane@example.com">
+    <label for="fmsg">What are you looking for?</label><textarea id="fmsg" name="message" rows="3" placeholder="ICU, day shift, Denver…"></textarea>
+    <input class="hp" name="website" tabindex="-1" autocomplete="off">
+    <button type="submit">Send message</button>
+    <div id="sent" class="note"></div>
+  </form>
+</main>
+<script>
+  // A real tenant pastes one tag: <script src="HOST/static/outreach.js" data-key="pk_..." async><\/script>
+  // This demo page looks the demo tenant's key up first, then adds exactly that tag.
+  fetch("/v1/demo-key").then(r => r.json()).then(d => {
+    const s = document.createElement("script"); s.src = "/static/outreach.js"; s.setAttribute("data-key", d.public_key); s.async = true;
+    document.body.appendChild(s);
+  });
+</script>
+</body>
+</html>

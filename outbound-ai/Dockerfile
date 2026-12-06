@@ -13,6 +13,7 @@ WORKDIR /app
 COPY --from=builder /app/.venv /app/.venv
 COPY agent ./agent
 COPY api ./api
+COPY outreach ./outreach
 COPY fixtures ./fixtures
 COPY config.yaml ./
 

@@ -1,0 +1,121 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Outreach</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@400;500;600&family=Instrument+Serif:ital@1&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/static/app.css">
+<link rel="stylesheet" href="/static/outreach.css">
+</head>
+<body>
+<header class="top">
+  <div class="brand">Outreach<span class="ast">*</span> <span class="muted sub">by Voice Flow <em>Agent</em></span></div>
+  <div class="badges mono">
+    <span class="badge" id="mode-badge" data-mode="MOCK">MOCK</span>
+    <span class="badge" id="nlp-badge">nlp=mock</span>
+    <span class="badge" id="tenant-badge">tenant=—</span>
+  </div>
+  <div class="right mono">
+    <span class="budget"><span id="budget-remaining">$4.000</span> remaining</span>
+    <a class="muted" href="/">voice flow →</a>
+  </div>
+</header>
+
+<main>
+<section class="hero">
+  <div class="hero-copy">
+    <div class="kicker mono">00 — EMBEDDABLE AI RECEPTIONIST</div>
+    <h1>They fill the form. <em>Sarah</em> calls back in 20 seconds.</h1>
+    <p class="lede">One script tag on any contact page. It finds the form, marks it <b>Powered by Outreach</b>,
+      and the moment a visitor submits, your AI receptionist texts them and calls, following a flow you describe
+      in plain English.</p>
+    <div class="hero-actions">
+      <a class="btn primary" href="/demo-site" target="_blank" rel="noopener">Open demo site →</a>
+      <button class="btn" id="copy-snippet">Copy script tag</button>
+      <button class="btn ghost" id="new-tenant">New tenant</button>
+    </div>
+  </div>
+  <div class="callbox">
+    <div class="callbox-tabs mono"><span class="tab active" data-tab="install">INSTALL</span><span class="tab" data-tab="tenant">TENANT</span></div>
+    <div class="stage" data-stage="install">
+      <h2>Install</h2>
+      <p class="muted">Paste before <span class="mono">&lt;/body&gt;</span> on your contact page. That's the whole integration.</p>
+      <pre class="mono snippet" id="snippet">loading…</pre>
+      <p class="muted small">Detected forms get a <span class="mono">Call me now</span> button and the Outreach mark. Native submit still works.</p>
+    </div>
+    <div class="stage hidden" data-stage="tenant">
+      <h2>Tenant</h2>
+      <label>Company<input id="t-company" class="mono" disabled></label>
+      <label>Receptionist name<input id="t-agent" class="mono"></label>
+      <label>What you offer (one line)<input id="t-offer" class="mono" placeholder="the nursing opportunity you asked about"></label>
+      <label>Allowed origins (comma separated, empty = any)<input id="t-origins" class="mono" placeholder="example.com, www.example.com"></label>
+      <div class="stage-foot"><button class="btn primary" id="t-save">Save</button><span class="mono muted" id="t-msg"></span></div>
+    </div>
+  </div>
+</section>
+
+<section class="sec">
+  <div class="sec-head mono">01 — CALL FLOW <span class="muted" id="flow-sub">describe it, we compile it</span></div>
+  <div class="flowgrid">
+    <div class="flow-left">
+      <label class="mono muted">WHAT SHOULD THE CALL DO?</label>
+      <textarea id="flow-desc" rows="6" placeholder="Call back nursing leads who filled the contact form. Confirm it's a good time, ask what role and shift they want, ask about pricing expectations, offer to book a 15 minute call with a recruiter. If they ask something you can't answer, have a specialist call them back."></textarea>
+      <div class="row">
+        <button class="btn primary" id="compile">Compile flow →</button>
+        <span class="mono muted" id="flow-version">no flow yet</span>
+      </div>
+      <label class="mono muted" style="margin-top:18px">CHANGE IT IN PLAIN ENGLISH</label>
+      <input id="flow-edit" class="mono" placeholder='e.g. add a question "Which shift do you prefer?" after ask_need'>
+      <div class="row">
+        <button class="btn" id="apply-edit" disabled>Apply edit</button>
+        <select id="versions" class="mono"></select>
+        <button class="btn ghost" id="restore" disabled>Restore</button>
+      </div>
+      <div class="issues mono" id="flow-issues"></div>
+    </div>
+    <div class="flow-right">
+      <div class="chart-head mono"><span id="chart-title">FLOWCHART</span><span class="muted" id="chart-meta"></span></div>
+      <div class="chart" id="chart"><div class="empty mono muted">compile a flow to see the chart</div></div>
+      <pre class="mono node-detail hidden" id="node-detail"></pre>
+    </div>
+  </div>
+</section>
+
+<section class="sec workbench">
+  <div class="trace-col">
+    <div class="sec-head mono">02 — TEST MODE <span class="muted" id="test-sub">○ IDLE</span></div>
+    <div class="row">
+      <select id="persona" class="mono"><option value="">All personas (suite)</option></select>
+      <button class="btn primary" id="run-test" disabled>Run test ▶</button>
+      <input id="fix" class="mono grow" placeholder="something wrong? say how to fix it…">
+      <button class="btn" id="apply-fix" disabled>Fix</button>
+    </div>
+    <div id="test-results" class="results"></div>
+  </div>
+  <aside class="instr">
+    <div class="sec-head mono">03 — INSTRUMENTATION</div>
+    <dl class="kv mono">
+      <dt>TENANT_ID</dt><dd id="i-tenant">—</dd>
+      <dt>PUBLIC_KEY</dt><dd id="i-key">—</dd>
+      <dt>FLOW_VERSION</dt><dd id="i-flow">—</dd>
+      <dt>NODES</dt><dd id="i-nodes">0</dd>
+      <dt>COMPILER</dt><dd id="i-compiler">mock</dd>
+      <dt>LAST_TEST</dt><dd id="i-test">—</dd>
+      <dt>COVERAGE</dt><dd id="i-cov">—</dd>
+      <dt>LEADS</dt><dd id="i-leads">0</dd>
+      <dt>CALLBACK_WAIT</dt><dd id="i-wait">—</dd>
+    </dl>
+  </aside>
+</section>
+
+<section class="sec">
+  <div class="sec-head mono">04 — LEADS INBOX <span class="muted"><label><input type="checkbox" id="auto" checked> live</label></span></div>
+  <table class="leads mono" id="leads-table"><thead><tr><th>when</th><th>name</th><th>phone</th><th>page</th><th>status</th><th>outcome</th><th>run</th></tr></thead><tbody></tbody></table>
+  <div class="lanes" id="lanes" data-count="1" style="margin-top:14px"><div class="lane" data-lane="0"><div class="lane-head mono"><span class="lane-id">select a lead to watch its trace</span><span class="lane-status" data-state="idle">○ IDLE</span></div><ol class="timeline"></ol></div></div>
+</section>
+</main>
+<script src="/static/workbench.js"></script>
+</body>
+</html>

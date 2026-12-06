@@ -25,7 +25,7 @@ def _free_port() -> int:
 def server(tmp_path_factory):
     port = _free_port()
     env = {**os.environ, "SERVICE_PROVIDER": "mock", "SHEETS_PROVIDER": "fixture", "WAIT_SECONDS_MOCK": "1.5",
-           "DEMO_KEY": "", "SPEND_FILE": str(tmp_path_factory.mktemp("spend") / "spend.json")}
+           "DEMO_KEY": "", "OUTREACH_DB": str(tmp_path_factory.mktemp("db") / "o.sqlite3"), "OUTREACH_WAIT_MOCK": "1", "SPEND_FILE": str(tmp_path_factory.mktemp("spend") / "spend.json")}
     proc = subprocess.Popen([sys.executable, "-m", "uvicorn", "api.main:app", "--port", str(port),
                              "--host", "127.0.0.1", "--log-level", "warning"], cwd=ROOT, env=env)
     url = f"http://127.0.0.1:{port}"

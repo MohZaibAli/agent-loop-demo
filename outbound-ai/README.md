@@ -8,6 +8,30 @@ https://outbound-ai.up.railway.app
 FETCH_SHEETS → FILTER_LEADS → SEND_SMS → WAIT → RETELL_CALL → UPDATE_SHEET
 ```
 
+## Outreach: embeddable AI receptionist
+
+`/outreach` is the tenant workbench, `/demo-site` is a fake customer site. A tenant pastes one tag:
+
+```html
+<script src="https://outbound-ai.up.railway.app/static/outreach.js" data-key="pk_..." async></script>
+```
+
+The tag finds forms with a phone field, adds a **Call me now** button and the Outreach mark, and on submit posts
+the lead to `POST /v1/leads`. The receptionist texts, waits, calls (Retell, with the tenant's call flow injected
+as `call_script`), and the widget shows live status. Anything the call cannot settle becomes a queued
+**second call** (`status=queued_second_call`, linked by `parent_id`). Live call outcomes arrive on
+`POST /v1/webhooks/retell` (HMAC-verified with `RETELL_WEBHOOK_SECRET`).
+
+Call flows are written in plain English, compiled to a graph (`outreach/flow.py`), drawn as a flowchart,
+edited in plain English, and run in **test mode** against four caller personas (`outreach/simulator.py`).
+`NLP_PROVIDER=claude` + `ANTHROPIC_API_KEY` compiles with `claude-opus-5-5` structured output; the default
+`mock` compiler is deterministic and needs no key.
+
+Security: per-tenant public key (widget) and secret (workbench, header `X-Tenant-Secret`), optional origin
+allow-list, honeypot field, per-IP and per-tenant rate limits, repeat-number guard, input sanitising,
+`ADMIN_KEY` to gate tenant creation. Data lives in SQLite at `OUTREACH_DB` (`/data/outreach.sqlite3` on Railway).
+The seeded demo tenant `tn_demo` uses `OUTREACH_DEMO_SECRET` (default `sk_demo_sixflow`, change it in production).
+
 ## Safety rules
 
 - Everything defaults to `SERVICE_PROVIDER=mock`. Tests, CI, Docker and every UI action never send a real
@@ -57,7 +81,7 @@ for batch runs, and a sticky instrumentation panel. Press `r` `r` outside an inp
 ```bash
 uv sync --group dev
 cp .env.example .env
-make test          # unit + api + playwright e2e, all mock (screenshots in tests/e2e/screenshots/)
+make test          # 87 unit/api + 10 playwright e2e, all mock (screenshots in tests/e2e/screenshots/)
 make run           # http://localhost:8000
 ```
 

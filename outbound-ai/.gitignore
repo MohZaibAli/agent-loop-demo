@@ -6,3 +6,4 @@ __pycache__/
 .pytest_cache/
 tests/e2e/screenshots/*.png
 service-account*.json
+data/outreach.sqlite3*
