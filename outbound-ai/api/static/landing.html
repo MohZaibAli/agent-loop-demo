@@ -1,0 +1,287 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Outreach</title>
+<meta name="description" content="Outreach turns your existing contact form into an AI receptionist that calls the lead back in seconds. One script tag. No form rebuild.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,400;12..96,500;12..96,600;12..96,700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+:root{--ink:#0F1626;--page:#fff;--chalk:#F2F4F7;--line:#DDE2EA;--muted:#626B7A;--ring:#15B37A;--hold:#F2A516;--ring-soft:#E3F7EE;--hold-soft:#FFF4DE}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{margin:0;background:var(--page);color:var(--ink);font-family:"Bricolage Grotesque",system-ui,sans-serif;font-size:17px;line-height:1.5;-webkit-font-smoothing:antialiased}
+a{color:inherit}
+h1,h2,h3{margin:0;font-weight:600;letter-spacing:-.025em;line-height:1.05}
+h1{font-size:clamp(40px,5.6vw,72px);font-variation-settings:"opsz" 96}
+h2{font-size:clamp(30px,3.6vw,46px);font-variation-settings:"opsz" 96}
+h3{font-size:22px}
+p{margin:0}
+.wrap{max-width:1180px;margin:0 auto;padding:0 24px}
+.mono{font-family:"JetBrains Mono",monospace}
+:focus-visible{outline:3px solid var(--ring);outline-offset:3px}
+
+/* nav */
+nav{display:flex;align-items:center;justify-content:space-between;padding:22px 0}
+.logo{font-weight:700;font-size:22px;letter-spacing:-.02em;text-decoration:none;display:flex;align-items:center;gap:8px}
+.logo i{width:10px;height:10px;border-radius:50%;background:var(--ring);display:inline-block}
+nav .links{display:flex;gap:28px;align-items:center;font-size:15px}
+nav .links a{text-decoration:none;color:var(--muted)}
+nav .links a:hover{color:var(--ink)}
+.btn{display:inline-flex;align-items:center;gap:8px;padding:12px 20px;border-radius:12px;background:var(--ink);color:#fff;text-decoration:none;font-weight:600;font-size:16px;border:1px solid var(--ink);cursor:pointer;font-family:inherit}
+.btn:hover{background:#1c2740}
+.btn.light{background:#fff;color:var(--ink)}
+.btn.light:hover{background:var(--chalk)}
+.btn.sm{padding:9px 14px;font-size:14px;border-radius:10px}
+
+/* hero */
+.hero{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,.85fr);gap:56px;align-items:start;padding:40px 0 72px}
+.hero .lead{font-size:20px;color:var(--muted);max-width:34em;margin:22px 0 32px}
+.hero h1 span{display:block}
+.hero h1 .sec{color:var(--ring)}
+.demo{border:1px solid var(--line);border-radius:20px;padding:26px;background:#fff;max-width:520px}
+.demo h3{margin-bottom:4px}
+.demo .hint{color:var(--muted);font-size:15px;margin-bottom:16px}
+.demo label{display:block;font-size:14px;font-weight:500;margin:12px 0 6px}
+.demo input,.demo textarea{width:100%;font:inherit;font-size:16px;padding:12px 14px;border:1px solid var(--line);border-radius:10px;background:#fff;color:var(--ink)}
+.demo input:focus,.demo textarea:focus{border-color:var(--ink);outline:none}
+.demo .hp{position:absolute;left:-9999px}
+.demo .foot{display:flex;align-items:center;gap:14px;margin-top:18px;flex-wrap:wrap}
+.demo .foot small{color:var(--muted);font-size:13px}
+.demo .or-wrap{margin-top:14px}
+
+/* phone column */
+.phone{position:sticky;top:24px;border-radius:28px;background:var(--ink);color:#fff;padding:28px 26px 26px;min-height:560px;display:flex;flex-direction:column}
+.phone .top{display:flex;justify-content:space-between;align-items:baseline;color:#A7B0C0;font-size:14px}
+.clock{font-size:clamp(64px,7vw,96px);font-weight:600;letter-spacing:-.04em;line-height:1;margin:18px 0 4px;font-variant-numeric:tabular-nums}
+.clock small{font-size:22px;color:#A7B0C0;letter-spacing:0;margin-left:6px;font-weight:500}
+.clock-cap{color:#A7B0C0;font-size:15px;min-height:22px}
+.steps{list-style:none;margin:30px 0 0;padding:0;display:flex;flex-direction:column;gap:0}
+.steps li{display:grid;grid-template-columns:28px 1fr auto;gap:12px;align-items:center;padding:14px 0;border-top:1px solid rgba(255,255,255,.1);color:#A7B0C0}
+.steps li:last-child{border-bottom:1px solid rgba(255,255,255,.1)}
+.steps li i{width:12px;height:12px;border-radius:50%;border:2px solid #3B4659;display:block;justify-self:center}
+.steps li .t{font-size:17px}
+.steps li .s{font-size:13px;font-variant-numeric:tabular-nums;color:#6E7A8F}
+.steps li.on{color:#fff}
+.steps li.on i{border-color:var(--hold);background:var(--hold)}
+.steps li.done i{border-color:var(--ring);background:var(--ring)}
+.steps li.done{color:#fff}
+.steps li.ring i{border-color:var(--ring);background:var(--ring);box-shadow:0 0 0 0 rgba(21,179,122,.6)}
+@media (prefers-reduced-motion:no-preference){.steps li.ring i{animation:ring 1.2s infinite}@keyframes ring{to{box-shadow:0 0 0 12px rgba(21,179,122,0)}}}
+.phone .note{margin-top:auto;padding-top:22px;color:#A7B0C0;font-size:14px}
+.phone .note b{color:#fff;font-weight:600}
+
+/* sections */
+section{padding:72px 0;border-top:1px solid var(--line)}
+.sub{color:var(--muted);font-size:19px;max-width:36em;margin-top:14px}
+.how{display:grid;grid-template-columns:repeat(4,1fr);gap:28px;margin-top:44px}
+.how .step{counter-increment:s}
+.how .num{font-size:14px;color:var(--muted);font-variant-numeric:tabular-nums;margin-bottom:10px}
+.how h3{margin-bottom:8px}
+.how p{color:var(--muted);font-size:16px}
+.tag{margin-top:18px;background:var(--ink);color:#DDE2EA;border-radius:12px;padding:16px 18px;font-size:13.5px;white-space:pre-wrap;word-break:break-all;line-height:1.55}
+.tag em{color:var(--ring);font-style:normal}
+
+.call{display:grid;grid-template-columns:minmax(0,.9fr) minmax(0,1.1fr);gap:56px;align-items:start}
+.bubbles{display:flex;flex-direction:column;gap:10px;margin-top:8px}
+.b{max-width:85%;padding:12px 16px;border-radius:18px;font-size:16px;line-height:1.4}
+.b.agent{background:var(--chalk);border-bottom-left-radius:6px;align-self:flex-start}
+.b.caller{background:var(--ink);color:#fff;border-bottom-right-radius:6px;align-self:flex-end}
+.b.sys{align-self:center;background:transparent;color:var(--muted);font-size:14px;padding:4px 0}
+.flowpill{display:inline-flex;gap:6px;align-items:center;background:var(--ring-soft);color:#0B6B47;border-radius:999px;padding:6px 12px;font-size:14px;font-weight:500;margin-top:18px}
+
+table{width:100%;border-collapse:collapse;margin-top:36px;font-size:16px}
+th,td{text-align:left;padding:16px 12px;border-bottom:1px solid var(--line);vertical-align:top}
+th{font-weight:500;color:var(--muted);font-size:14px}
+td:first-child{font-weight:500;width:34%}
+td .y{color:#0B6B47;font-weight:600}td .n{color:var(--muted)}
+.cmp-note{color:var(--muted);font-size:14px;margin-top:12px}
+
+.plans{display:grid;grid-template-columns:1fr 1fr;gap:24px;margin-top:40px;max-width:900px}
+.plan{border:1px solid var(--line);border-radius:20px;padding:28px}
+.plan.ag{border-color:var(--ink)}
+.plan .price{font-size:44px;font-weight:600;letter-spacing:-.03em;margin:10px 0 2px}
+.plan .price small{font-size:16px;color:var(--muted);letter-spacing:0;font-weight:400}
+.plan ul{margin:18px 0 22px;padding-left:18px;color:var(--muted);line-height:1.7}
+.plan ul li::marker{color:var(--ring)}
+
+.install{background:var(--ink);color:#fff;border-radius:28px;padding:56px 48px;display:grid;grid-template-columns:1fr 1fr;gap:40px;align-items:center}
+.install h2{color:#fff}
+.install p{color:#A7B0C0;margin-top:12px;font-size:18px}
+.install .tag{background:#1A2437;margin-top:0}
+.install .acts{display:flex;gap:12px;margin-top:18px;flex-wrap:wrap}
+footer{padding:40px 0 60px;color:var(--muted);font-size:14px;display:flex;justify-content:space-between;flex-wrap:wrap;gap:12px}
+
+@media (max-width:980px){
+  .hero{grid-template-columns:1fr;gap:28px;padding-top:20px}
+  .phone{position:static;min-height:0}
+  .how{grid-template-columns:1fr 1fr}
+  .call,.install{grid-template-columns:1fr}
+  .install{padding:36px 24px}
+  nav .links a:not(.btn){display:none}
+}
+@media (max-width:560px){.how,.plans{grid-template-columns:1fr}.clock{font-size:56px}}
+</style>
+</head>
+<body>
+<div class="wrap">
+<nav>
+  <a class="logo" href="/outreach/site"><i></i>Outreach</a>
+  <div class="links">
+    <a href="#how">How it works</a><a href="#call">Sample call</a><a href="#compare">Compare</a><a href="#pricing">Pricing</a>
+    <a class="btn sm" href="/outreach">Open workbench</a>
+  </div>
+</nav>
+
+<section class="hero" style="border-top:0">
+  <div>
+    <h1><span>Your lead clicks send.</span><span class="sec" id="h-sec">Their phone rings in 20 seconds.</span></h1>
+    <p class="lead">Outreach turns the contact form you already have into an AI receptionist. It texts the lead, calls them, follows the script you wrote in plain English, and books the next step. One script tag. No form rebuild.</p>
+
+    <form class="demo" id="demo" autocomplete="off" onsubmit="event.preventDefault()">
+      <h3>Try it on this page</h3>
+      <p class="hint">This is a real Outreach form. In demo mode the call is simulated, your number is not dialed and nothing is stored beyond this demo.</p>
+      <label for="d-name">Your name</label><input id="d-name" name="name" placeholder="Alex Rivera" required>
+      <label for="d-phone">Phone number</label><input id="d-phone" name="phone" type="tel" placeholder="+1 555 010 0099" required>
+      <label for="d-msg">What are you looking for?</label><textarea id="d-msg" name="message" rows="2" placeholder="A quote for a 3-bed clean, next Tuesday"></textarea>
+      <input class="hp" name="website" tabindex="-1">
+      <div class="foot"><button class="btn" type="submit" id="d-send">Send message</button><small>Watch the right side as it runs.</small></div>
+    </form>
+  </div>
+
+  <aside class="phone" aria-live="polite">
+    <div class="top"><span>Live status</span><span id="ph-mode">demo mode</span></div>
+    <div class="clock"><span id="clock">0.0</span><small>s</small></div>
+    <div class="clock-cap" id="clock-cap">seconds since you clicked send</div>
+    <ol class="steps" id="steps">
+      <li data-k="received"><i></i><span class="t">Lead received</span><span class="s"></span></li>
+      <li data-k="sms_sent"><i></i><span class="t">Text sent: “Sarah will call you in a moment”</span><span class="s"></span></li>
+      <li data-k="calling"><i></i><span class="t">Phone ringing</span><span class="s"></span></li>
+      <li data-k="done"><i></i><span class="t">Call finished, next step booked</span><span class="s"></span></li>
+    </ol>
+    <p class="note" id="ph-note">Fill in the form to see every step, with timings, as it happens.</p>
+  </aside>
+</section>
+
+<section id="how">
+  <h2>Live in an afternoon, not a quarter.</h2>
+  <p class="sub">Four steps, in this order. The last one is pasting a line of HTML.</p>
+  <div class="how">
+    <div class="step"><div class="num">1</div><h3>Describe the call</h3><p>“Call back anyone who asks about pricing, confirm what they need, offer two slots with a specialist.” That is the whole spec.</p></div>
+    <div class="step"><div class="num">2</div><h3>See it as a flowchart</h3><p>Outreach compiles your words into a call flow you can read. Change it by typing another sentence.</p></div>
+    <div class="step"><div class="num">3</div><h3>Test it before anyone hears it</h3><p>Four kinds of callers run through the flow: eager, busy, hesitant, confusing. Dead ends show up here, not on a customer.</p></div>
+    <div class="step"><div class="num">4</div><h3>Paste one tag</h3><p>It finds your form, adds a “Call me now” button and the Outreach mark, and keeps your form working exactly as before.</p>
+      <div class="tag mono">&lt;script src="<em id="tag-host">https://outbound-ai.up.railway.app</em>/static/outreach.js"<br>  data-key="<em>pk_your_key</em>" async&gt;&lt;/script&gt;</div></div>
+  </div>
+</section>
+
+<section id="call">
+  <div class="call">
+    <div>
+      <h2>What the lead hears.</h2>
+      <p class="sub">A short, specific call. Sarah knows what they typed into your form and gets to the point. Anything she cannot settle becomes a second call from a person, scheduled on the spot.</p>
+      <span class="flowpill">● Compiled from 3 sentences in the workbench</span>
+    </div>
+    <div class="bubbles">
+      <div class="b sys">Form submitted 11:42:08 · text sent 11:42:09 · ringing 11:42:24</div>
+      <div class="b agent">Hi Alex, this is Sarah from Six Flow Nursing. You just reached out on our website, so I'm calling right back. Is now a good moment?</div>
+      <div class="b caller">Sure, I've got a couple of minutes.</div>
+      <div class="b agent">Great. Tell me a little about the role and shift you're after so I can point you to the right person.</div>
+      <div class="b caller">ICU, days, ideally around Denver.</div>
+      <div class="b agent">Would you like to book a time with a specialist this week?</div>
+      <div class="b caller">Yes.</div>
+      <div class="b agent">I have tomorrow at 10am or Thursday at 2pm. Which works better?</div>
+      <div class="b caller">Tomorrow at 10.</div>
+      <div class="b agent">You're booked. You'll get a text confirmation in a moment. Thanks for reaching out, talk soon.</div>
+      <div class="b sys">Sheet updated · Call Made = true · 11:43:51</div>
+    </div>
+  </div>
+</section>
+
+<section id="compare">
+  <h2>What you get that a callback widget doesn't.</h2>
+  <p class="sub">An honest comparison. Callback widgets are good at ringing a phone. They stop there.</p>
+  <table>
+    <thead><tr><th></th><th>Typical callback widget</th><th>Outreach</th></tr></thead>
+    <tbody>
+      <tr><td>Install</td><td>Add their widget, often replace your form</td><td class="y">One tag on the form you have</td></tr>
+      <tr><td>Who talks to the lead</td><td>Rings your staff, hopes someone is free</td><td class="y">An AI receptionist, every time, within seconds</td></tr>
+      <tr><td>Call script</td><td>None, or a prompt box</td><td class="y">Written in plain English, shown as a flowchart, versioned</td></tr>
+      <tr><td>Testing</td><td>Call yourself and listen</td><td class="y">Four caller personas run the flow before it goes live</td></tr>
+      <tr><td>When the AI can't answer</td><td class="n">Call ends</td><td class="y">A second call with a specialist is scheduled on the spot</td></tr>
+      <tr><td>What the visitor sees</td><td>“Thanks, we'll call you”</td><td class="y">Live status: text sent, ringing, booked</td></tr>
+      <tr><td>Record of the call</td><td class="n">Varies</td><td class="y">Outcome written back to your sheet or CRM</td></tr>
+    </tbody>
+  </table>
+  <p class="cmp-note">The voice and phone lines are standard providers. The difference is what happens around the call.</p>
+</section>
+
+<section id="pricing">
+  <h2>Pricing that fits how agencies resell.</h2>
+  <p class="sub">Per site, so you can put it on every client. Calls are billed at provider cost plus a flat margin, shown on every call in the workbench.</p>
+  <div class="plans">
+    <div class="plan"><h3>Single site</h3><div class="price">$49<small> / month</small></div><p style="color:var(--muted)">One website, one receptionist.</p>
+      <ul><li>Unlimited form submissions</li><li>Plain-English call flow with test mode</li><li>Second-call scheduling</li><li>Calls at cost + $0.10/min</li></ul>
+      <a class="btn light" href="/outreach">Start with the demo tenant</a></div>
+    <div class="plan ag"><h3>Agency</h3><div class="price">$199<small> / month</small></div><p style="color:var(--muted)">Up to 15 client sites, your brand on the mark.</p>
+      <ul><li>Everything in Single site</li><li>Client sub-tenants and secrets</li><li>White-label mark and SMS sender name</li><li>Per-client conversion report</li></ul>
+      <a class="btn" href="mailto:hello@example.com?subject=Outreach%20agency%20plan">Talk to us</a></div>
+  </div>
+</section>
+
+<section>
+  <div class="install">
+    <div><h2>Put it on your contact page tonight.</h2><p>Open the workbench, copy your tag, paste it before the closing body tag. Your form keeps working. Your leads start getting called.</p>
+      <div class="acts"><a class="btn light" href="/outreach">Open workbench</a><a class="btn" style="background:transparent;border-color:#3B4659" href="/demo-site">See a demo site</a></div></div>
+    <div class="tag mono">&lt;script<br>  src="<em>https://outbound-ai.up.railway.app</em>/static/outreach.js"<br>  data-key="<em>pk_your_key</em>"<br>  async&gt;<br>&lt;/script&gt;</div>
+  </div>
+</section>
+
+<footer><span>Outreach · an AI receptionist for the form you already have</span><span>Demo mode never dials. Real calls need your own Retell and Twilio keys.</span></footer>
+</div>
+
+<script>
+(function () {
+  var t0 = null, timer = null, times = {};
+  var clock = document.getElementById("clock"), cap = document.getElementById("clock-cap"), note = document.getElementById("ph-note");
+  var rows = {}; document.querySelectorAll("#steps li").forEach(function (li) { rows[li.dataset.k] = li; });
+  var ORDER = ["received", "sms_sent", "calling", "done"];
+  function tick() { clock.textContent = ((Date.now() - t0) / 1000).toFixed(1); }
+  function mark(k, cls) {
+    var li = rows[k]; if (!li) return;
+    li.className = cls; var s = li.querySelector(".s");
+    if (!s.textContent) { times[k] = ((Date.now() - t0) / 1000).toFixed(1); s.textContent = times[k] + "s"; }
+  }
+  document.getElementById("demo").addEventListener("submit", function () {
+    var phone = document.getElementById("d-phone").value.replace(/\D/g, "");
+    if (phone.length < 7) return;
+    t0 = Date.now(); times = {}; clearInterval(timer); timer = setInterval(tick, 100);
+    ORDER.forEach(function (k) { rows[k].className = ""; rows[k].querySelector(".s").textContent = ""; });
+    cap.textContent = "seconds since you clicked send"; note.innerHTML = "Running against the live Outreach API in demo mode.";
+    mark("received", "on");
+  });
+  document.addEventListener("outreach:status", function (e) {
+    var st = e.detail.status; if (!t0) return;
+    if (st === "error") { clearInterval(timer); note.innerHTML = "<b>Could not start the demo.</b> Check the phone number and try again."; return; }
+    var idx = ORDER.indexOf(st === "escalated" || st === "failed" ? "done" : st);
+    ORDER.forEach(function (k, i) { if (i < idx) mark(k, "done"); });
+    if (st === "received") mark("received", "on");
+    if (st === "sms_sent") { mark("received", "done"); mark("sms_sent", "on"); }
+    if (st === "calling") { mark("sms_sent", "done"); mark("calling", "ring"); cap.textContent = "ringing"; }
+    if (st === "done" || st === "escalated" || st === "failed") {
+      mark("calling", "done"); mark("done", st === "done" ? "done" : "on"); clearInterval(timer); tick();
+      cap.textContent = "from send to " + (st === "done" ? "booked" : st === "escalated" ? "specialist callback scheduled" : "call failed");
+      note.innerHTML = "<b>Ringing at " + (times.calling || "?") + "s.</b> On a real site the text goes out at once and the call follows 15 seconds later, long enough to read the text and short enough that they are still on your page.";
+    }
+  });
+  // Load the real widget with the demo tenant's key, in form mode (no extra button inside the hero form).
+  fetch("/v1/demo-key").then(function (r) { return r.json(); }).then(function (d) {
+    var s = document.createElement("script"); s.src = "/static/outreach.js"; s.async = true;
+    s.setAttribute("data-key", d.public_key); s.setAttribute("data-mode", "form"); document.body.appendChild(s);
+    document.getElementById("tag-host").textContent = location.origin;
+  });
+})();
+</script>
+</body>
+</html>

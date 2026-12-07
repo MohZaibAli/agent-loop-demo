@@ -188,6 +188,11 @@ def outreach_page():
     return FileResponse(STATIC / "outreach.html")
 
 
+@app.get("/outreach/site")
+def outreach_landing():
+    return FileResponse(STATIC / "landing.html")
+
+
 @app.get("/demo-site")
 def demo_site():
     """A fake tenant website with a contact form, used for the demo and the E2E tests."""

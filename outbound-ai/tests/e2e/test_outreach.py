@@ -1,4 +1,6 @@
 """E2E: a tenant site with one script tag, and the Outreach workbench."""
+import re
+
 from playwright.sync_api import Page, expect
 
 from tests.e2e.conftest import SCREENSHOTS
@@ -61,4 +63,25 @@ def test_workbench_leads_inbox_shows_widget_lead(page: Page, server: str, browse
     expect(page.locator("#lanes .lane-status")).to_have_attribute("data-state", "complete", timeout=10_000)
     expect(page.locator('#lanes .node[data-step="RETELL_CALL"]')).to_be_visible()
     site.context.close()
+    assert page.console_errors == []
+
+
+def test_landing_page_live_demo_and_screenshots(page: Page, server: str, browser):
+    page.goto(server + "/outreach/site")
+    expect(page.locator("h1")).to_contain_text("Your lead clicks send.")
+    expect(page.locator("#tag-host")).to_have_text(server)
+    page.fill("#d-name", "Alex Rivera"); page.fill("#d-phone", "+1 555 010 0077"); page.fill("#d-msg", "quote for a 3-bed clean")
+    page.click("#d-send")
+    expect(page.locator('#steps li[data-k="received"]')).to_have_class("on")
+    expect(page.locator('#steps li[data-k="calling"]')).to_have_class(re.compile(r"^(ring|done)$"), timeout=15_000)
+    expect(page.locator('#steps li[data-k="done"]')).to_have_class("done", timeout=30_000)
+    expect(page.locator("#clock-cap")).to_contain_text("from send to booked")
+    expect(page.locator("#h-sec")).to_have_text("Their phone rings in 20 seconds.")
+    assert page.locator("#steps li .s").all_inner_texts()[2].endswith("s")
+    page.screenshot(path=str(SCREENSHOTS / "landing-1440.png"), full_page=True)
+    ctx = browser.new_context(viewport={"width": 390, "height": 844}, device_scale_factor=2, is_mobile=True)
+    m = ctx.new_page(); m.goto(server + "/outreach/site")
+    assert m.evaluate("document.documentElement.scrollWidth") <= 390
+    m.screenshot(path=str(SCREENSHOTS / "landing-390.png"), full_page=True)
+    ctx.close()
     assert page.console_errors == []

@@ -81,8 +81,9 @@
     show(status, "<b>Got it.</b> Sending your details…", "RECEIVED");
     var req = fetch(HOST + "/v1/leads", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(body), keepalive: true });
     req.then(function (r) { return r.json().then(function (j) { return { ok: r.ok, j: j }; }); }).then(function (res) {
-      if (!res.ok) { show(status, "<b>Hmm.</b> " + (res.j.detail || "Could not reach the receptionist."), "ERROR"); if (btn) btn.disabled = false; return; }
+      if (!res.ok) { emit(null, "error"); show(status, "<b>Hmm.</b> " + (res.j.detail || "Could not reach the receptionist."), "ERROR"); if (btn) btn.disabled = false; return; }
       var who = res.j.agent_name || "Our receptionist";
+      emit(res.j.id, "received");
       show(status, "<b>" + who + " is texting you now</b> and will call in a moment. Keep your phone nearby.", "SMS_SENT");
       poll(res.j.id, status, who, 0);
     }).catch(function () { show(status, "<b>Network hiccup.</b> We saved your details and will follow up.", "RETRY"); if (btn) btn.disabled = false; });
@@ -93,6 +94,7 @@
     setTimeout(function () {
       fetch(HOST + "/v1/leads/" + id).then(function (r) { return r.json(); }).then(function (l) {
         var step = STEP_TEXT[l.status] || l.status;
+        emit(id, l.status);
         if (l.status === "calling") show(status, "<b>" + who + " is calling you now.</b> Pick up when your phone rings.", step.toUpperCase());
         else if (l.status === "done") show(status, "<b>Thanks for talking with " + who + ".</b> You'll get a confirmation text.", step.toUpperCase());
         else if (l.status === "escalated") show(status, "<b>A specialist will call you back today.</b> " + who + " passed your question along.", step.toUpperCase());
@@ -102,6 +104,7 @@
       }).catch(function () { poll(id, status, who, n + 1); });
     }, 1500);
   }
+  function emit(id, st) { try { document.dispatchEvent(new CustomEvent("outreach:status", { detail: { id: id, status: st } })); } catch (e) {} }
   function show(status, html, step) {
     status.classList.add("on");
     var main = status.querySelector(".or-main"), st = status.querySelector(".or-step");

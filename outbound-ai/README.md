@@ -10,7 +10,7 @@ FETCH_SHEETS → FILTER_LEADS → SEND_SMS → WAIT → RETELL_CALL → UPDATE_S
 
 ## Outreach: embeddable AI receptionist
 
-`/outreach` is the tenant workbench, `/demo-site` is a fake customer site. A tenant pastes one tag:
+`/outreach/site` is the marketing page with a live demo, `/outreach` is the tenant workbench, `/demo-site` is a fake customer site. A tenant pastes one tag:
 
 ```html
 <script src="https://outbound-ai.up.railway.app/static/outreach.js" data-key="pk_..." async></script>
