@@ -16,6 +16,7 @@ DEMO = {"X-Tenant-Secret": "sk_demo_sixflow"}
 async def client(tmp_path, monkeypatch):
     from agent.budget import Budget
     from api import outreach_routes
+    from outreach import receptionist as outreach_routes_mod
     app.state.store = Store(str(tmp_path / "o.sqlite3"))
     app.state.store.create_tenant("Six Flow Nursing", tenant_id="tn_demo", secret="sk_demo_sixflow",
                                   brand={"company": "Six Flow Nursing", "agent_name": "Sarah"})

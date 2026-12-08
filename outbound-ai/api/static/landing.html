@@ -5,186 +5,310 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Outreach</title>
 <meta name="description" content="Outreach turns your existing contact form into an AI receptionist that calls the lead back in seconds. One script tag. No form rebuild.">
+<meta name="theme-color" content="#0B1020">
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,400;12..96,500;12..96,600;12..96,700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,400;12..96,500;12..96,600;12..96,700;12..96,800&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
 <style>
-:root{--ink:#0F1626;--page:#fff;--chalk:#F2F4F7;--line:#DDE2EA;--muted:#626B7A;--ring:#15B37A;--hold:#F2A516;--ring-soft:#E3F7EE;--hold-soft:#FFF4DE}
+:root{
+  --ink:#0B1020;--ink-2:#121A33;--page:#fff;--chalk:#F3F5F9;--line:#E1E5EC;--line-dark:rgba(255,255,255,.12);
+  --muted:#5F6878;--muted-dark:#98A2B8;--ring:#16C784;--ring-deep:#0E8F5F;--hold:#F5B82E;--ring-soft:#E6FAF1;
+  --ease-out:cubic-bezier(.23,1,.32,1);--ease-in-out:cubic-bezier(.77,0,.175,1);
+  --r-xl:28px;--r-lg:20px;--r-md:14px;--r-sm:10px;
+}
 *{box-sizing:border-box}
-html{scroll-behavior:smooth}
-body{margin:0;background:var(--page);color:var(--ink);font-family:"Bricolage Grotesque",system-ui,sans-serif;font-size:17px;line-height:1.5;-webkit-font-smoothing:antialiased}
+html{scroll-behavior:smooth;scroll-padding-top:80px}
+.skip{position:absolute;left:-9999px;top:12px;background:var(--ring);color:#06281B;padding:10px 14px;border-radius:999px;font-weight:600;z-index:50}.skip:focus{left:12px}
+body{margin:0;background:var(--page);color:var(--ink);font-family:"Bricolage Grotesque",system-ui,sans-serif;font-size:17px;line-height:1.5;-webkit-font-smoothing:antialiased;overflow-x:hidden}
 a{color:inherit}
-h1,h2,h3{margin:0;font-weight:600;letter-spacing:-.025em;line-height:1.05}
-h1{font-size:clamp(40px,5.6vw,72px);font-variation-settings:"opsz" 96}
-h2{font-size:clamp(30px,3.6vw,46px);font-variation-settings:"opsz" 96}
-h3{font-size:22px}
+h1,h2,h3{margin:0;font-weight:700;letter-spacing:-.03em;line-height:1;font-variation-settings:"opsz" 96}
+h1{font-size:clamp(44px,5.6vw,76px);font-weight:800;letter-spacing:-.04em}
+h2{font-size:clamp(32px,4vw,52px)}
+h3{font-size:21px;letter-spacing:-.015em;line-height:1.2;font-weight:600}
 p{margin:0}
-.wrap{max-width:1180px;margin:0 auto;padding:0 24px}
+.wrap{max-width:1200px;margin:0 auto;padding:0 24px}
 .mono{font-family:"JetBrains Mono",monospace}
-:focus-visible{outline:3px solid var(--ring);outline-offset:3px}
+:focus-visible{outline:3px solid var(--ring);outline-offset:3px;border-radius:4px}
+button,input,textarea{font:inherit}
+
+/* buttons */
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;padding:13px 22px;border-radius:999px;background:var(--ink);color:#fff;text-decoration:none;font-weight:600;font-size:16px;border:1px solid var(--ink);cursor:pointer;transition:transform 160ms var(--ease-out),background 160ms ease,border-color 160ms ease;white-space:nowrap}
+.btn:active{transform:scale(.97)}
+.btn.light{background:#fff;color:var(--ink);border-color:var(--line)}
+.btn.ghost{background:transparent;color:#fff;border-color:var(--line-dark)}
+.btn.green{background:var(--ring);border-color:var(--ring);color:#06281B}
+.btn.sm{padding:9px 16px;font-size:14px}
+@media (hover:hover) and (pointer:fine){.btn:hover{background:#1A2446}.btn.light:hover{background:var(--chalk)}.btn.ghost:hover{border-color:rgba(255,255,255,.35);background:rgba(255,255,255,.06)}.btn.green:hover{background:#19D48E}}
 
 /* nav */
-nav{display:flex;align-items:center;justify-content:space-between;padding:22px 0}
-.logo{font-weight:700;font-size:22px;letter-spacing:-.02em;text-decoration:none;display:flex;align-items:center;gap:8px}
-.logo i{width:10px;height:10px;border-radius:50%;background:var(--ring);display:inline-block}
-nav .links{display:flex;gap:28px;align-items:center;font-size:15px}
-nav .links a{text-decoration:none;color:var(--muted)}
-nav .links a:hover{color:var(--ink)}
-.btn{display:inline-flex;align-items:center;gap:8px;padding:12px 20px;border-radius:12px;background:var(--ink);color:#fff;text-decoration:none;font-weight:600;font-size:16px;border:1px solid var(--ink);cursor:pointer;font-family:inherit}
-.btn:hover{background:#1c2740}
-.btn.light{background:#fff;color:var(--ink)}
-.btn.light:hover{background:var(--chalk)}
-.btn.sm{padding:9px 14px;font-size:14px;border-radius:10px}
+.nav{position:sticky;top:0;z-index:20;backdrop-filter:saturate(1.4) blur(14px);-webkit-backdrop-filter:saturate(1.4) blur(14px);background:rgba(11,16,32,.85);border-bottom:1px solid var(--line-dark);color:#fff}
+.nav .wrap{display:flex;align-items:center;justify-content:space-between;height:64px}
+.logo{font-weight:700;font-size:21px;letter-spacing:-.02em;text-decoration:none;display:flex;align-items:center;gap:9px}
+.logo i{width:10px;height:10px;border-radius:50%;background:var(--ring);display:inline-block;box-shadow:0 0 0 4px rgba(22,199,132,.18)}
+.nav .links{display:flex;gap:26px;align-items:center;font-size:15px}
+.nav .links a{text-decoration:none;color:var(--muted-dark)}
+@media (hover:hover) and (pointer:fine){.nav .links a:hover{color:#fff}}
 
-/* hero */
-.hero{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,.85fr);gap:56px;align-items:start;padding:40px 0 72px}
-.hero .lead{font-size:20px;color:var(--muted);max-width:34em;margin:22px 0 32px}
-.hero h1 span{display:block}
-.hero h1 .sec{color:var(--ring)}
-.demo{border:1px solid var(--line);border-radius:20px;padding:26px;background:#fff;max-width:520px}
-.demo h3{margin-bottom:4px}
-.demo .hint{color:var(--muted);font-size:15px;margin-bottom:16px}
-.demo label{display:block;font-size:14px;font-weight:500;margin:12px 0 6px}
-.demo input,.demo textarea{width:100%;font:inherit;font-size:16px;padding:12px 14px;border:1px solid var(--line);border-radius:10px;background:#fff;color:var(--ink)}
-.demo input:focus,.demo textarea:focus{border-color:var(--ink);outline:none}
+/* hero stage */
+.stage{background:radial-gradient(1200px 600px at 70% 20%,#17224A 0%,var(--ink-2) 40%,var(--ink) 75%);color:#fff;position:relative;overflow:hidden}
+.stage::before{content:"";position:absolute;inset:0;background-image:linear-gradient(rgba(255,255,255,.035) 1px,transparent 1px),linear-gradient(90deg,rgba(255,255,255,.035) 1px,transparent 1px);background-size:48px 48px;mask-image:radial-gradient(900px 500px at 60% 30%,#000 30%,transparent 80%);pointer-events:none}
+.hero{position:relative;display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,.9fr);gap:48px;align-items:start;padding:56px 0 88px}
+.hero .copy .lede{font-size:20px;color:var(--muted-dark);max-width:32em;margin:26px 0 34px;line-height:1.5}
+.hero h1 .l2{color:var(--ring)}
+.kpi{display:flex;gap:28px;margin-top:34px;flex-wrap:wrap}
+.kpi div{border-left:1px solid var(--line-dark);padding-left:14px}
+.kpi b{display:block;font-size:26px;font-weight:700;letter-spacing:-.03em;line-height:1}
+.kpi span{font-size:13px;color:var(--muted-dark)}
+
+/* demo card */
+.demo{margin-top:34px;background:rgba(255,255,255,.06);border:1px solid var(--line-dark);border-radius:var(--r-lg);padding:22px;max-width:540px;backdrop-filter:blur(10px)}
+.demo h3{color:#fff;margin-bottom:4px}
+.demo .hint{color:var(--muted-dark);font-size:14px;margin-bottom:14px}
+.demo label{display:block;font-size:13px;color:#C8CFDD;margin:10px 0 6px}
+.demo input,.demo textarea{width:100%;font-size:16px;padding:12px 14px;border:1px solid var(--line-dark);border-radius:var(--r-sm);background:rgba(11,16,32,.55);color:#fff;transition:border-color 160ms ease,background 160ms ease}
+.demo input::placeholder,.demo textarea::placeholder{color:#6F7A90}
+.demo input:focus,.demo textarea:focus{border-color:var(--ring);outline:none;background:rgba(11,16,32,.8)}
 .demo .hp{position:absolute;left:-9999px}
-.demo .foot{display:flex;align-items:center;gap:14px;margin-top:18px;flex-wrap:wrap}
-.demo .foot small{color:var(--muted);font-size:13px}
-.demo .or-wrap{margin-top:14px}
+.demo .foot{display:flex;align-items:center;gap:14px;margin-top:16px;flex-wrap:wrap}
+.demo .foot small{color:var(--muted-dark);font-size:13px}
+.demo .or-wrap{margin-top:12px}
+.demo .or-status{background:rgba(255,255,255,.06);border-color:var(--line-dark);color:#fff}
+.demo .or-status .or-step{color:var(--muted-dark)}
+.demo .or-mark,.demo .or-mark a{color:var(--muted-dark)}
 
-/* phone column */
-.phone{position:sticky;top:24px;border-radius:28px;background:var(--ink);color:#fff;padding:28px 26px 26px;min-height:560px;display:flex;flex-direction:column}
-.phone .top{display:flex;justify-content:space-between;align-items:baseline;color:#A7B0C0;font-size:14px}
-.clock{font-size:clamp(64px,7vw,96px);font-weight:600;letter-spacing:-.04em;line-height:1;margin:18px 0 4px;font-variant-numeric:tabular-nums}
-.clock small{font-size:22px;color:#A7B0C0;letter-spacing:0;margin-left:6px;font-weight:500}
-.clock-cap{color:#A7B0C0;font-size:15px;min-height:22px}
-.steps{list-style:none;margin:30px 0 0;padding:0;display:flex;flex-direction:column;gap:0}
-.steps li{display:grid;grid-template-columns:28px 1fr auto;gap:12px;align-items:center;padding:14px 0;border-top:1px solid rgba(255,255,255,.1);color:#A7B0C0}
-.steps li:last-child{border-bottom:1px solid rgba(255,255,255,.1)}
-.steps li i{width:12px;height:12px;border-radius:50%;border:2px solid #3B4659;display:block;justify-self:center}
-.steps li .t{font-size:17px}
-.steps li .s{font-size:13px;font-variant-numeric:tabular-nums;color:#6E7A8F}
-.steps li.on{color:#fff}
+/* phone */
+.phone-wrap{position:relative;display:flex;justify-content:center;align-items:flex-start;min-height:620px;padding-top:8px}
+.rings{position:absolute;inset:0;display:grid;place-items:center;pointer-events:none}
+.rings i{position:absolute;width:360px;height:360px;border-radius:50%;border:1px solid rgba(22,199,132,.35);opacity:0;transform:scale(.6)}
+.phone-wrap.ringing .rings i{animation:ringout 2.4s var(--ease-out) infinite}
+.phone-wrap.ringing .rings i:nth-child(2){animation-delay:.8s}
+.phone-wrap.ringing .rings i:nth-child(3){animation-delay:1.6s}
+@keyframes ringout{0%{opacity:.9;transform:scale(.6)}100%{opacity:0;transform:scale(2.1)}}
+.glow{position:absolute;width:520px;height:520px;border-radius:50%;background:radial-gradient(circle,rgba(22,199,132,.25),transparent 60%);opacity:.35;transition:opacity 600ms ease;pointer-events:none}
+.phone-wrap.ringing .glow,.phone-wrap.done .glow{opacity:1}
+.phone{position:relative;width:min(380px,100%);border-radius:44px;background:#0A0E1C;border:1px solid rgba(255,255,255,.14);box-shadow:0 40px 120px rgba(0,0,0,.55),inset 0 0 0 6px #141B2E;padding:26px 24px 28px;color:#fff;min-height:580px;display:flex;flex-direction:column}
+.phone .notch{width:112px;height:28px;background:#000;border-radius:999px;margin:0 auto 20px}
+.phone .top{display:flex;justify-content:space-between;align-items:baseline;color:var(--muted-dark);font-size:13px}
+.clock{font-size:92px;font-weight:700;letter-spacing:-.05em;line-height:1;margin:16px 0 2px;font-variant-numeric:tabular-nums;font-variation-settings:"opsz" 96}
+.clock small{font-size:22px;color:var(--muted-dark);letter-spacing:0;margin-left:6px;font-weight:500}
+.clock-cap{color:var(--muted-dark);font-size:14px;min-height:21px}
+.steps{list-style:none;margin:26px 0 0;padding:0}
+.steps li{display:grid;grid-template-columns:22px 1fr auto;gap:12px;align-items:center;padding:13px 0;border-top:1px solid var(--line-dark);color:#7C879C;opacity:.55;transform:translateY(0);transition:opacity 220ms var(--ease-out),color 220ms ease,transform 220ms var(--ease-out)}
+.steps li:last-child{border-bottom:1px solid var(--line-dark)}
+.steps li i{width:12px;height:12px;border-radius:50%;border:2px solid #3B4659;display:block;justify-self:center;transition:background 220ms ease,border-color 220ms ease}
+.steps li .t{font-size:16px;line-height:1.3}
+.steps li .s{font-size:12px;font-variant-numeric:tabular-nums;color:#6E7A8F}
+.steps li.on,.steps li.ring,.steps li.done{color:#fff;opacity:1}
 .steps li.on i{border-color:var(--hold);background:var(--hold)}
+.steps li.ring i{border-color:var(--ring);background:var(--ring);box-shadow:0 0 0 0 rgba(22,199,132,.6)}
 .steps li.done i{border-color:var(--ring);background:var(--ring)}
-.steps li.done{color:#fff}
-.steps li.ring i{border-color:var(--ring);background:var(--ring);box-shadow:0 0 0 0 rgba(21,179,122,.6)}
-@media (prefers-reduced-motion:no-preference){.steps li.ring i{animation:ring 1.2s infinite}@keyframes ring{to{box-shadow:0 0 0 12px rgba(21,179,122,0)}}}
-.phone .note{margin-top:auto;padding-top:22px;color:#A7B0C0;font-size:14px}
+@media (prefers-reduced-motion:no-preference){.steps li.ring i{animation:dot 1.2s infinite}@keyframes dot{to{box-shadow:0 0 0 12px rgba(22,199,132,0)}}}
+.phone .note{margin-top:auto;padding-top:20px;color:var(--muted-dark);font-size:13.5px;line-height:1.45}
 .phone .note b{color:#fff;font-weight:600}
+.phone .bar{height:4px;width:120px;border-radius:999px;background:rgba(255,255,255,.3);margin:18px auto 0}
+
+/* entrance choreography: one wave, once */
+.in{opacity:0}
+@media (prefers-reduced-motion:no-preference){
+  .in{animation:rise 600ms var(--ease-out) both}
+  .in.lead{--dy:16px}.in.sup{--dy:8px;animation-duration:500ms}.in.deco{--dy:0px;animation-duration:400ms}
+  .in.d1{animation-delay:90ms}.in.d2{animation-delay:160ms}.in.d3{animation-delay:120ms}
+  @keyframes rise{from{opacity:0;transform:translateY(var(--dy,8px)) scale(var(--sc,1))}to{opacity:1;transform:none}}
+  .phone-wrap.in{--sc:.98}
+}
+@media (prefers-reduced-motion:reduce){.in{animation:fadein 300ms ease both}@keyframes fadein{from{opacity:0}to{opacity:1}}.rings{display:none}}
 
 /* sections */
-section{padding:72px 0;border-top:1px solid var(--line)}
-.sub{color:var(--muted);font-size:19px;max-width:36em;margin-top:14px}
-.how{display:grid;grid-template-columns:repeat(4,1fr);gap:28px;margin-top:44px}
-.how .step{counter-increment:s}
-.how .num{font-size:14px;color:var(--muted);font-variant-numeric:tabular-nums;margin-bottom:10px}
-.how h3{margin-bottom:8px}
-.how p{color:var(--muted);font-size:16px}
-.tag{margin-top:18px;background:var(--ink);color:#DDE2EA;border-radius:12px;padding:16px 18px;font-size:13.5px;white-space:pre-wrap;word-break:break-all;line-height:1.55}
-.tag em{color:var(--ring);font-style:normal}
+section{padding:96px 0}
+section + section{border-top:1px solid var(--line)}
+.sub{color:var(--muted);font-size:19px;max-width:34em;margin-top:16px;line-height:1.5}
+.head{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:40px;align-items:end}
+.head .sub{margin-top:0}
 
-.call{display:grid;grid-template-columns:minmax(0,.9fr) minmax(0,1.1fr);gap:56px;align-items:start}
-.bubbles{display:flex;flex-direction:column;gap:10px;margin-top:8px}
-.b{max-width:85%;padding:12px 16px;border-radius:18px;font-size:16px;line-height:1.4}
-.b.agent{background:var(--chalk);border-bottom-left-radius:6px;align-self:flex-start}
-.b.caller{background:var(--ink);color:#fff;border-bottom-right-radius:6px;align-self:flex-end}
-.b.sys{align-self:center;background:transparent;color:var(--muted);font-size:14px;padding:4px 0}
-.flowpill{display:inline-flex;gap:6px;align-items:center;background:var(--ring-soft);color:#0B6B47;border-radius:999px;padding:6px 12px;font-size:14px;font-weight:500;margin-top:18px}
+/* how: four frames with product shots */
+.how{display:grid;grid-template-columns:repeat(4,1fr);gap:18px;margin-top:48px}
+.frame{border:1px solid var(--line);border-radius:var(--r-lg);overflow:hidden;background:#fff;display:flex;flex-direction:column}
+.frame .shot{background:var(--chalk);height:190px;position:relative;overflow:hidden;border-bottom:1px solid var(--line)}
+.frame .body{padding:18px 20px 22px}
+.frame .n{font-size:13px;color:var(--muted);font-variant-numeric:tabular-nums;margin-bottom:8px}
+.frame p{color:var(--muted);font-size:15.5px;margin-top:8px}
+/* shot 1: text being typed */
+.shot .type{position:absolute;left:18px;right:18px;top:22px;background:#fff;border:1px solid var(--line);border-radius:var(--r-sm);padding:12px 14px;font-size:13px;line-height:1.45;color:var(--ink)}
+.shot .type::after{content:"";display:inline-block;width:2px;height:14px;background:var(--ink);vertical-align:-2px;margin-left:2px}
+@media (prefers-reduced-motion:no-preference){.shot .type::after{animation:blink 1s steps(1) infinite}@keyframes blink{50%{opacity:0}}}
+.shot .chip{position:absolute;left:18px;bottom:18px;background:var(--ink);color:#fff;font-size:12px;padding:6px 10px;border-radius:999px}
+/* shot 2: mini flowchart */
+.shot svg{position:absolute;inset:0;width:100%;height:100%}
+.shot .nd{fill:#fff;stroke:var(--ink);stroke-width:1.2}
+.shot .nd.g{stroke:var(--ring)}.shot .nd.b{stroke:var(--muted);fill:var(--chalk)}
+.shot .ed{stroke:var(--muted);fill:none;stroke-width:1.2}
+.shot text{font-family:"JetBrains Mono",monospace;font-size:9px;fill:var(--ink)}
+/* shot 3: persona results */
+.shot .list{position:absolute;left:18px;right:18px;top:18px;display:flex;flex-direction:column;gap:8px}
+.shot .row{display:flex;justify-content:space-between;background:#fff;border:1px solid var(--line);border-radius:var(--r-sm);padding:9px 12px;font-size:12.5px}
+.shot .row b{color:var(--ring-deep);font-weight:600}
+.shot .row .x{color:#C2410C;font-weight:600}
+/* shot 4: tag */
+.shot .tag{position:absolute;left:18px;right:18px;top:26px;background:var(--ink);color:#C8CFDD;border-radius:var(--r-sm);padding:14px;font-size:12px;line-height:1.55;white-space:pre-wrap;word-break:break-all}
+.shot .tag em{color:var(--ring);font-style:normal}
 
-table{width:100%;border-collapse:collapse;margin-top:36px;font-size:16px}
-th,td{text-align:left;padding:16px 12px;border-bottom:1px solid var(--line);vertical-align:top}
-th{font-weight:500;color:var(--muted);font-size:14px}
-td:first-child{font-weight:500;width:34%}
-td .y{color:#0B6B47;font-weight:600}td .n{color:var(--muted)}
-.cmp-note{color:var(--muted);font-size:14px;margin-top:12px}
+/* sample call */
+.call{display:grid;grid-template-columns:minmax(0,.85fr) minmax(0,1.15fr);gap:56px;align-items:start}
+.call .pill{display:inline-flex;gap:8px;align-items:center;background:var(--ring-soft);color:var(--ring-deep);border-radius:999px;padding:7px 12px;font-size:14px;font-weight:500;margin-top:22px}
+.call .pill i{width:8px;height:8px;border-radius:50%;background:var(--ring)}
+.callcard{background:var(--ink);color:#fff;border-radius:var(--r-xl);padding:26px}
+.callcard .hd{display:flex;justify-content:space-between;align-items:center;padding-bottom:16px;border-bottom:1px solid var(--line-dark);font-size:14px;color:var(--muted-dark)}
+.callcard .hd b{color:#fff;font-weight:600;font-size:16px;display:block}
+.bubbles{display:flex;flex-direction:column;gap:10px;margin-top:18px}
+.b{max-width:84%;padding:12px 16px;border-radius:18px;font-size:16px;line-height:1.4}
+.b.agent{background:rgba(255,255,255,.08);border-bottom-left-radius:6px;align-self:flex-start}
+.b.caller{background:var(--ring);color:#06281B;border-bottom-right-radius:6px;align-self:flex-end;font-weight:500}
+.b.sys{align-self:center;background:transparent;color:var(--muted-dark);font-size:13px;padding:4px 0}
+@media (prefers-reduced-motion:no-preference){
+  .bubbles .b{opacity:0;transform:translateY(8px)}
+  .bubbles.show .b{animation:rise 420ms var(--ease-out) both;--dy:8px}
+  .bubbles.show .b:nth-child(1){animation-delay:0ms}.bubbles.show .b:nth-child(2){animation-delay:80ms}.bubbles.show .b:nth-child(3){animation-delay:150ms}.bubbles.show .b:nth-child(4){animation-delay:210ms}.bubbles.show .b:nth-child(5){animation-delay:260ms}.bubbles.show .b:nth-child(6){animation-delay:300ms}.bubbles.show .b:nth-child(7){animation-delay:330ms}.bubbles.show .b:nth-child(8){animation-delay:360ms}.bubbles.show .b:nth-child(9){animation-delay:380ms}.bubbles.show .b:nth-child(10){animation-delay:400ms}.bubbles.show .b:nth-child(11){animation-delay:420ms}
+}
 
-.plans{display:grid;grid-template-columns:1fr 1fr;gap:24px;margin-top:40px;max-width:900px}
-.plan{border:1px solid var(--line);border-radius:20px;padding:28px}
-.plan.ag{border-color:var(--ink)}
-.plan .price{font-size:44px;font-weight:600;letter-spacing:-.03em;margin:10px 0 2px}
+/* compare */
+.cmp{margin-top:44px;border:1px solid var(--line);border-radius:var(--r-lg);overflow:hidden}
+.cmp .r{display:grid;grid-template-columns:1.1fr 1fr 1.2fr;gap:0}
+.cmp .r > div{padding:18px 20px;border-bottom:1px solid var(--line)}
+.cmp .r:last-child > div{border-bottom:0}
+.cmp .r > div + div{border-left:1px solid var(--line)}
+.cmp .hdr > div{background:var(--chalk);font-size:13px;color:var(--muted);font-weight:500;padding:12px 20px}
+.cmp .k{font-weight:600}
+.cmp .them{color:var(--muted)}
+.cmp .us{font-weight:500;display:flex;gap:10px;align-items:flex-start}
+.cmp .us::before{content:"";flex:0 0 18px;height:18px;border-radius:50%;background:var(--ring) url('data:image/svg+xml;utf8,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="%2306281B" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12l5 5L20 7"/></svg>') center/11px no-repeat;margin-top:2px}
+.cmp-note{color:var(--muted);font-size:14px;margin-top:14px}
+
+/* pricing */
+.plans{display:grid;grid-template-columns:1fr 1fr;gap:20px;margin-top:44px;max-width:920px}
+.plan{border:1px solid var(--line);border-radius:var(--r-lg);padding:30px}
+.plan.ag{background:var(--ink);color:#fff;border-color:var(--ink)}
+.plan .price{font-size:52px;font-weight:700;letter-spacing:-.04em;margin:12px 0 2px;line-height:1}
 .plan .price small{font-size:16px;color:var(--muted);letter-spacing:0;font-weight:400}
-.plan ul{margin:18px 0 22px;padding-left:18px;color:var(--muted);line-height:1.7}
-.plan ul li::marker{color:var(--ring)}
+.plan.ag .price small,.plan.ag .for,.plan.ag ul{color:var(--muted-dark)}
+.plan .for{color:var(--muted)}
+.plan ul{margin:20px 0 24px;padding-left:0;list-style:none;color:var(--muted);line-height:1.75}
+.plan ul li{padding-left:24px;position:relative}
+.plan ul li::before{content:"";position:absolute;left:0;top:11px;width:12px;height:12px;border-radius:50%;background:var(--ring-soft);border:2px solid var(--ring)}
 
-.install{background:var(--ink);color:#fff;border-radius:28px;padding:56px 48px;display:grid;grid-template-columns:1fr 1fr;gap:40px;align-items:center}
+/* install */
+.install{background:var(--ink);color:#fff;border-radius:var(--r-xl);padding:60px 52px;display:grid;grid-template-columns:1fr 1fr;gap:44px;align-items:center}
 .install h2{color:#fff}
-.install p{color:#A7B0C0;margin-top:12px;font-size:18px}
-.install .tag{background:#1A2437;margin-top:0}
-.install .acts{display:flex;gap:12px;margin-top:18px;flex-wrap:wrap}
+.install p{color:var(--muted-dark);margin-top:14px;font-size:18px}
+.install .acts{display:flex;gap:12px;margin-top:22px;flex-wrap:wrap}
+.tagbox{background:#141B2E;border:1px solid var(--line-dark);border-radius:var(--r-md);padding:18px 18px 16px;font-size:13.5px;line-height:1.6;white-space:pre-wrap;word-break:break-all;color:#C8CFDD;position:relative}
+.tagbox em{color:var(--ring);font-style:normal}
+.tagbox .copy{position:absolute;top:10px;right:10px;background:rgba(255,255,255,.08);border:1px solid var(--line-dark);color:#fff;border-radius:999px;padding:6px 12px;font-size:12.5px;cursor:pointer;transition:transform 160ms var(--ease-out),background 160ms ease}
+.tagbox .copy:active{transform:scale(.96)}
+.tagbox .copy[data-done="1"]{background:var(--ring);color:#06281B;border-color:var(--ring)}
 footer{padding:40px 0 60px;color:var(--muted);font-size:14px;display:flex;justify-content:space-between;flex-wrap:wrap;gap:12px}
 
-@media (max-width:980px){
-  .hero{grid-template-columns:1fr;gap:28px;padding-top:20px}
-  .phone{position:static;min-height:0}
+@media (max-width:1000px){
+  .hero{grid-template-columns:1fr;gap:30px;padding:48px 0 64px}
+  .phone-wrap{min-height:0}.phone{min-height:520px}
+  .head{grid-template-columns:1fr}
   .how{grid-template-columns:1fr 1fr}
-  .call,.install{grid-template-columns:1fr}
-  .install{padding:36px 24px}
-  nav .links a:not(.btn){display:none}
+  .call,.install,.plans{grid-template-columns:1fr}
+  .install{padding:40px 24px}
+  .nav .links a:not(.btn){display:none}
+  .cmp .r{grid-template-columns:1fr}.cmp .r > div + div{border-left:0}.cmp .hdr{display:none}.cmp .r .k{background:var(--chalk);padding:10px 20px;font-size:13px}
+  .cmp .them::before{content:"Typical widget: ";color:var(--muted);font-weight:500}
 }
-@media (max-width:560px){.how,.plans{grid-template-columns:1fr}.clock{font-size:56px}}
+@media (max-width:560px){.how{grid-template-columns:1fr}.clock{font-size:72px}.phone{padding:20px 18px 22px;border-radius:36px}section{padding:64px 0}}
 </style>
 </head>
 <body>
-<div class="wrap">
-<nav>
-  <a class="logo" href="/outreach/site"><i></i>Outreach</a>
-  <div class="links">
-    <a href="#how">How it works</a><a href="#call">Sample call</a><a href="#compare">Compare</a><a href="#pricing">Pricing</a>
-    <a class="btn sm" href="/outreach">Open workbench</a>
-  </div>
-</nav>
-
-<section class="hero" style="border-top:0">
-  <div>
-    <h1><span>Your lead clicks send.</span><span class="sec" id="h-sec">Their phone rings in 20 seconds.</span></h1>
-    <p class="lead">Outreach turns the contact form you already have into an AI receptionist. It texts the lead, calls them, follows the script you wrote in plain English, and books the next step. One script tag. No form rebuild.</p>
-
-    <form class="demo" id="demo" autocomplete="off" onsubmit="event.preventDefault()">
-      <h3>Try it on this page</h3>
-      <p class="hint">This is a real Outreach form. In demo mode the call is simulated, your number is not dialed and nothing is stored beyond this demo.</p>
-      <label for="d-name">Your name</label><input id="d-name" name="name" placeholder="Alex Rivera" required>
-      <label for="d-phone">Phone number</label><input id="d-phone" name="phone" type="tel" placeholder="+1 555 010 0099" required>
-      <label for="d-msg">What are you looking for?</label><textarea id="d-msg" name="message" rows="2" placeholder="A quote for a 3-bed clean, next Tuesday"></textarea>
-      <input class="hp" name="website" tabindex="-1">
-      <div class="foot"><button class="btn" type="submit" id="d-send">Send message</button><small>Watch the right side as it runs.</small></div>
-    </form>
-  </div>
-
-  <aside class="phone" aria-live="polite">
-    <div class="top"><span>Live status</span><span id="ph-mode">demo mode</span></div>
-    <div class="clock"><span id="clock">0.0</span><small>s</small></div>
-    <div class="clock-cap" id="clock-cap">seconds since you clicked send</div>
-    <ol class="steps" id="steps">
-      <li data-k="received"><i></i><span class="t">Lead received</span><span class="s"></span></li>
-      <li data-k="sms_sent"><i></i><span class="t">Text sent: “Sarah will call you in a moment”</span><span class="s"></span></li>
-      <li data-k="calling"><i></i><span class="t">Phone ringing</span><span class="s"></span></li>
-      <li data-k="done"><i></i><span class="t">Call finished, next step booked</span><span class="s"></span></li>
-    </ol>
-    <p class="note" id="ph-note">Fill in the form to see every step, with timings, as it happens.</p>
-  </aside>
-</section>
-
-<section id="how">
-  <h2>Live in an afternoon, not a quarter.</h2>
-  <p class="sub">Four steps, in this order. The last one is pasting a line of HTML.</p>
-  <div class="how">
-    <div class="step"><div class="num">1</div><h3>Describe the call</h3><p>“Call back anyone who asks about pricing, confirm what they need, offer two slots with a specialist.” That is the whole spec.</p></div>
-    <div class="step"><div class="num">2</div><h3>See it as a flowchart</h3><p>Outreach compiles your words into a call flow you can read. Change it by typing another sentence.</p></div>
-    <div class="step"><div class="num">3</div><h3>Test it before anyone hears it</h3><p>Four kinds of callers run through the flow: eager, busy, hesitant, confusing. Dead ends show up here, not on a customer.</p></div>
-    <div class="step"><div class="num">4</div><h3>Paste one tag</h3><p>It finds your form, adds a “Call me now” button and the Outreach mark, and keeps your form working exactly as before.</p>
-      <div class="tag mono">&lt;script src="<em id="tag-host">https://outbound-ai.up.railway.app</em>/static/outreach.js"<br>  data-key="<em>pk_your_key</em>" async&gt;&lt;/script&gt;</div></div>
-  </div>
-</section>
-
-<section id="call">
-  <div class="call">
-    <div>
-      <h2>What the lead hears.</h2>
-      <p class="sub">A short, specific call. Sarah knows what they typed into your form and gets to the point. Anything she cannot settle becomes a second call from a person, scheduled on the spot.</p>
-      <span class="flowpill">● Compiled from 3 sentences in the workbench</span>
+<a class="skip" href="#main">Skip to content</a>
+<header class="nav in deco"><div class="wrap">
+    <a class="logo" href="/outreach/site"><i></i>Outreach</a>
+    <div class="links">
+      <a href="#how">How it works</a><a href="#call">Sample call</a><a href="#compare">Compare</a><a href="#pricing">Pricing</a>
+      <a class="btn sm light" href="/outreach">Open workbench</a>
     </div>
-    <div class="bubbles">
-      <div class="b sys">Form submitted 11:42:08 · text sent 11:42:09 · ringing 11:42:24</div>
+  </div></header>
+<main id="main">
+<div class="stage">
+  <section class="hero wrap" style="border:0">
+    <div class="copy">
+      <h1 class="in lead"><span>Your lead clicks send.</span><br><span class="l2" id="h-sec">Their phone rings in 20 seconds.</span></h1>
+      <p class="lede in sup d1">Outreach turns the contact form you already have into an AI receptionist. It texts the lead, calls them, follows the script you wrote in plain English, and books the next step. One script tag. Your form stays exactly as it is.</p>
+
+      <form class="demo in sup d2" id="demo" autocomplete="off" onsubmit="event.preventDefault()">
+        <h3>Try it on this page</h3>
+        <p class="hint">A real Outreach form. In demo mode the call is simulated and your number is never dialed.</p>
+        <label for="d-name">Your name</label><input id="d-name" name="name" placeholder="Alex Rivera…" autocomplete="given-name" required>
+        <label for="d-phone">Phone number</label><input id="d-phone" name="phone" type="tel" inputmode="tel" autocomplete="tel" placeholder="+1 555 010 0099…" required>
+        <label for="d-msg">What are you looking for?</label><textarea id="d-msg" name="message" rows="2" placeholder="A quote for a 3-bed clean, next Tuesday…" autocomplete="off" spellcheck="true"></textarea>
+        <input class="hp" name="website" tabindex="-1" aria-hidden="true" autocomplete="off">
+        <div class="foot"><button class="btn green" type="submit" id="d-send">Send message</button><small>Watch the phone.</small></div>
+      </form>
+
+      <div class="kpi in deco d2">
+        <div><b>1 tag</b><span>on the form you have</span></div>
+        <div><b>~20 s</b><span>from send to ring</span></div>
+        <div><b>0 rebuilds</b><span>your form keeps working</span></div>
+      </div>
+    </div>
+
+    <div class="phone-wrap in sup d3" id="phone-wrap" aria-live="polite">
+      <div class="glow"></div>
+      <div class="rings" aria-hidden="true"><i></i><i></i><i></i></div>
+      <div class="phone">
+        <div class="notch"></div>
+        <div class="top"><span>Live status</span><span id="ph-mode">demo mode</span></div>
+        <div class="clock"><span id="clock">0.0</span><small>s</small></div>
+        <div class="clock-cap" id="clock-cap">seconds since you clicked send</div>
+        <ol class="steps" id="steps">
+          <li data-k="received"><i></i><span class="t">Lead received</span><span class="s"></span></li>
+          <li data-k="sms_sent"><i></i><span class="t">Text sent: “Sarah will call you in a moment”</span><span class="s"></span></li>
+          <li data-k="calling"><i></i><span class="t">Phone ringing</span><span class="s"></span></li>
+          <li data-k="done"><i></i><span class="t">Call finished, next step booked</span><span class="s"></span></li>
+        </ol>
+        <p class="note" id="ph-note">Fill in the form to see every step, with timings, as it happens.</p>
+        <div class="bar"></div>
+      </div>
+    </div>
+  </section>
+</div>
+
+<section id="how"><div class="wrap">
+  <div class="head"><h2>Live in an afternoon, not a quarter.</h2><p class="sub">Four steps, in this order. The last one is pasting a line of HTML.</p></div>
+  <div class="how">
+    <div class="frame"><div class="shot"><div class="type">Call back anyone who asks about pricing. Confirm what they need, offer two slots with a specialist. If you can't answer, book a second call.</div><div class="chip">Compile flow</div></div>
+      <div class="body"><div class="n">1</div><h3>Describe the call</h3><p>That paragraph is the whole spec. No prompt engineering, no decision trees.</p></div></div>
+    <div class="frame"><div class="shot"><svg viewBox="0 0 280 190" aria-hidden="true">
+        <path class="ed" d="M140 40v18M140 92v16M110 130c-20 0-30 6-40 20M170 130c20 0 30 6 40 20"/>
+        <rect class="nd" x="90" y="14" width="100" height="26" rx="6"/><text x="100" y="31">greet</text>
+        <rect class="nd" x="90" y="58" width="100" height="34" rx="6"/><text x="100" y="79">ask · need</text>
+        <rect class="nd b" x="100" y="108" width="80" height="22" rx="11"/><text x="112" y="123">booking?</text>
+        <rect class="nd g" x="22" y="150" width="96" height="26" rx="6"/><text x="32" y="167">book slot</text>
+        <rect class="nd" x="162" y="150" width="96" height="26" rx="6"/><text x="172" y="167">second call</text>
+        <text x="118" y="146" fill="#5F6878">yes</text><text x="160" y="146" fill="#5F6878">else</text></svg></div>
+      <div class="body"><div class="n">2</div><h3>See it as a flowchart</h3><p>Your words become a call flow you can read. Change it by typing another sentence.</p></div></div>
+    <div class="frame"><div class="shot"><div class="list">
+        <div class="row"><span>Eager lead, books right away</span><b>passed</b></div>
+        <div class="row"><span>Busy, wants a callback</span><b>passed</b></div>
+        <div class="row"><span>Not ready, declines</span><b>passed</b></div>
+        <div class="row"><span>Gives unexpected answers</span><span class="x">dead end at ask_budget</span></div></div></div>
+      <div class="body"><div class="n">3</div><h3>Test it before anyone hears it</h3><p>Four kinds of callers run the flow. Dead ends show up here, not on a customer.</p></div></div>
+    <div class="frame"><div class="shot"><div class="tag mono">&lt;script src="<em id="tag-host">https://outbound-ai.up.railway.app</em>/static/outreach.js"
+  data-key="<em>pk_your_key</em>" async&gt;&lt;/script&gt;</div></div>
+      <div class="body"><div class="n">4</div><h3>Paste one tag</h3><p>It finds your form, adds a “Call me now” button and the Outreach mark. Your form still submits where it always did.</p></div></div>
+  </div>
+</div></section>
+
+<section id="call"><div class="wrap call">
+  <div>
+    <h2>What the lead hears.</h2>
+    <p class="sub">A short, specific call. Sarah knows what they typed into your form and gets to the point. Anything she cannot settle becomes a second call from a person, scheduled on the spot.</p>
+    <span class="pill"><i></i>Compiled from three sentences</span>
+  </div>
+  <div class="callcard">
+    <div class="hd"><div><b>Sarah · Six Flow Nursing</b>outbound · 1 min 43 s</div><div>ringing 16 s after send</div></div>
+    <div class="bubbles" id="bubbles">
       <div class="b agent">Hi Alex, this is Sarah from Six Flow Nursing. You just reached out on our website, so I'm calling right back. Is now a good moment?</div>
       <div class="b caller">Sure, I've got a couple of minutes.</div>
       <div class="b agent">Great. Tell me a little about the role and shift you're after so I can point you to the right person.</div>
@@ -194,57 +318,57 @@ footer{padding:40px 0 60px;color:var(--muted);font-size:14px;display:flex;justif
       <div class="b agent">I have tomorrow at 10am or Thursday at 2pm. Which works better?</div>
       <div class="b caller">Tomorrow at 10.</div>
       <div class="b agent">You're booked. You'll get a text confirmation in a moment. Thanks for reaching out, talk soon.</div>
-      <div class="b sys">Sheet updated · Call Made = true · 11:43:51</div>
+      <div class="b sys">Sheet updated · Call Made = true</div>
     </div>
   </div>
-</section>
+</div></section>
 
-<section id="compare">
-  <h2>What you get that a callback widget doesn't.</h2>
-  <p class="sub">An honest comparison. Callback widgets are good at ringing a phone. They stop there.</p>
-  <table>
-    <thead><tr><th></th><th>Typical callback widget</th><th>Outreach</th></tr></thead>
-    <tbody>
-      <tr><td>Install</td><td>Add their widget, often replace your form</td><td class="y">One tag on the form you have</td></tr>
-      <tr><td>Who talks to the lead</td><td>Rings your staff, hopes someone is free</td><td class="y">An AI receptionist, every time, within seconds</td></tr>
-      <tr><td>Call script</td><td>None, or a prompt box</td><td class="y">Written in plain English, shown as a flowchart, versioned</td></tr>
-      <tr><td>Testing</td><td>Call yourself and listen</td><td class="y">Four caller personas run the flow before it goes live</td></tr>
-      <tr><td>When the AI can't answer</td><td class="n">Call ends</td><td class="y">A second call with a specialist is scheduled on the spot</td></tr>
-      <tr><td>What the visitor sees</td><td>“Thanks, we'll call you”</td><td class="y">Live status: text sent, ringing, booked</td></tr>
-      <tr><td>Record of the call</td><td class="n">Varies</td><td class="y">Outcome written back to your sheet or CRM</td></tr>
-    </tbody>
-  </table>
-  <p class="cmp-note">The voice and phone lines are standard providers. The difference is what happens around the call.</p>
-</section>
-
-<section id="pricing">
-  <h2>Pricing that fits how agencies resell.</h2>
-  <p class="sub">Per site, so you can put it on every client. Calls are billed at provider cost plus a flat margin, shown on every call in the workbench.</p>
-  <div class="plans">
-    <div class="plan"><h3>Single site</h3><div class="price">$49<small> / month</small></div><p style="color:var(--muted)">One website, one receptionist.</p>
-      <ul><li>Unlimited form submissions</li><li>Plain-English call flow with test mode</li><li>Second-call scheduling</li><li>Calls at cost + $0.10/min</li></ul>
-      <a class="btn light" href="/outreach">Start with the demo tenant</a></div>
-    <div class="plan ag"><h3>Agency</h3><div class="price">$199<small> / month</small></div><p style="color:var(--muted)">Up to 15 client sites, your brand on the mark.</p>
-      <ul><li>Everything in Single site</li><li>Client sub-tenants and secrets</li><li>White-label mark and SMS sender name</li><li>Per-client conversion report</li></ul>
-      <a class="btn" href="mailto:hello@example.com?subject=Outreach%20agency%20plan">Talk to us</a></div>
+<section id="compare"><div class="wrap">
+  <div class="head"><h2>What a callback widget leaves out.</h2><p class="sub">An honest comparison. Callback widgets are good at ringing a phone. They stop there.</p></div>
+  <div class="cmp">
+    <div class="r hdr"><div></div><div>Typical callback widget</div><div>Outreach</div></div>
+    <div class="r"><div class="k">Install</div><div class="them">Add their widget, often replace your form</div><div class="us">One tag on the form you have</div></div>
+    <div class="r"><div class="k">Who talks to the lead</div><div class="them">Rings your staff, hopes someone is free</div><div class="us">An AI receptionist, every time, within seconds</div></div>
+    <div class="r"><div class="k">Call script</div><div class="them">None, or a prompt box</div><div class="us">Plain English, shown as a flowchart, versioned</div></div>
+    <div class="r"><div class="k">Testing</div><div class="them">Call yourself and listen</div><div class="us">Four caller personas run the flow before it goes live</div></div>
+    <div class="r"><div class="k">When the AI can't answer</div><div class="them">Call ends</div><div class="us">A second call with a specialist is scheduled on the spot</div></div>
+    <div class="r"><div class="k">What the visitor sees</div><div class="them">“Thanks, we'll call you”</div><div class="us">Live status: text sent, ringing, booked</div></div>
+    <div class="r"><div class="k">Record of the call</div><div class="them">Varies</div><div class="us">Outcome written back to your sheet or CRM</div></div>
   </div>
-</section>
+  <p class="cmp-note">The voice and phone lines are standard providers. The difference is what happens around the call.</p>
+</div></section>
 
-<section>
+<section id="pricing"><div class="wrap">
+  <div class="head"><h2>Priced for agencies that resell.</h2><p class="sub">Per site, so it goes on every client. Calls are billed at provider cost plus a flat margin, shown on every call in the workbench.</p></div>
+  <div class="plans">
+    <div class="plan"><h3>Single site</h3><div class="price">$49<small> / month</small></div><p class="for">One website, one receptionist.</p>
+      <ul><li>Unlimited form submissions</li><li>Plain-English call flow with test mode</li><li>Second-call scheduling</li><li>Calls at cost + $0.10 per minute</li></ul>
+      <a class="btn light" href="/outreach">Start with the demo tenant</a></div>
+    <div class="plan ag"><h3>Agency</h3><div class="price">$199<small> / month</small></div><p class="for">Up to 15 client sites, your brand on the mark.</p>
+      <ul><li>Everything in Single site</li><li>Client sub-tenants and secrets</li><li>White-label mark and SMS sender name</li><li>Per-client conversion report</li></ul>
+      <a class="btn green" href="mailto:hello@example.com?subject=Outreach%20agency%20plan">Talk to us</a></div>
+  </div>
+</div></section>
+
+<section><div class="wrap">
   <div class="install">
     <div><h2>Put it on your contact page tonight.</h2><p>Open the workbench, copy your tag, paste it before the closing body tag. Your form keeps working. Your leads start getting called.</p>
-      <div class="acts"><a class="btn light" href="/outreach">Open workbench</a><a class="btn" style="background:transparent;border-color:#3B4659" href="/demo-site">See a demo site</a></div></div>
-    <div class="tag mono">&lt;script<br>  src="<em>https://outbound-ai.up.railway.app</em>/static/outreach.js"<br>  data-key="<em>pk_your_key</em>"<br>  async&gt;<br>&lt;/script&gt;</div>
+      <div class="acts"><a class="btn light" href="/outreach">Open workbench</a><a class="btn ghost" href="/demo-site">See a demo site</a></div></div>
+    <div class="tagbox mono" id="tagbox">&lt;script
+  src="<em>https://outbound-ai.up.railway.app</em>/static/outreach.js"
+  data-key="<em>pk_your_key</em>"
+  async&gt;
+&lt;/script&gt;<button class="copy" id="copy-tag" type="button">Copy</button></div>
   </div>
-</section>
+</div></section>
 
-<footer><span>Outreach · an AI receptionist for the form you already have</span><span>Demo mode never dials. Real calls need your own Retell and Twilio keys.</span></footer>
-</div>
+</main>
+<footer class="wrap"><span>Outreach · an AI receptionist for the form you already have</span><span>Demo mode never dials. Real calls need your own Retell and Twilio keys.</span></footer>
 
 <script>
 (function () {
   var t0 = null, timer = null, times = {};
-  var clock = document.getElementById("clock"), cap = document.getElementById("clock-cap"), note = document.getElementById("ph-note");
+  var clock = document.getElementById("clock"), cap = document.getElementById("clock-cap"), note = document.getElementById("ph-note"), wrap = document.getElementById("phone-wrap");
   var rows = {}; document.querySelectorAll("#steps li").forEach(function (li) { rows[li.dataset.k] = li; });
   var ORDER = ["received", "sms_sent", "calling", "done"];
   function tick() { clock.textContent = ((Date.now() - t0) / 1000).toFixed(1); }
@@ -257,6 +381,7 @@ footer{padding:40px 0 60px;color:var(--muted);font-size:14px;display:flex;justif
     var phone = document.getElementById("d-phone").value.replace(/\D/g, "");
     if (phone.length < 7) return;
     t0 = Date.now(); times = {}; clearInterval(timer); timer = setInterval(tick, 100);
+    wrap.classList.remove("ringing", "done");
     ORDER.forEach(function (k) { rows[k].className = ""; rows[k].querySelector(".s").textContent = ""; });
     cap.textContent = "seconds since you clicked send"; note.innerHTML = "Running against the live Outreach API in demo mode.";
     mark("received", "on");
@@ -268,17 +393,30 @@ footer{padding:40px 0 60px;color:var(--muted);font-size:14px;display:flex;justif
     ORDER.forEach(function (k, i) { if (i < idx) mark(k, "done"); });
     if (st === "received") mark("received", "on");
     if (st === "sms_sent") { mark("received", "done"); mark("sms_sent", "on"); }
-    if (st === "calling") { mark("sms_sent", "done"); mark("calling", "ring"); cap.textContent = "ringing"; }
+    if (st === "calling") { mark("sms_sent", "done"); mark("calling", "ring"); cap.textContent = "ringing"; wrap.classList.add("ringing"); }
     if (st === "done" || st === "escalated" || st === "failed") {
       mark("calling", "done"); mark("done", st === "done" ? "done" : "on"); clearInterval(timer); tick();
+      wrap.classList.remove("ringing"); wrap.classList.add("done");
       cap.textContent = "from send to " + (st === "done" ? "booked" : st === "escalated" ? "specialist callback scheduled" : "call failed");
-      note.innerHTML = "<b>Ringing at " + (times.calling || "?") + "s.</b> On a real site the text goes out at once and the call follows 15 seconds later, long enough to read the text and short enough that they are still on your page.";
+      note.innerHTML = "<b>Ringing at " + (times.calling || times.done || "?") + "s in demo mode.</b> On a real site the text goes out at once and the call follows about 15 seconds later: long enough to read the text, short enough that they are still on your page.";
     }
   });
-  // Load the real widget with the demo tenant's key, in form mode (no extra button inside the hero form).
+  // Transcript reveals once when it scrolls into view (explanation, seen once).
+  var bubbles = document.getElementById("bubbles");
+  if ("IntersectionObserver" in window) {
+    new IntersectionObserver(function (es, io) { es.forEach(function (en) { if (en.isIntersecting) { bubbles.classList.add("show"); io.disconnect(); } }); }, { rootMargin: "-80px" }).observe(bubbles);
+    setTimeout(function () { bubbles.classList.add("show"); }, 6000);
+  } else bubbles.classList.add("show");
+  // Copy tag
+  var copy = document.getElementById("copy-tag");
+  copy.addEventListener("click", function () {
+    var text = document.getElementById("tagbox").innerText.replace(/Copy$/, "").trim();
+    navigator.clipboard.writeText(text).then(function () { copy.textContent = "Copied"; copy.dataset.done = "1"; setTimeout(function () { copy.textContent = "Copy"; delete copy.dataset.done; }, 1600); }, function () { copy.textContent = "Select to copy"; });
+  });
+  // Load the real widget with the demo tenant's key, in form mode.
   fetch("/v1/demo-key").then(function (r) { return r.json(); }).then(function (d) {
     var s = document.createElement("script"); s.src = "/static/outreach.js"; s.async = true;
-    s.setAttribute("data-key", d.public_key); s.setAttribute("data-mode", "form"); document.body.appendChild(s);
+    s.setAttribute("data-key", d.public_key); s.setAttribute("data-mode", "form"); s.setAttribute("data-theme", "dark"); document.body.appendChild(s);
     document.getElementById("tag-host").textContent = location.origin;
   });
 })();

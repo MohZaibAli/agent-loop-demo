@@ -14,6 +14,7 @@ from outreach.store import Store
 
 CALLBACK_WAIT_MOCK = float(os.environ.get("OUTREACH_WAIT_MOCK", "2"))
 CALLBACK_WAIT_REAL = float(os.environ.get("OUTREACH_WAIT_SECONDS", "15"))
+RING_MOCK = float(os.environ.get("OUTREACH_RING_MOCK", "3"))  # how long the simulated call "rings" before the outcome
 
 
 async def run_receptionist(store: Store, lead_id: str, providers: Providers, events: EventLog, budget: Budget, *,
@@ -66,6 +67,11 @@ async def run_receptionist(store: Store, lead_id: str, providers: Providers, eve
             budget.add(c)
         events.emit("step_payload", "RETELL_CALL", request=call.request, response=call.response)
         events.emit("step_complete", "RETELL_CALL", call_id=call.call_id, call_status=call.call_status, cost_usd=c)
+        if call.mock and RING_MOCK > 0:
+            # A real call stays "calling" until Retell's webhook reports it. Give the simulated one a ring too.
+            events.emit("step_start", "RINGING", seconds=RING_MOCK)
+            await asyncio.sleep(RING_MOCK)
+            events.emit("step_complete", "RINGING", rang_s=RING_MOCK)
 
         # Outcome. Mock: simulate the flow with the "eager" persona so the demo shows a full conversation.
         # Live: the Retell webhook (/v1/webhooks/retell) fills this in when the call is analysed.

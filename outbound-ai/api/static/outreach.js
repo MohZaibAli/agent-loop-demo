@@ -19,16 +19,29 @@
   var MSG_RE = /message|comment|details|notes|help|describe/i;
   if (!KEY) { console.warn("[outreach] missing data-key"); return; }
 
+  var THEME = script.getAttribute("data-theme") || "light";
   var css = "" +
-    ".or-wrap{font:13px/1.4 -apple-system,BlinkMacSystemFont,'Inter',sans-serif;margin:10px 0 0;display:flex;flex-direction:column;gap:8px}" +
-    ".or-btn{display:inline-flex;align-items:center;gap:8px;background:#111;color:#fff;border:1px solid #111;padding:10px 16px;cursor:pointer;font-weight:600;border-radius:999px;font-size:14px;line-height:1}" +
-    ".or-btn:hover{background:#FF4F1A;border-color:#FF4F1A}.or-btn:disabled{opacity:.5;cursor:default}" +
-    ".or-btn .or-dot{width:8px;height:8px;border-radius:50%;background:#FF4F1A;display:inline-block}" +
-    ".or-status{display:none;border:1px solid #E4E1DA;background:#F5F3EE;color:#111;padding:10px 12px;border-radius:6px}" +
-    ".or-status.on{display:block}.or-status b{font-weight:600}.or-status .or-step{color:#6B6A66;font-family:ui-monospace,Menlo,monospace;font-size:11px;margin-top:4px}" +
-    ".or-mark{color:#6B6A66;font-size:11px;letter-spacing:.02em;display:flex;align-items:center;gap:6px}" +
-    ".or-mark a{color:inherit;text-decoration:none;border-bottom:1px solid #E4E1DA}.or-mark .or-star{color:#FF4F1A;font-weight:700}" +
-    "@media (prefers-reduced-motion:no-preference){.or-btn .or-dot{animation:orpulse 1.6s infinite}@keyframes orpulse{0%,100%{opacity:1}50%{opacity:.3}}}";
+    ".or-wrap{--or-ink:#0B1020;--or-bg:#fff;--or-line:#E1E5EC;--or-muted:#5F6878;--or-ring:#16C784;--or-hold:#F5B82E;--or-ease:cubic-bezier(.23,1,.32,1);" +
+      "font:14px/1.45 -apple-system,BlinkMacSystemFont,'Inter',system-ui,sans-serif;color:var(--or-ink);margin:12px 0 0;display:flex;flex-direction:column;gap:10px;text-align:left}" +
+    ".or-wrap[data-theme=dark]{--or-ink:#fff;--or-bg:rgba(255,255,255,.06);--or-line:rgba(255,255,255,.14);--or-muted:#98A2B8}" +
+    ".or-btn{display:inline-flex;align-items:center;gap:10px;background:var(--or-ink);color:#fff;border:1px solid var(--or-ink);padding:12px 18px;cursor:pointer;font-weight:600;border-radius:999px;font-size:15px;line-height:1;align-self:flex-start;transition:transform 160ms var(--or-ease),background 160ms ease}" +
+    ".or-wrap[data-theme=dark] .or-btn{background:var(--or-ring);border-color:var(--or-ring);color:#06281B}" +
+    ".or-btn:active{transform:scale(.97)}.or-btn:disabled{opacity:.55;cursor:default;transform:none}" +
+    "@media (hover:hover) and (pointer:fine){.or-btn:not(:disabled):hover{background:#1A2446}.or-wrap[data-theme=dark] .or-btn:not(:disabled):hover{background:#19D48E}}" +
+    ".or-btn .or-dot{width:8px;height:8px;border-radius:50%;background:var(--or-ring);display:inline-block;box-shadow:0 0 0 0 rgba(22,199,132,.55)}" +
+    ".or-wrap[data-theme=dark] .or-btn .or-dot{background:#06281B}" +
+    "@media (prefers-reduced-motion:no-preference){.or-btn .or-dot{animation:or-pulse 1.6s infinite}@keyframes or-pulse{to{box-shadow:0 0 0 8px rgba(22,199,132,0)}}}" +
+    ".or-status{border:1px solid var(--or-line);background:var(--or-bg);color:var(--or-ink);padding:12px 14px 10px;border-radius:12px;overflow:hidden;" +
+      "opacity:0;transform:translateY(6px);max-height:0;padding-top:0;padding-bottom:0;border-width:0;transition:opacity 220ms var(--or-ease),transform 220ms var(--or-ease),max-height 300ms var(--or-ease),padding 220ms var(--or-ease)}" +
+    ".or-status.on{opacity:1;transform:none;max-height:160px;padding:12px 14px 10px;border-width:1px}" +
+    ".or-status b{font-weight:600}" +
+    ".or-status .or-main{transition:opacity 160ms ease}" +
+    ".or-rail{display:flex;gap:4px;margin-top:10px}.or-rail i{flex:1;height:3px;border-radius:999px;background:var(--or-line);transition:background 220ms ease}" +
+    ".or-rail i.on{background:var(--or-hold)}.or-rail i.done{background:var(--or-ring)}" +
+    ".or-status .or-step{color:var(--or-muted);font:500 11px/1 ui-monospace,Menlo,monospace;letter-spacing:.04em;margin-top:8px}" +
+    ".or-mark{color:var(--or-muted);font-size:11.5px;display:flex;align-items:center;gap:7px}" +
+    ".or-mark a{color:inherit;text-decoration:none;border-bottom:1px solid var(--or-line)}.or-mark .or-star{width:7px;height:7px;border-radius:50%;background:var(--or-ring);display:inline-block}" +
+    "@media (prefers-reduced-motion:reduce){.or-status{transition:opacity 200ms ease}.or-btn{transition:none}}";
   var style = document.createElement("style"); style.textContent = css; document.head.appendChild(style);
 
   function fieldMatch(input, re) {
@@ -54,10 +67,10 @@
     var phone = phoneField(form);
     if (!phone) return;
     form.__outreach = true;
-    var wrap = document.createElement("div"); wrap.className = "or-wrap";
+    var wrap = document.createElement("div"); wrap.className = "or-wrap"; wrap.setAttribute("data-theme", THEME);
     var status = document.createElement("div"); status.className = "or-status"; status.setAttribute("role", "status"); status.setAttribute("aria-live", "polite");
     var mark = document.createElement("div"); mark.className = "or-mark";
-    mark.innerHTML = '<span class="or-star">*</span><span>Instant callback by <a href="' + HOST + '/outreach" target="_blank" rel="noopener">Outreach</a> · AI receptionist</span>';
+    mark.innerHTML = '<span class="or-star"></span><span>Instant callback by <a href="' + HOST + '/outreach/site" target="_blank" rel="noopener">Outreach</a>, an AI receptionist</span>';
     if (MODE !== "form") {
       var btn = document.createElement("button"); btn.type = "button"; btn.className = "or-btn";
       btn.innerHTML = '<span class="or-dot"></span>' + LABEL;
@@ -105,14 +118,19 @@
     }, 1500);
   }
   function emit(id, st) { try { document.dispatchEvent(new CustomEvent("outreach:status", { detail: { id: id, status: st } })); } catch (e) {} }
+  var RAIL = ["RECEIVED", "SMS_SENT", "CALLING YOU NOW", "CALL COMPLETE"];
   function show(status, html, step) {
-    status.classList.add("on");
-    var main = status.querySelector(".or-main"), st = status.querySelector(".or-step");
+    var main = status.querySelector(".or-main"), rail = status.querySelector(".or-rail"), st = status.querySelector(".or-step");
     if (!main) { main = document.createElement("div"); main.className = "or-main"; status.appendChild(main); }
+    if (!rail) { rail = document.createElement("div"); rail.className = "or-rail"; rail.innerHTML = "<i></i><i></i><i></i><i></i>"; status.appendChild(rail); }
     if (!st) { st = document.createElement("div"); st.className = "or-step"; status.appendChild(st); }
     if (html !== null) main.innerHTML = html;
-    st.textContent = step ? "● " + step : "";
+    st.textContent = step ? step : "";
+    var idx = RAIL.indexOf(step), seg = rail.children;
+    var terminal = step === "CALL COMPLETE" || step === "A SPECIALIST WILL CALL YOU BACK";
+    for (var i = 0; i < seg.length; i++) seg[i].className = terminal ? "done" : (i < idx ? "done" : (i === idx ? "on" : ""));
     status.setAttribute("data-step", (step || "").toLowerCase());
+    if (!status.classList.contains("on")) requestAnimationFrame(function () { status.classList.add("on"); });
   }
 
   function scan() { var forms = document.querySelectorAll("form"); for (var i = 0; i < forms.length; i++) mount(forms[i]); }
