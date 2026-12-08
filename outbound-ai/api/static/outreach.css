@@ -1,19 +1,19 @@
 .brand .sub{font-size:12px;font-weight:400;margin-left:8px}
 .small{font-size:11px}
-.snippet{white-space:pre-wrap;word-break:break-all;border:1px solid var(--hair);background:#111;color:#E4E1DA;padding:12px;font-size:11px;margin:0 0 12px}
+.snippet{white-space:pre-wrap;word-break:break-all;border:1px solid var(--hair);background:var(--ink);color:#DDE2EA;padding:12px;font-size:11px;margin:0 0 12px}
 .flowgrid{display:grid;grid-template-columns:400px 1fr;gap:28px;align-items:start}
 .flow-left label{display:block;font-size:11px;letter-spacing:.06em;margin-bottom:6px}
-textarea{width:100%;border:1px solid var(--hair);background:var(--paper);padding:10px;font:inherit;font-size:13px;resize:vertical;border-radius:0;outline:none}
+textarea{width:100%;border:1px solid var(--hair);background:var(--paper);padding:10px;font:inherit;font-size:13px;resize:vertical;border-radius:10px;outline:none}
 textarea:focus,input.mono:focus{border-color:var(--ink)}
-.flow-left input.mono,.row input.mono{width:100%;border:1px solid var(--hair);background:var(--paper);padding:8px 10px;border-radius:0;outline:none;box-sizing:border-box}
+.flow-left input.mono,.row input.mono{width:100%;border:1px solid var(--hair);background:var(--paper);padding:8px 10px;border-radius:10px;outline:none;box-sizing:border-box}
 .row{display:flex;gap:8px;align-items:center;margin-top:10px;flex-wrap:wrap}
 .row .grow{flex:1;min-width:200px}
-select.mono{border:1px solid var(--hair);background:var(--paper);padding:8px;border-radius:0}
+select.mono{border:1px solid var(--hair);background:var(--paper);padding:8px;border-radius:10px}
 .issues{margin-top:12px;font-size:11px}
 .issues .issue{color:var(--accent);padding:3px 0;border-bottom:1px dashed var(--hair)}
 .issues .ok{color:var(--ok)}
 .chart-head{display:flex;justify-content:space-between;border-bottom:1px solid var(--hair);padding-bottom:8px;margin-bottom:8px;font-size:11px;letter-spacing:.08em}
-.chart{border:1px solid var(--hair);background:var(--paper);min-height:360px;overflow:auto;position:relative}
+.chart{border:1px solid var(--hair);border-radius:var(--r);background:var(--paper);min-height:360px;overflow:auto;position:relative}
 .chart .empty{padding:40px;text-align:center}
 .chart svg{display:block}
 .chart .n rect{fill:#fff;stroke:var(--muted);stroke-width:1}
@@ -25,16 +25,16 @@ select.mono{border:1px solid var(--hair);background:var(--paper);padding:8px;bor
 .chart .n.end rect{stroke:var(--ok)}
 .chart .n.escalate rect{stroke:var(--accent)}
 .chart .n.visited rect{stroke-width:2;stroke:var(--ok)}
-.chart .n.active rect{stroke:var(--accent);stroke-width:2;fill:#FFF3EE}
-.chart .n.sel rect{fill:#F5F3EE}
+.chart .n.active rect{stroke:var(--accent);stroke-width:2;fill:var(--accent-soft)}
+.chart .n.sel rect{fill:var(--bg)}
 .chart .n{cursor:pointer}
 .chart .e{stroke:var(--muted);fill:none;stroke-width:1}
 .chart .e.visited{stroke:var(--ok);stroke-width:1.5}
 .chart .el{font-family:"JetBrains Mono",monospace;font-size:9px;fill:var(--muted)}
 .chart .badge-type{font-size:9px;fill:var(--muted);letter-spacing:.08em}
-.node-detail{margin:8px 0 0;background:#111;color:#E4E1DA;padding:10px;font-size:11px;white-space:pre-wrap;max-height:200px;overflow:auto}
+.node-detail{margin:8px 0 0;background:var(--ink);color:#DDE2EA;padding:10px;font-size:11px;white-space:pre-wrap;max-height:200px;overflow:auto}
 .results{margin-top:14px;display:grid;gap:12px}
-.result{border:1px solid var(--hair);background:var(--paper)}
+.result{border:1px solid var(--hair);background:var(--paper);border-radius:var(--r);overflow:hidden}
 .result-head{display:flex;justify-content:space-between;padding:8px 12px;border-bottom:1px solid var(--hair);font-size:11px;cursor:pointer}
 .result-head .pass{color:var(--ok)}.result-head .fail{color:var(--accent)}
 .result-body{padding:8px 12px;display:none}

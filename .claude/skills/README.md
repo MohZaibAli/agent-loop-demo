@@ -28,4 +28,4 @@ Not installed, on purpose: `leonxlnx/taste-skill` (needs its own Node scripts an
 | Demo tenant site | `outbound-ai/api/static/demo-site.html` | A believable customer contact page for demos and E2E. |
 | Outreach workbench | `outbound-ai/api/static/outreach.html`, `outreach.css`, `workbench.js` | Tenant setup, plain-English flow editor, SVG flowchart, test mode, leads inbox with live trace. |
 | Voice Flow workbench | `outbound-ai/api/static/index.html`, `app.css`, `app.js` | The Sheets to SMS to call pipeline trace, parallel lanes, instrumentation. |
-| Shared design tokens | `outbound-ai/api/static/app.css` `:root` | Editorial palette used by both workbenches. The marketing page has its own. |
+| Shared design system | `outbound-ai/api/static/app.css` `:root`, `fonts.css` | Ink / ring-green / amber tokens, Bricolage Grotesque + JetBrains Mono self-hosted. Both workbenches use it; the marketing page carries the same tokens inline. |

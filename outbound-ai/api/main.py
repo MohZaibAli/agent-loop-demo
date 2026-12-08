@@ -175,7 +175,8 @@ def reset_leads():
 def config():
     cfg = load_config()
     return {"sms_template": cfg["sms_template"], "columns": cfg["sheet"]["columns"], "defaults": cfg["defaults"],
-            "costs": cfg["costs"]}
+            "costs": cfg["costs"], "pricing": cfg.get("pricing", {}),
+            "contact_email": os.environ.get("CONTACT_EMAIL", "")}
 
 
 @app.get("/")

@@ -22,3 +22,24 @@ sheet:
     - New Job Opportunity
     - Date & Time
     - Call Made
+# Public pricing shown on the marketing page. Edit here, the page reads it from GET /config.
+pricing:
+  currency: "$"
+  single:
+    price: 49
+    period: month
+    tagline: One website, one receptionist.
+    features:
+      - Unlimited form submissions
+      - Plain-English call flow with test mode
+      - Second-call scheduling
+      - Calls at provider cost + $0.10 per minute
+  agency:
+    price: 199
+    period: month
+    tagline: Up to 15 client sites, your brand on the mark.
+    features:
+      - Everything in Single site
+      - Client sub-tenants and secrets
+      - White-label mark and SMS sender name
+      - Per-client conversion report

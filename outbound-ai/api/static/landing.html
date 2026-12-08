@@ -6,8 +6,7 @@
 <title>Outreach</title>
 <meta name="description" content="Outreach turns your existing contact form into an AI receptionist that calls the lead back in seconds. One script tag. No form rebuild.">
 <meta name="theme-color" content="#0B1020">
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,400;12..96,500;12..96,600;12..96,700;12..96,800&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/static/fonts.css">
 <style>
 :root{
   --ink:#0B1020;--ink-2:#121A33;--page:#fff;--chalk:#F3F5F9;--line:#E1E5EC;--line-dark:rgba(255,255,255,.12);
@@ -45,8 +44,9 @@ button,input,textarea{font:inherit}
 .logo{font-weight:700;font-size:21px;letter-spacing:-.02em;text-decoration:none;display:flex;align-items:center;gap:9px}
 .logo i{width:10px;height:10px;border-radius:50%;background:var(--ring);display:inline-block;box-shadow:0 0 0 4px rgba(22,199,132,.18)}
 .nav .links{display:flex;gap:26px;align-items:center;font-size:15px}
-.nav .links a{text-decoration:none;color:var(--muted-dark)}
-@media (hover:hover) and (pointer:fine){.nav .links a:hover{color:#fff}}
+.nav .links a:not(.btn){text-decoration:none;color:var(--muted-dark)}
+.nav .links .btn.light{color:var(--ink);background:#fff;border-color:#fff}
+@media (hover:hover) and (pointer:fine){.nav .links a:not(.btn):hover{color:#fff}.nav .links .btn.light:hover{background:var(--chalk)}}
 
 /* hero stage */
 .stage{background:radial-gradient(1200px 600px at 70% 20%,#17224A 0%,var(--ink-2) 40%,var(--ink) 75%);color:#fff;position:relative;overflow:hidden}
@@ -192,6 +192,7 @@ section + section{border-top:1px solid var(--line)}
 .plan .for{color:var(--muted)}
 .plan ul{margin:20px 0 24px;padding-left:0;list-style:none;color:var(--muted);line-height:1.75}
 .plan ul li{padding-left:24px;position:relative}
+.plan .acts{display:flex;gap:10px;flex-wrap:wrap}.hidden{display:none!important}
 .plan ul li::before{content:"";position:absolute;left:0;top:11px;width:12px;height:12px;border-radius:50%;background:var(--ring-soft);border:2px solid var(--ring)}
 
 /* install */
@@ -204,7 +205,8 @@ section + section{border-top:1px solid var(--line)}
 .tagbox .copy{position:absolute;top:10px;right:10px;background:rgba(255,255,255,.08);border:1px solid var(--line-dark);color:#fff;border-radius:999px;padding:6px 12px;font-size:12.5px;cursor:pointer;transition:transform 160ms var(--ease-out),background 160ms ease}
 .tagbox .copy:active{transform:scale(.96)}
 .tagbox .copy[data-done="1"]{background:var(--ring);color:#06281B;border-color:var(--ring)}
-footer{padding:40px 0 60px;color:var(--muted);font-size:14px;display:flex;justify-content:space-between;flex-wrap:wrap;gap:12px}
+section.last{padding-bottom:48px}
+footer{border-top:1px solid var(--line);padding:28px 0 48px;color:var(--muted);font-size:14px;display:flex;justify-content:space-between;flex-wrap:wrap;gap:12px}
 
 @media (max-width:1000px){
   .hero{grid-template-columns:1fr;gap:30px;padding:48px 0 64px}
@@ -341,16 +343,16 @@ footer{padding:40px 0 60px;color:var(--muted);font-size:14px;display:flex;justif
 <section id="pricing"><div class="wrap">
   <div class="head"><h2>Priced for agencies that resell.</h2><p class="sub">Per site, so it goes on every client. Calls are billed at provider cost plus a flat margin, shown on every call in the workbench.</p></div>
   <div class="plans">
-    <div class="plan"><h3>Single site</h3><div class="price">$49<small> / month</small></div><p class="for">One website, one receptionist.</p>
-      <ul><li>Unlimited form submissions</li><li>Plain-English call flow with test mode</li><li>Second-call scheduling</li><li>Calls at cost + $0.10 per minute</li></ul>
+    <div class="plan" data-plan="single"><h3>Single site</h3><div class="price"><span class="amt">$49</span><small> / month</small></div><p class="for">One website, one receptionist.</p>
+      <ul><li>Unlimited form submissions</li><li>Plain-English call flow with test mode</li><li>Second-call scheduling</li><li>Calls at provider cost + $0.10 per minute</li></ul>
       <a class="btn light" href="/outreach">Start with the demo tenant</a></div>
-    <div class="plan ag"><h3>Agency</h3><div class="price">$199<small> / month</small></div><p class="for">Up to 15 client sites, your brand on the mark.</p>
+    <div class="plan ag" data-plan="agency"><h3>Agency</h3><div class="price"><span class="amt">$199</span><small> / month</small></div><p class="for">Up to 15 client sites, your brand on the mark.</p>
       <ul><li>Everything in Single site</li><li>Client sub-tenants and secrets</li><li>White-label mark and SMS sender name</li><li>Per-client conversion report</li></ul>
-      <a class="btn green" href="mailto:hello@example.com?subject=Outreach%20agency%20plan">Talk to us</a></div>
+      <div class="acts"><a class="btn green" href="#demo" id="cta-call">Have Sarah call you</a><a class="btn ghost hidden" id="cta-mail" href="#">Email us</a></div></div>
   </div>
 </div></section>
 
-<section><div class="wrap">
+<section class="last"><div class="wrap">
   <div class="install">
     <div><h2>Put it on your contact page tonight.</h2><p>Open the workbench, copy your tag, paste it before the closing body tag. Your form keeps working. Your leads start getting called.</p>
       <div class="acts"><a class="btn light" href="/outreach">Open workbench</a><a class="btn ghost" href="/demo-site">See a demo site</a></div></div>
@@ -413,6 +415,19 @@ footer{padding:40px 0 60px;color:var(--muted);font-size:14px;display:flex;justif
     var text = document.getElementById("tagbox").innerText.replace(/Copy$/, "").trim();
     navigator.clipboard.writeText(text).then(function () { copy.textContent = "Copied"; copy.dataset.done = "1"; setTimeout(function () { copy.textContent = "Copy"; delete copy.dataset.done; }, 1600); }, function () { copy.textContent = "Select to copy"; });
   });
+  // Pricing and contact come from config.yaml / CONTACT_EMAIL, so nothing on this page is hardcoded twice.
+  fetch("/config").then(function (r) { return r.json(); }).then(function (c) {
+    var pr = c.pricing || {};
+    ["single", "agency"].forEach(function (k) {
+      var plan = pr[k], el = document.querySelector('.plan[data-plan="' + k + '"]'); if (!plan || !el) return;
+      el.querySelector(".amt").textContent = (pr.currency || "$") + plan.price; el.querySelector(".price small").textContent = " / " + plan.period;
+      el.querySelector(".for").textContent = plan.tagline;
+      el.querySelector("ul").innerHTML = plan.features.map(function (f) { return "<li></li>"; }).join("");
+      Array.prototype.forEach.call(el.querySelectorAll("li"), function (li, i) { li.textContent = plan.features[i]; });
+    });
+    if (c.contact_email) { var m = document.getElementById("cta-mail"); m.href = "mailto:" + c.contact_email + "?subject=Outreach%20agency%20plan"; m.classList.remove("hidden"); }
+  });
+  document.getElementById("cta-call").addEventListener("click", function () { setTimeout(function () { document.getElementById("d-name").focus(); }, 600); });
   // Load the real widget with the demo tenant's key, in form mode.
   fetch("/v1/demo-key").then(function (r) { return r.json(); }).then(function (d) {
     var s = document.createElement("script"); s.src = "/static/outreach.js"; s.async = true;
