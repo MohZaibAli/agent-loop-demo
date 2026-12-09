@@ -68,7 +68,7 @@ def test_workbench_leads_inbox_shows_widget_lead(page: Page, server: str, browse
 
 def test_landing_page_live_demo_and_screenshots(page: Page, server: str, browser):
     page.goto(server + "/outreach/site")
-    expect(page.locator("h1")).to_contain_text("Your lead clicks send.")
+    expect(page.locator("h1")).to_contain_text("The lead you call back tomorrow")
     expect(page.locator("#tag-host")).to_have_text(server)
     page.fill("#d-name", "Alex Rivera"); page.fill("#d-phone", "+1 555 010 0077"); page.fill("#d-msg", "quote for a 3-bed clean")
     page.click("#d-send")
@@ -76,7 +76,8 @@ def test_landing_page_live_demo_and_screenshots(page: Page, server: str, browser
     expect(page.locator('#steps li[data-k="calling"]')).to_have_class(re.compile(r"^(ring|done)$"), timeout=15_000)
     expect(page.locator('#steps li[data-k="done"]')).to_have_class("done", timeout=30_000)
     expect(page.locator("#clock-cap")).to_contain_text("from send to booked")
-    expect(page.locator("#h-sec")).to_have_text("Their phone rings in 20 seconds.")
+    expect(page.locator("#h-sec")).to_have_text("already hired someone tonight.")
+    expect(page.locator("#story .night")).to_have_count(2)
     assert page.locator("#steps li .s").all_inner_texts()[2].endswith("s")
     page.screenshot(path=str(SCREENSHOTS / "landing-1440.png"), full_page=True)
     ctx = browser.new_context(viewport={"width": 390, "height": 844}, device_scale_factor=2, is_mobile=True)

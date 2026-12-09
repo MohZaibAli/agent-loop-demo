@@ -117,6 +117,38 @@ button,input,textarea{font:inherit}
 }
 @media (prefers-reduced-motion:reduce){.in{animation:fadein 300ms ease both}@keyframes fadein{from{opacity:0}to{opacity:1}}.rings{display:none}}
 
+
+.eyebrow{color:var(--ring);font-weight:500;font-size:15px;letter-spacing:-.01em;margin:0 0 18px}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:20px;margin-top:44px}
+.night{border:1px solid var(--line);border-radius:var(--r-lg);padding:26px 26px 18px;background:#fff}
+.night.won{background:var(--ink);color:#fff;border-color:var(--ink)}
+.nh{display:flex;flex-direction:column;gap:8px;padding-bottom:18px;border-bottom:1px solid var(--line)}
+.won .nh{border-color:var(--line-dark)}
+.tag-lbl{align-self:flex-start;font-size:12.5px;font-weight:600;padding:5px 10px;border-radius:999px;background:var(--chalk);color:var(--muted)}
+.won .tag-lbl{background:var(--ring);color:#06281B}
+.nh b{font-size:19px;font-weight:600;letter-spacing:-.015em;line-height:1.25}
+.tl{list-style:none;margin:0;padding:6px 0 0;position:relative}
+.tl::before{content:"";position:absolute;left:92px;top:14px;bottom:14px;width:1px;background:var(--line)}
+.won .tl::before{background:var(--line-dark)}
+.tl li{display:grid;grid-template-columns:76px 1fr;gap:30px;padding:12px 0;position:relative}
+.tl li::before{content:"";position:absolute;left:87px;top:19px;width:11px;height:11px;border-radius:50%;background:#fff;border:2px solid var(--line)}
+.won .tl li::before{background:var(--ink);border-color:var(--ring)}
+.lost .tl li.end::before{background:#C2410C;border-color:#C2410C}
+.won .tl li.end::before{background:var(--ring)}
+.tl time{font-family:"JetBrains Mono",monospace;font-size:12px;color:var(--muted);padding-top:3px;font-variant-numeric:tabular-nums;text-align:right}
+.won .tl time{color:var(--muted-dark)}
+.tl b{display:block;font-weight:600;font-size:16px;line-height:1.3}
+.tl span{display:block;color:var(--muted);font-size:14.5px;margin-top:2px;line-height:1.4}
+.won .tl span{color:var(--muted-dark)}
+.lost .tl li.end b{color:#C2410C}.won .tl li.end b{color:var(--ring)}
+.story-foot{color:var(--muted);font-size:14px;margin-top:16px}
+.who{display:grid;grid-template-columns:repeat(4,1fr);gap:18px;margin-top:40px}
+.w{border-top:2px solid var(--ink);padding-top:16px}
+.w b{display:block;font-size:17px;font-weight:600;letter-spacing:-.01em;margin-bottom:8px}
+.w p{color:var(--muted);font-size:15.5px;line-height:1.5}
+@media (max-width:1000px){.two{grid-template-columns:1fr}.who{grid-template-columns:1fr 1fr}}
+@media (max-width:560px){.who{grid-template-columns:1fr}.tl::before{left:64px}.tl li{grid-template-columns:50px 1fr;gap:26px}.tl li::before{left:59px}.tl time{font-size:11px}}
+
 /* sections */
 section{padding:96px 0}
 section + section{border-top:1px solid var(--line)}
@@ -227,31 +259,32 @@ footer{border-top:1px solid var(--line);padding:28px 0 48px;color:var(--muted);f
 <header class="nav in deco"><div class="wrap">
     <a class="logo" href="/outreach/site"><i></i>Outreach</a>
     <div class="links">
-      <a href="#how">How it works</a><a href="#call">Sample call</a><a href="#compare">Compare</a><a href="#pricing">Pricing</a>
-      <a class="btn sm light" href="/outreach">Open workbench</a>
+      <a href="#story">Why</a><a href="#how">How it works</a><a href="#call">Hear a call</a><a href="#pricing">Pricing</a>
+      <a class="btn sm light" href="/outreach">Set it up</a>
     </div>
   </div></header>
 <main id="main">
 <div class="stage">
   <section class="hero wrap" style="border:0">
     <div class="copy">
-      <h1 class="in lead"><span>Your lead clicks send.</span><br><span class="l2" id="h-sec">Their phone rings in 20 seconds.</span></h1>
-      <p class="lede in sup d1">Outreach turns the contact form you already have into an AI receptionist. It texts the lead, calls them, follows the script you wrote in plain English, and books the next step. One script tag. Your form stays exactly as it is.</p>
+      <p class="eyebrow in deco">An AI receptionist for the form you already have</p>
+      <h1 class="in lead"><span>The lead you call back tomorrow</span><br><span class="l2" id="h-sec">already hired someone tonight.</span></h1>
+      <p class="lede in sup d1">Someone fills in your contact form. Twenty seconds later their phone rings, and it is your business calling, warm and ready, while they are still on your page. Outreach does that for every lead, day or night, with one line of code on the form you already have.</p>
 
       <form class="demo in sup d2" id="demo" autocomplete="off" onsubmit="event.preventDefault()">
-        <h3>Try it on this page</h3>
-        <p class="hint">A real Outreach form. In demo mode the call is simulated and your number is never dialed.</p>
+        <h3>Be the lead for 30 seconds</h3>
+        <p class="hint">This is a real Outreach form. Fill it in and feel what your customers would feel. Demo mode: the call is simulated and nobody dials your number.</p>
         <label for="d-name">Your name</label><input id="d-name" name="name" placeholder="Alex Rivera…" autocomplete="given-name" required>
         <label for="d-phone">Phone number</label><input id="d-phone" name="phone" type="tel" inputmode="tel" autocomplete="tel" placeholder="+1 555 010 0099…" required>
         <label for="d-msg">What are you looking for?</label><textarea id="d-msg" name="message" rows="2" placeholder="A quote for a 3-bed clean, next Tuesday…" autocomplete="off" spellcheck="true"></textarea>
         <input class="hp" name="website" tabindex="-1" aria-hidden="true" autocomplete="off">
-        <div class="foot"><button class="btn green" type="submit" id="d-send">Send message</button><small>Watch the phone.</small></div>
+        <div class="foot"><button class="btn green" type="submit" id="d-send">Send message</button><small>Then watch the phone on the right.</small></div>
       </form>
 
       <div class="kpi in deco d2">
-        <div><b>1 tag</b><span>on the form you have</span></div>
         <div><b>~20 s</b><span>from send to ring</span></div>
-        <div><b>0 rebuilds</b><span>your form keeps working</span></div>
+        <div><b>24/7</b><span>nights, weekends, lunch</span></div>
+        <div><b>1 line</b><span>of code, no form rebuild</span></div>
       </div>
     </div>
 
@@ -269,15 +302,54 @@ footer{border-top:1px solid var(--line);padding:28px 0 48px;color:var(--muted);f
           <li data-k="calling"><i></i><span class="t">Phone ringing</span><span class="s"></span></li>
           <li data-k="done"><i></i><span class="t">Call finished, next step booked</span><span class="s"></span></li>
         </ol>
-        <p class="note" id="ph-note">Fill in the form to see every step, with timings, as it happens.</p>
+        <p class="note" id="ph-note">This is what your lead sees happen. Fill in the form to run it.</p>
         <div class="bar"></div>
       </div>
     </div>
   </section>
 </div>
 
+<section id="story"><div class="wrap">
+  <div class="head"><h2>The same lead, two different nights.</h2><p class="sub">Most contact forms are a polite way of saying “we'll get to you”. Speed is the whole difference between a lead and a customer. Here is what that looks like on a Tuesday at 9:14pm.</p></div>
+  <div class="two">
+    <div class="night lost">
+      <div class="nh"><span class="tag-lbl">Without Outreach</span><b>Maria needs a night-shift job by Friday</b></div>
+      <ol class="tl">
+        <li><time>9:14 pm</time><div><b>Maria submits your form</b><span>“ICU nights, Denver, can start Monday.” Your site says thanks.</span></div></li>
+        <li><time>9:14 pm</time><div><b>An email lands in an inbox</b><span>Between a newsletter and an invoice. Nobody is watching.</span></div></li>
+        <li><time>9:31 pm</time><div><b>Maria fills in two more forms</b><span>Your competitors' pages are one tab over.</span></div></li>
+        <li><time>8:40 am</time><div><b>Your recruiter opens the email</b><span>Coffee first, then the morning meeting.</span></div></li>
+        <li><time>11:05 am</time><div><b>You call. Voicemail.</b><span>She is on shift. You leave a message.</span></div></li>
+        <li class="end"><time>Thursday</time><div><b>“Thanks, I've already signed with someone.”</b><span>She picked whoever called first.</span></div></li>
+      </ol>
+    </div>
+    <div class="night won">
+      <div class="nh"><span class="tag-lbl">With Outreach</span><b>Same Maria, same form, same 9:14 pm</b></div>
+      <ol class="tl">
+        <li><time>9:14:02</time><div><b>Maria submits your form</b><span>Your page shows “Sarah is texting you now”.</span></div></li>
+        <li><time>9:14:05</time><div><b>Her phone buzzes</b><span>“Hi Maria, I'm Sarah from Six Flow Nursing. I'll call you in a moment about the ICU role.”</span></div></li>
+        <li><time>9:14:22</time><div><b>Her phone rings</b><span>She is still looking at your website. She picks up.</span></div></li>
+        <li><time>9:15</time><div><b>Sarah asks the three things that matter</b><span>Shift, start date, location. Your words, your tone, in a call you wrote in plain English.</span></div></li>
+        <li><time>9:16</time><div><b>Booked: tomorrow 10 am with your recruiter</b><span>Confirmation text sent. Your sheet updated.</span></div></li>
+        <li class="end"><time>9:17</time><div><b>Maria closes the other two tabs.</b><span>The first call won. It was yours.</span></div></li>
+      </ol>
+    </div>
+  </div>
+  <p class="story-foot">Not a real transcript. It is the exact sequence Outreach runs, with the timings the demo above produces.</p>
+</div></section>
+
+<section id="who"><div class="wrap">
+  <div class="head"><h2>Built for businesses that live on the callback.</h2><p class="sub">If the sale happens on the phone and the lead arrives on a form, Outreach is for you.</p></div>
+  <div class="who">
+    <div class="w"><b>Recruiting and staffing</b><p>Candidates apply to five agencies in an evening. The one that calls while the browser is still open gets the interview.</p></div>
+    <div class="w"><b>Clinics, dentists, physio</b><p>A toothache at 10pm fills in a form. By morning they have taken the first slot anyone offered.</p></div>
+    <div class="w"><b>Home services and trades</b><p>Quotes go to whoever answers first. Sarah confirms the job, the address and a visit window before you are back in the van.</p></div>
+    <div class="w"><b>Agencies who run all of the above</b><p>Put it on every client site you manage. Each client gets their own receptionist, their own script, their own numbers.</p></div>
+  </div>
+</div></section>
+
 <section id="how"><div class="wrap">
-  <div class="head"><h2>Live in an afternoon, not a quarter.</h2><p class="sub">Four steps, in this order. The last one is pasting a line of HTML.</p></div>
+  <div class="head"><h2>How you set it up. Four steps, one afternoon.</h2><p class="sub">You describe the call the way you would brief a new hire. Outreach does the rest. The last step is pasting a line of HTML.</p></div>
   <div class="how">
     <div class="frame"><div class="shot"><div class="type">Call back anyone who asks about pricing. Confirm what they need, offer two slots with a specialist. If you can't answer, book a second call.</div><div class="chip">Compile flow</div></div>
       <div class="body"><div class="n">1</div><h3>Describe the call</h3><p>That paragraph is the whole spec. No prompt engineering, no decision trees.</p></div></div>
@@ -304,9 +376,9 @@ footer{border-top:1px solid var(--line);padding:28px 0 48px;color:var(--muted);f
 
 <section id="call"><div class="wrap call">
   <div>
-    <h2>What the lead hears.</h2>
-    <p class="sub">A short, specific call. Sarah knows what they typed into your form and gets to the point. Anything she cannot settle becomes a second call from a person, scheduled on the spot.</p>
-    <span class="pill"><i></i>Compiled from three sentences</span>
+    <h2>What Maria hears.</h2>
+    <p class="sub">Short, warm, specific. Sarah knows what Maria typed into your form and gets to the point. Anything she cannot settle becomes a second call from a real person, booked on the spot, so no question ever ends in a dead line.</p>
+    <span class="pill"><i></i>You wrote this call in three sentences</span>
   </div>
   <div class="callcard">
     <div class="hd"><div><b>Sarah · Six Flow Nursing</b>outbound · 1 min 43 s</div><div>ringing 16 s after send</div></div>
