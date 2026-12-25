@@ -1,0 +1,17 @@
+studio/node_modules/
+studio/app/lib/
+studio/app/audio/*.wav
+studio/final/
+studio/out/
+studio/review/
+studio/locks/
+studio/queue.txt
+studio/done.txt
+studio/renders/
+sound/wav/
+sound/demo_mix.wav
+sound/sheets/
+campaign/page/films/
+campaign/page/posters/
+campaign/page/stills/
+campaign/page/data.json

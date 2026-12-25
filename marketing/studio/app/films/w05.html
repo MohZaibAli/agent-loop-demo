@@ -1,0 +1,57 @@
+<!doctype html>
+<html lang="en" data-composition-variables='[{"id":"samples","type":"number","label":"Samples","default":1},{"id":"scale","type":"number","label":"Scale","default":1}]'>
+<head><meta charset="utf-8"><title>You were on the couch</title>
+<script type="importmap">{"imports":{"three":"../lib/three.module.js","three/addons/":"../lib/addons/"}}</script>
+<style>html,body{margin:0;background:#000}#root{position:relative;width:1080px;height:1920px;overflow:hidden;background:#050b08}canvas{position:absolute;inset:0;width:100%;height:100%;display:block}</style></head>
+<body>
+<div id="root" data-composition-id="w05" data-start="0" data-duration="9" data-width="1080" data-height="1920" data-no-timeline>
+  <canvas data-stage></canvas>
+  <!-- sound: data-start = moment of the event minus transient_at in audio/sfx.json -->
+  <audio id="a1" src="../audio/room_night.wav" data-start="0" data-duration="9" data-volume="0.398"></audio>
+  <audio id="a2" src="../audio/clock_tick.wav" data-start="0.0988" data-duration="0.499" data-volume="0.3"></audio>
+  <audio id="a3" src="../audio/w05_line_ring.wav" data-start="1.46" data-duration="0.9" data-volume="0.34"></audio>
+  <audio id="a4" src="../audio/w05_line_ring.wav" data-start="2.20" data-duration="0.9" data-volume="0.34"></audio>
+  <audio id="a5" src="../audio/tick_2.wav" data-start="3.4396" data-duration="0.56" data-volume="0.295"></audio>
+  <audio id="a6" src="../audio/end_chord.wav" data-start="6.8296" data-duration="2.17" data-volume="0.531"></audio>
+</div>
+<script type="module">
+import { THREE, film, seg, lerp, ease, C } from '../set/studio.js';
+import { phone, materials } from '../set/base.js';
+import { say, endcard } from '../set/type.js';
+import { wood, moon, dress, chrome, pencilTick, INKS, EX, LV, F } from '../films/w05-desk.js';
+// ---- the beats, in seconds
+const T = { wake: .12, call: 1.04, rule: 1.42, ruleEnd: 2.90, booked: 2.98, tick: 3.46, dim: 4.46, off: 4.80, words: 5.02, fall: 6.90, end: 6.80 };
+const PZ = .55;
+
+// the one screen: a big line that changes by itself, a rule under it while the call is on, and the form it is about
+function screen(t) {
+  const a0 = seg(t, T.call, .22, ease.in), a1 = seg(t, T.call + .14, .38, ease.out), run = seg(t, T.rule, T.ruleEnd - T.rule, k => k), wipe = seg(t, T.booked, .36, ease.inOut), rise = seg(t, T.booked + .18, .40, ease.out), tick = seg(t, T.tick, .26, ease.soft);
+  return (x, w, h) => {
+    const L = 62, lh = 140, base = 604; x.fillStyle = INKS.green; x.fillRect(0, 0, w, h); x.textAlign = 'left'; x.textBaseline = 'alphabetic';
+    const line = (rows, into, out, col, size = 128) => rows.forEach((r, i) => { const y = base + (i - 1) * lh, dy = (1 - into(i)) * lh * 1.1 - out * lh * 1.1; if (Math.abs(dy) >= lh * 1.09) return; x.save(); x.beginPath(); x.rect(0, y - lh * .84, w, lh * 1.08); x.clip(); x.fillStyle = col; x.font = F(800, size); x.letterSpacing = '-5.5px'; x.fillText(r, L - 4, y + dy); if (size < 128) { x.strokeStyle = col; x.lineWidth = 4; x.lineJoin = 'round'; x.strokeText(r, L - 4, y + dy); } x.restore(); });
+    chrome(x, w, h, { clock: '7:48', on: false });
+    line(['New form,', '7:48 pm'], () => 1, a0, INKS.bone); line(['Calling', 'Maya'], i => i ? seg(t, T.call + .20, .38, ease.out) : a1, 0, INKS.bone);
+    const ry = base + 78; if (run > 0) { x.strokeStyle = INKS.brass; x.lineWidth = 11; x.lineCap = 'round'; x.beginPath(); x.moveTo(L + 6, ry); x.lineTo(L + 6 + (w - 2 * L - 12) * run, ry); x.stroke(); }
+    if (wipe > 0) { x.save(); x.beginPath(); x.rect(0, h * (1 - wipe), w, h * wipe + 1); x.clip(); x.fillStyle = INKS.bone; x.fillRect(0, 0, w, h); chrome(x, w, h, { clock: '7:49', on: true }); line(['Booked', 'Wed 10:30'], i => i ? seg(t, T.booked + .25, .40, ease.out) : rise, 0, INKS.ink, 124); pencilTick(x, L + 6, base + 92, 190, tick, INKS.ink); x.restore(); }
+  };
+}
+
+film('w05', { w: 1080, h: 1920, duration: 9, fps: 24, build: async S => {
+  await materials(); S.scene.background = new THREE.Color('#000'); const D = await wood(S, { at: [.35, PZ - .1], rot: .06 }), light = moon(S, { aim: [-.42, 0, PZ + .62] });
+  const p = await phone(S, { x: 0, z: PZ }); p.lay(); p.group.rotation.y = .045; D.follow(p); const G = dress(S, p);
+  S.win.intensity = 0; S.hemi.intensity = .02; S.scene.environmentIntensity = 0; S.look.exposure = EX; S.look.vignette = .25; S.look.bloom = .010;
+  const ground = document.createElement('div'); ground.style.cssText = `position:absolute;inset:0;background:${C.green};z-index:4;opacity:0`; document.getElementById('root').append(ground); S.dom.push(t => { ground.style.opacity = seg(t, T.fall, .40, ease.soft) * .999; });
+  say(S, [{ at: T.words, out: T.fall + .1, text: 'You were\non the couch.', y: 200, size: 124 }]); await endcard(S, { at: T.end, from: 'light' });
+  const cool = '#ecdcbc', warm = '#ffe6c2', mixed = new THREE.Color(), cw = new THREE.Color(warm);
+  return t => {
+    // the screen snaps on and its light runs out over the wood; bone when the job is done; then it puts itself to sleep and the desk stays, barely there
+    const up = seg(t, T.wake, .09, ease.out), off = 1 - seg(t, T.off, .10, ease.out), k = up * off * lerp(1, .40, seg(t, T.dim, .18, ease.soft)), wipe = seg(t, T.booked, .36, ease.inOut), m = seg(t, 0, 7.2, ease.soft), out = 1 - seg(t, T.fall, .28, ease.soft);
+    const moving = t > T.call - .05 && t < T.booked + .95; p.draw(moving ? 'm' + t.toFixed(4) : t < T.call ? 'a' : 'z', screen(t)); p.bright(k * LV);
+    D.glow(mixed.set(cool).lerp(cw, wipe), lerp(1.15, 2.7, wipe) * k, lerp(.02, 2.2, seg(t, T.wake, .46, ease.soft)));
+    light(out); G.set((.62 + lerp(.4, .9, wipe) * k) * out, lerp(.11, .048, k) * out, lerp(-.05, .07, m));
+    // looking down over the edge of the desk, drifting back slowly, so there is room above the phone when it sleeps
+    const d = lerp(6.15, 7.15, m), a = lerp(.40, .33, m), z = lerp(PZ + .02, PZ - .23, m); S.cam = { pos: [lerp(.10, -.04, m), Math.cos(a) * d, z + Math.sin(a) * d], look: [0, 0, z], fov: 22, aperture: .012, focus: [0, .08, PZ], roll: lerp(-.020, .004, m) };
+  };
+} });
+</script>
+</body></html>

@@ -1,0 +1,25 @@
+<!doctype html>
+<html lang="en" data-composition-variables='[{"id":"samples","type":"number","label":"Samples","default":1},{"id":"scale","type":"number","label":"Scale","default":1}]'>
+<head><meta charset="utf-8"><title>Film name</title>
+<script type="importmap">{"imports":{"three":"../lib/three.module.js","three/addons/":"../lib/addons/"}}</script>
+<style>html,body{margin:0;background:#000}#root{position:relative;width:1080px;height:1920px;overflow:hidden;background:#050b08}canvas{position:absolute;inset:0;width:100%;height:100%;display:block}</style></head>
+<body>
+<div id="root" data-composition-id="w00" data-start="0" data-duration="9" data-width="1080" data-height="1920" data-no-timeline>
+  <canvas data-stage></canvas>
+  <!-- sound: data-start = moment of the event minus the file's transient_at in audio/sfx.json -->
+  <!-- <audio id="a1" src="../audio/phone_buzz_wood.wav" data-start="1.2" data-duration="0.5" data-volume="0.6"></audio> -->
+</div>
+<script type="module">
+import { THREE, film, seg, spring, ring, lerp, ease } from '../set/studio.js';
+import { desk, wall, lamp, phone, screens } from '../set/base.js';
+import { say, endcard } from '../set/type.js';
+film('w00', { w: 1080, h: 1920, duration: 9, fps: 24, build: async S => {
+  await desk(S); await wall(S); const L = await lamp(S, { x: -2.1, z: -1.4 }); const p = await phone(S, { x: .3, z: 1.6, ry: -.2 });
+  say(S, [{ at: .2, out: 2.6, text: 'Tuesday, 9:12 pm.' }]); await endcard(S, { at: 6.6, line: 'Your form, answered.' });
+  return t => { // every moving thing is a pure function of t; called several times per frame at slightly different t for motion blur
+    const k = seg(t, 1.4, .25); p.draw(k > 0 ? 'text' : 'off', screens.text('Your dentist', ['Hi Maya, got your form.', 'Calling you now.'])).bright(k);
+    const m = seg(t, 0, 6.5, ease.soft); S.cam = { pos: [lerp(1.4, .7, m), lerp(4.6, 3.2, m), lerp(9.4, 6.4, m)], look: [.1, lerp(1.2, .3, m), .4], fov: 32, aperture: .06, focus: [.3, .1, 1.6], roll: 0 };
+  };
+} });
+</script>
+</body></html>

@@ -1,0 +1,106 @@
+<!doctype html>
+<html lang="en" data-composition-variables='[{"id":"samples","type":"number","label":"Samples","default":1},{"id":"scale","type":"number","label":"Scale","default":1}]'>
+<head><meta charset="utf-8"><title>Logo film: two ticks</title>
+<script type="importmap">{"imports":{"three":"../lib/three.module.js","three/addons/":"../lib/addons/"}}</script>
+<style>html,body{margin:0;background:#000}#root{position:relative;width:1920px;height:1080px;overflow:hidden;background:#050b08}canvas{position:absolute;inset:0;width:100%;height:100%;display:block}
+#card{position:absolute;inset:0;background:#1E3B2E;opacity:0;visibility:hidden;z-index:9}#card svg{position:absolute;inset:0;width:1920px;height:1080px;display:block}</style></head>
+<body>
+<div id="root" data-composition-id="logo-ticks" data-start="0" data-duration="7" data-width="1920" data-height="1080" data-no-timeline>
+  <canvas data-stage></canvas>
+  <div id="card"></div>
+  <!-- sound: data-start = moment of the event minus the file's transient_at in audio/sfx.json. Heel of tick 1 lands 1.00 (flat 1.085), tick 2 lands 3.38 (flat 3.465) -->
+  <audio id="room" src="../audio/room_night.wav" data-start="0" data-duration="7" data-volume="0.219"></audio>
+  <audio id="bed" src="../audio/bed_night.wav" data-start="0" data-duration="7" data-volume="0.099"></audio>
+  <audio id="buzz1" src="../audio/phone_buzz_wood.wav" data-start="0.16" data-duration="0.75" data-volume="0.309"></audio>
+  <audio id="text" src="../audio/text_in.wav" data-start="0.22" data-duration="0.871" data-volume="0.562"></audio>
+  <audio id="hit1" src="../audio/mug_down.wav" data-start="0.98" data-duration="0.453" data-volume="0.403"></audio>
+  <audio id="t1" src="../audio/tick_1.wav" data-start="1.06" data-duration="0.627" data-volume="0.216"></audio>
+  <audio id="buzz2" src="../audio/phone_buzz_double.wav" data-start="1.92" data-duration="0.94" data-volume="0.29"></audio>
+  <audio id="ring" src="../audio/ring_soft.wav" data-start="1.94" data-duration="0.94" data-volume="0.568"></audio>
+  <audio id="conn" src="../audio/call_connect.wav" data-start="2.86" data-duration="0.766" data-volume="0.49"></audio>
+  <audio id="hit2" src="../audio/plate_down.wav" data-start="3.38" data-duration="0.555" data-volume="0.564"></audio>
+  <audio id="t2" src="../audio/tick_2.wav" data-start="3.44" data-duration="0.56" data-volume="0.354"></audio>
+  <audio id="chord" src="../audio/end_chord.wav" data-start="4.5" data-duration="2.5" data-volume="0.531"></audio>
+</div>
+<script type="module">
+import { THREE, film, seg, spring, ring, lerp, clamp, ease, asset, C } from '../set/studio.js';
+import { desk, wall, lamp, phone, screens, materials, slab, rrect, shadow, planar, RoundedBoxGeometry } from '../set/base.js';
+import { SVGLoader } from 'three/addons/loaders/SVGLoader.js';
+import { say } from '../set/type.js';
+
+// ---- the beats, in seconds. Everything below hangs on these.
+const T = { text: .20, tick1: 1.00, ring1: 1.96, ring2: 2.43, answer: 2.88, tick2: 3.38, top: 4.40, flat: 4.34, word: 4.52 };
+const MARK_H = 1.4;                         // the ticks are 14 cm tall
+const M = { x: -.55, z: 1.30 };             // centre of the mark on the desk
+const PAD = { w: 4.5, d: 2.72, h: .17 }, WELL = .13, TICK = .165;
+
+film('logo-ticks', { w: 1920, h: 1080, duration: 7, fps: 24, build: async S => {
+  S.shutter = .34; const m = await materials(); await desk(S); await wall(S); const L = await lamp(S, { x: -3.5, z: -2.3 });
+  // ---- shapes: straight from the lockup, so the object and the logo are the same outline
+  const txt = await (await fetch(asset('logos/ticks/lockup-dark.svg'))).text(); const paths = new SVGLoader().parse(txt).paths; const pick = id => paths.find(p => p.userData.node.id === id);
+  const raw = ['tick-1', 'tick-2'].map(id => SVGLoader.createShapes(pick(id))[0].getPoints(28)); const all = raw.flat(); const bx = [Math.min(...all.map(p => p.x)), Math.max(...all.map(p => p.x))], by = [Math.min(...all.map(p => p.y)), Math.max(...all.map(p => p.y))];
+  const k = MARK_H / (by[1] - by[0]), cx = (bx[0] + bx[1]) / 2, cy = (by[0] + by[1]) / 2;
+  const poly = raw.map(ps => { let q = ps.map(p => new THREE.Vector2((p.x - cx) * k, -(p.y - cy) * k)).filter((p, i, a) => p.distanceTo(a[(i + 1) % a.length]) > 1e-4); if (THREE.ShapeUtils.isClockWise(q)) q.reverse(); return q; });
+  const offset = (ps, d) => ps.map((p, i) => { const a = ps[(i - 1 + ps.length) % ps.length], b = ps[(i + 1) % ps.length]; const n1 = new THREE.Vector2(p.y - a.y, a.x - p.x).normalize(), n2 = new THREE.Vector2(b.y - p.y, p.x - b.x).normalize(); const n = n1.add(n2).normalize(); return new THREE.Vector2(p.x + n.x * d, p.y + n.y * d); });
+  // ---- the pad: a leather desk pad with two tick-shaped wells
+  const leather = m.simple({ color: '#24513f', bumpMap: m.leather.bumpMap, bumpScale: .9, roughness: .66, envMapIntensity: .7 }); m.walnut.roughness = 1.15; // matte enough for the words to sit on
+  leather.bumpMap = leather.bumpMap.clone(); leather.bumpMap.repeat.set(1, 1);
+  const ps = rrect(PAD.w, PAD.d, .16); poly.forEach(q => ps.holes.push(new THREE.Path(offset(q, .006).reverse())));
+  const top = slab(ps, PAD.h, leather, .009, 4), floor = new THREE.Mesh(new THREE.PlaneGeometry(PAD.w - .3, PAD.d - .3), m.simple({ color: '#0d1f17', roughness: .95 })); floor.position.z = PAD.h - WELL;
+  { const p = top.geometry.attributes.position, uv = top.geometry.attributes.uv; for (let i = 0; i < p.count; i++) uv.setXY(i, p.getX(i) / .72, p.getY(i) / .72); }
+  const pad = new THREE.Group(); pad.add(top, floor); pad.rotation.x = -Math.PI / 2; pad.position.set(M.x, 0, M.z); shadow(pad); S.add(pad);
+  // ---- the ticks. Each hangs on a pivot at its sole, so it can land heel first and slap down
+  const boneM = m.std({ color: '#efe7d6', roughness: .42, clearcoat: .35, clearcoatRoughness: .35 }), brassM = m.simple({ color: '#f2b448', metalness: .45, roughness: .42, envMapIntensity: 2.2 });
+  const ticks = poly.map((q, i) => { const box = new THREE.Box2().setFromPoints(q); const px = (box.min.x + box.max.x) / 2, py = box.min.y; const s = slab(new THREE.Shape(q.map(p => new THREE.Vector2(p.x - px, p.y - py))), TICK, i ? brassM : boneM, .02, 6); s.rotation.x = -Math.PI / 2; const g = new THREE.Group(); g.add(s); shadow(g); S.add(g); return { g, home: [M.x + px, PAD.h - WELL + .001, M.z - py] }; });
+  const topY = PAD.h - WELL + TICK;          // height of the finished faces
+  // t0 = heel touches. Falls, heel lands, the long arm slaps down 2 frames later, one small hop, still.
+  function place(o, t, t0, { h = 3.4, g = 46, tilt = .42, yaw = .05, hop = .035 } = {}) {
+    const slap = .085, x = t0 - t; let y = 0, a = tilt, w = yaw;
+    if (x > 0) { y = .5 * g * x * x + g * .16 * x; a = tilt * (1 + x * .9); w = yaw * (1 + x * 2); } else { const u = clamp(-x / slap); a = tilt * (1 - u * u); w = yaw * (1 - u); const r = -x - slap; if (r > 0) a = Math.abs(ring(r, 0, 5.2, 15)) * hop * 1.6; }
+    const lip = clamp(a / .06) * (WELL - .02); // it rides on the lip until it is nearly level, then drops into the well
+    o.g.position.set(o.home[0] + w * .4, o.home[1] + y + lip, o.home[2]); o.g.rotation.set(a, w, a * .22); o.g.visible = y < h + 6;
+  }
+  // ---- the phone, propped in a walnut block
+  const ph = { x: 2.28, z: 1.50, ry: -.36 }; const p = await phone(S, { ...ph, upright: true }); p.stand(-.30, .885); const glow = p.body.children.find(o => o.isPointLight); glow.position.set(-1.0, .55, 1.7); glow.distance = 9; // broad light off the screen, no hot spot
+  const block = new THREE.Mesh(new RoundedBoxGeometry(1.0, .2, .56, 4, .035), m.simple({ map: m.walnut.map, roughness: .55, color: '#8d7a66', bumpMap: m.walnut.bumpMap, bumpScale: .3 })); planar(block.geometry, 'xy', 2.4); block.position.set(0, .1, .16); shadow(block); p.group.add(block);
+  const lipB = new THREE.Mesh(new RoundedBoxGeometry(.86, .10, .07, 3, .02), m.brassPolished); lipB.position.set(0, .215, .33); shadow(lipB); p.group.add(lipB);
+
+  // ---- the flat card: same outlines, same place
+  const card = document.getElementById('card'); const ns = 'http://www.w3.org/2000/svg'; const src = new DOMParser().parseFromString(txt, 'image/svg+xml').documentElement, vb = src.getAttribute('viewBox').split(' ').map(Number);
+  const svg = document.createElementNS(ns, 'svg'); svg.setAttribute('viewBox', '0 0 1920 1080'); const gL = document.createElementNS(ns, 'g'), gT = document.createElementNS(ns, 'g'), whole = document.createElementNS(ns, 'g'); whole.append(gL, gT); svg.append(whole); card.append(svg);
+  [...src.querySelectorAll('path')].forEach(q => { const c = document.importNode(q, true); (c.id.startsWith('tick') ? gT : gL).append(c); });
+  // the word stands up from behind its own baseline, W first (never the other way round: that would spell "ill contact")
+  const clip = document.createElementNS(ns, 'clipPath'), cr = document.createElementNS(ns, 'rect'); clip.id = 'base'; cr.setAttribute('x', 0); cr.setAttribute('y', -20); cr.setAttribute('width', vb[2] + 40); cr.setAttribute('height', 278); clip.append(cr); svg.prepend(clip); gL.setAttribute('clip-path', 'url(#base)');
+  const letters = [...gL.children], order = letters.map(e => +e.id.split('-')[1] - 1);
+  const FOV = 30, HALF = Math.tan(FOV * Math.PI / 360), SHOW = 640; // the mark stands 640 px tall when the camera is straight above
+  const D = 1080 * MARK_H / SHOW / (2 * HALF); const endK = 1360 / vb[2], bigK = SHOW / (by[1] - by[0]);
+  say(S, [{ at: T.text + .28, out: 1.90, text: 'A text.', y: 'low', size: 112 }, { at: T.ring1 + .12, out: 4.0, text: 'Then a call.', y: 'low', size: 112, color: C.brass }]);
+  S.hideFrom = T.flat + .32;
+  S.dom.push(t => { const a = seg(t, T.flat, .30, ease.soft); card.style.visibility = a > 0 ? 'visible' : 'hidden'; card.style.opacity = Math.min(.999, a);
+    const u = seg(t, T.word, .62, ease.inOut), kk = Math.exp(lerp(Math.log(bigK), Math.log(endK), u)); const x0 = 960 - cx * bigK, y0 = 540 - cy * bigK, x1 = 960 - vb[2] * endK / 2, y1 = 540 - vb[3] * endK / 2; const f = (kk - bigK) / (endK - bigK); whole.setAttribute('transform', `translate(${lerp(x0, x1, f)} ${lerp(y0, y1, f)}) scale(${kk})`);
+gL.style.visibility = t > T.word + .22 ? 'visible' : 'hidden'; letters.forEach((e, n) => e.setAttribute('transform', `translate(0 ${(1 - seg(t, T.word + .22 + order[n] * .021, .40, ease.out)) * 160})`)); });
+
+  const msg = (x, w, h) => { x.fillStyle = '#0c1712'; x.fillRect(0, 0, w, h); x.fillStyle = '#9fb5a8'; x.font = '600 50px "Plus Jakarta Sans"'; x.textAlign = 'center'; x.fillText('Your dentist', w / 2, 190); x.fillStyle = C.bone; x.beginPath(); x.roundRect(40, 270, w - 120, 330, 60); x.fill(); x.fillStyle = C.ink; x.textAlign = 'left'; x.font = '700 104px "Plus Jakarta Sans"'; x.fillText('Got your', 92, 412); x.fillText('form.', 92, 528); };
+  const sky = S.hemi.color.clone(), white = new THREE.Color('#ffffff'); p.body.children[1].material = m.simple({ color: '#030404', roughness: .5, envMapIntensity: .3 });
+  const flatBone = new THREE.Color('#fffbe8'), flatBrass = new THREE.Color('#ff9a1e'), flatGreen = new THREE.Color('#2d4237'), c0 = [boneM.color.clone(), brassM.color.clone(), leather.color.clone()];
+  return t => {
+    // phone: text, dark, two rings, answered
+    const lit = seg(t, T.text, .10, ease.out) * (1 - .72 * seg(t, 1.55, .35)); const rng = t >= T.ring1; const call = t >= T.answer;
+    if (!rng) p.draw(t >= T.text ? 'text' : 'off', msg); else if (!call) p.draw('ring', screens.ringing('Your\ndentist')); else p.draw('call' + Math.floor(t - T.answer), screens.oncall('Your\ndentist', '0:0' + (1 + Math.floor(t - T.answer))));
+    p.bright(rng ? seg(t, T.ring1, .08, ease.out) : lit, rng ? '#ffe3b0' : '#fff2da');
+    const buzz = (a, d) => t > a && t < a + d ? Math.sin((t - a) * 2 * Math.PI * 9.3) * Math.sin(Math.PI * (t - a) / d) : 0; const b = buzz(T.text, .30) + buzz(T.ring1, .34) + buzz(T.ring2, .34);
+    const hit = ring(t, T.tick1 + .085, 9, 13) * .5 + ring(t, T.tick2 + .085, 8, 9);
+    p.group.rotation.y = ph.ry + b * .012 + hit * .006; p.group.position.x = ph.x + b * .010; p.body.rotation.z = b * .010 + hit * .008;
+    // ticks
+    place(ticks[0], t, T.tick1, {}); place(ticks[1], t, T.tick2, { tilt: .5, yaw: -.05, g: 52, hop: .03 });
+    ticks[0].g.position.y += Math.max(0, ring(t, T.tick2 + .085, 7, 14)) * .02;
+    // one camera move: from beside the phone up to straight above
+    const c = seg(t, 0, T.top, k => { const q = Math.pow(k, 1.9); return lerp(q * q * (3 - 2 * q), k * k, .12); }), el = lerp(.37, Math.PI / 2, c), az = lerp(.28, 0, seg(t, 0, T.top, ease.soft)), R = lerp(5.35, D, c) + .55 * Math.sin(Math.PI * Math.min(1, c * 1.15)) * (1 - c); const tx = lerp(.86, M.x, Math.pow(c, 2.1)), ty = lerp(.47, topY, c), tz = lerp(1.25, M.z, c); const sh = hit * .006;
+    const w = 1 - seg(t, .72, .28, ease.soft) + seg(t, 1.80, .25, ease.soft) - seg(t, 3.00, .30, ease.soft); // focus follows the story: phone, tick, phone, tick
+    S.cam = { pos: [tx + R * Math.cos(el) * Math.sin(az), ty + R * Math.sin(el) + sh, tz + R * Math.cos(el) * Math.cos(az)], look: [tx, ty + sh, tz], fov: FOV, aperture: lerp(.055, .02, c), focus: [lerp(M.x, ph.x, w), lerp(topY, .85, w), lerp(M.z, ph.z, w)], roll: 0 };
+    // light: lamp left on low; it evens out as the pad becomes the card
+    const f = seg(t, 3.70, .68, ease.soft); boneM.color.lerpColors(c0[0], flatBone, f); brassM.color.lerpColors(c0[1], flatBrass, f); leather.color.lerpColors(c0[2], flatGreen, f); leather.bumpScale = .9 * (1 - f); brassM.metalness = .45 * (1 - f); glow.intensity *= 1 - f; L.set(.46 * (1 - f)); S.win.intensity = .35 * (1 - f); S.hemi.intensity = lerp(.12, 3.4, f); S.hemi.color.lerpColors(sky, white, f); S.scene.environmentIntensity *= 1 - .8 * f; S.look.exposure = 1.12; S.look.vignette = lerp(.38, 0, f);
+  };
+} });
+</script>
+</body></html>

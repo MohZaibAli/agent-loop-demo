@@ -1,0 +1,27 @@
+<!doctype html>
+<html lang="en" data-composition-variables='[{"id":"samples","type":"number","label":"Samples","default":1},{"id":"scale","type":"number","label":"Scale","default":1}]'>
+<head><meta charset="utf-8"><title>Go home, still</title>
+<script type="importmap">{"imports":{"three":"../lib/three.module.js","three/addons/":"../lib/addons/"}}</script>
+<style>html,body{margin:0;background:#000}#root{position:relative;width:1080px;height:1350px;overflow:hidden;background:#050b08}canvas{position:absolute;inset:0;width:100%;height:100%;display:block}</style></head>
+<body>
+<div id="root" data-composition-id="w12-still" data-start="0" data-duration="1" data-width="1080" data-height="1350" data-no-timeline>
+  <canvas data-stage></canvas>
+</div>
+<script type="module">
+import { THREE, C, film, asset } from '../set/studio.js';
+import { desk, wall, lamp, materials } from '../set/base.js';
+import { say } from '../set/type.js';
+import { windowLight } from '../set/props/room.js';
+const logo = async (side = 'right') => { const d = document.createElement('div'); d.style.cssText = `position:absolute;${side}:84px;bottom:78px;width:230px;z-index:6`; d.innerHTML = await (await fetch(asset('logos/current/lockup-dark.svg'))).text(); const s = d.querySelector('svg'); s.removeAttribute('height'); s.setAttribute('width', 230); s.style.cssText = 'display:block;width:230px;height:auto'; document.getElementById('root').append(d); };
+
+film('w12-still', { w: 1080, h: 1350, duration: 1, fps: 24, build: async S => {
+  await desk(S); await wall(S); const L = await lamp(S, { x: .85, z: -1.5 }); L.group.rotation.y = -.62; L.group.children[0].receiveShadow = false; const mm = await materials(); mm.brassPolished.onBeforeCompile = q => { q.fragmentShader = q.fragmentShader.replace('#include <opaque_fragment>', 'outgoingLight *= mix(.35, 1., smoothstep(.02, .30, abs(dot(normal, normalize(vViewPosition)))));\n#include <opaque_fragment>'); }; for (const s of [-1, 1]) { const r = new THREE.Mesh(new THREE.BoxGeometry(.045, .045, 1.475), mm.brassPolished); r.position.set(s * 1.65, 0, 0); r.castShadow = r.receiveShadow = true; L.shade.add(r); } // three quarter view: the round end of the shade faces us, and the far end shows its curve too
+  const W = await windowLight(S, { lamp: L, aim: [.55, -1.35], from: 1, pane: [2.2, 1.5] });
+  say(S, [{ at: -2, out: 9, text: 'Go home.\nYour form\ngets answered.', y: 88, size: 104 }]); await logo('left');
+  return t => {
+    W.breeze(1.2).daybreak(.97); L.shade.children[0].castShadow = false; L.chain.rotation.set(0, 0, 0);
+    S.cam = { pos: [-.6, 4.7, 13.6], look: [-.10, 3.30, 0], fov: 32.5, aperture: .06, roll: 0, focus: [.75, 3, -1.2] };
+  };
+} });
+</script>
+</body></html>

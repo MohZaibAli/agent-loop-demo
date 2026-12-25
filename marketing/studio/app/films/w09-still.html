@@ -1,0 +1,31 @@
+<!doctype html>
+<html lang="en" data-composition-variables='[{"id":"samples","type":"number","label":"Samples","default":1},{"id":"scale","type":"number","label":"Scale","default":1}]'>
+<head><meta charset="utf-8"><title>She’s an AI (still)</title>
+<script type="importmap">{"imports":{"three":"../lib/three.module.js","three/addons/":"../lib/addons/"}}</script>
+<style>html,body{margin:0;background:#000}#root{position:relative;width:1080px;height:1350px;overflow:hidden;background:#050b08}canvas{position:absolute;inset:0;width:100%;height:100%;display:block}</style></head>
+<body>
+<div id="root" data-composition-id="w09-still" data-start="0" data-duration="1" data-width="1080" data-height="1350" data-no-timeline>
+  <canvas data-stage></canvas>
+</div>
+<script type="module">
+import { THREE, film, C } from '../set/studio.js';
+import { desk, wall, materials } from '../set/base.js';
+import { say } from '../set/type.js';
+import { asset } from '../set/studio.js';
+import { nameplate, plateEnv } from '../films/w09-plate.js';
+// the light value that the film grade turns into exactly this colour, so the wall is the brand green
+const ungrade = (hex, ex) => { const A = [[.59719, .35458, .04823], [.07600, .90834, .01566], [.02840, .13383, .83777]], B = [[1.60475, -.53108, -.07367], [-.10208, 1.10813, -.00605], [-.00327, -.07276, 1.07602]], mul = (M, v) => M.map(r => r[0] * v[0] + r[1] * v[1] + r[2] * v[2]); const g = c => mul(B, mul(A, c.map(v => v * ex * 1.65)).map(x => (x * (x + .0245786) - .000090537) / (x * (.983729 * x + .432951) + .238081))); const to = new THREE.Color(hex).toArray(); let c = to.slice(); for (let i = 0; i < 80; i++) { const o = g(c); c = c.map((v, j) => Math.max(1e-5, v * Math.pow(to[j] / Math.max(1e-5, o[j]), .7))); } return new THREE.Color(...c); };
+
+film('w09-still', { w: 1080, h: 1350, duration: 1, fps: 24, build: async S => {
+  const m = await materials(), EX = 1.12, D = await desk(S), W = await wall(S); S.scene.background = new THREE.Color('#020504'); D.children[1].position.set(0, -2.575, 5.402);
+  W.position.z = 2.0; W.receiveShadow = false; W.material = m.simple({ color: '#000', roughness: 1, envMapIntensity: 0, emissive: ungrade(C.green, EX), emissiveIntensity: 1 });
+  const N = await nameplate(S, m, plateEnv(S), { front: ['RECEPTION'], back: ['AI.', 'No coffee, thanks.'] }), Z = 4.62; N.group.position.set(0, 0, Z); N.group.rotation.y = Math.PI + .30; S.add(N.group); N.light(.80); N.group.traverse(o => { if (o.isMesh && o.material.normalScale && o.material.normalMap) { o.material.normalScale.set(1.7, 1.7); o.material.normalMap.anisotropy = o.material.map.anisotropy = 12; } });
+  // one hard light from the upper left, almost along the face of the plate, so every cut has a dark side and a bright one
+  S.look.vignette = .25; S.look.bloom = .003; S.look.exposure = EX; S.win.castShadow = false; S.win.color.set('#ffdcb4'); S.win.position.set(-1.5, 5, 9); S.win.intensity = .6; S.hemi.intensity = .8; S.hemi.color.set('#7fa08e'); S.scene.environmentIntensity = .1;
+  S.lamp.position.set(-3.2, 3.6, Z + 1.5); S.lamp.target.position.set(.1, .3, Z + .2); S.lamp.angle = .40; S.lamp.penumbra = .95; S.lampSize = .10; S.lamp.intensity = 170;
+  say(S, [{ at: 0, out: 9, text: 'She’s an AI.\nShe’ll tell you\nso herself.', y: 84, size: 124 }]); S.dom.push(() => document.querySelectorAll('#root > div div div').forEach(e => e.style.transform = 'none'));
+  const lg = document.createElement('img'); lg.src = asset('logos/current/lockup-dark.svg'); await lg.decode(); lg.style.cssText = 'position:absolute;left:84px;bottom:72px;width:230px;z-index:5'; document.getElementById('root').append(lg);
+  S.cam = { pos: [.25, .52, Z + 4.4], look: [.02, .53, Z], fov: 23.8, aperture: .02, focus: [0, .34, Z + .30], roll: 0 }; return () => {};
+} });
+</script>
+</body></html>

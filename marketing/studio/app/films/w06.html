@@ -1,0 +1,117 @@
+<!doctype html>
+<html lang="en" data-composition-variables='[{"id":"samples","type":"number","label":"Samples","default":1},{"id":"scale","type":"number","label":"Scale","default":1}]'>
+<head><meta charset="utf-8"><title>Love letter</title>
+<script type="importmap">{"imports":{"three":"../lib/three.module.js","three/addons/":"../lib/addons/"}}</script>
+<style>html,body{margin:0;background:#000}#root{position:relative;width:1080px;height:1920px;overflow:hidden;background:#050b08}canvas{position:absolute;inset:0;width:100%;height:100%;display:block}</style></head>
+<body>
+<div id="root" data-composition-id="w06" data-start="0" data-duration="9" data-width="1080" data-height="1920" data-no-timeline>
+  <canvas data-stage></canvas>
+  <!-- sound: data-start = moment of the event minus the file's transient_at (and plus data-media-start where the front is trimmed) -->
+  <audio id="a0" src="../audio/room_night.wav" data-start="0" data-duration="9" data-volume="0.398"></audio>
+  <audio id="a1" src="../audio/bed_night.wav" data-start="0" data-duration="4.5" data-volume="0.11" data-fade-out="0.6"></audio>
+  <audio id="a2" src="../audio/envelope_slide.wav" data-start="0" data-duration="0.83" data-volume="0.3" data-media-start="0.19"></audio>
+  <audio id="a3" src="../audio/plug_in.wav" data-start="0.522" data-duration="0.601" data-volume="0.42"></audio>
+  <audio id="a4" src="../audio/paper_slip.wav" data-start="0.86" data-duration="0.856" data-volume="0.17"></audio>
+  <audio id="a5" src="../audio/envelope_slide.wav" data-start="1.24" data-duration="1.02" data-volume="0.2"></audio>
+  <audio id="a6" src="../audio/whoosh_soft.wav" data-start="2.51" data-duration="1.359" data-volume="0.16"></audio>
+  <audio id="a7" src="../audio/paper_on_spike.wav" data-start="3.291" data-duration="0.638" data-volume="0.15"></audio>
+  <audio id="a8" src="../audio/pen_write.wav" data-start="3.42" data-duration="0.68" data-volume="0.3" data-fade-out="0.08"></audio>
+  <audio id="a9" src="../audio/paper_on_spike.wav" data-start="4.321" data-duration="0.638" data-volume="0.3"></audio>
+  <audio id="a10" src="../audio/paper_slip.wav" data-start="4.45" data-duration="0.856" data-volume="0.2"></audio>
+  <audio id="a11" src="../audio/stamp.wav" data-start="5.08" data-duration="0.528" data-volume="0.46"></audio>
+  <audio id="a12" src="../audio/whoosh_soft.wav" data-start="4.97" data-duration="1.359" data-volume="0.12"></audio>
+  <audio id="a13" src="../audio/cord_slide.wav" data-start="6.48" data-duration="1.145" data-volume="0.2"></audio>
+  <audio id="a14" src="../audio/end_chord.wav" data-start="7.06" data-duration="1.94" data-volume="0.531"></audio>
+</div>
+<script type="module">
+import { THREE, C, film, seg, spring, ring, lerp, clamp, ease, rand, asset } from '../set/studio.js';
+import { desk, wall, materials, shadow } from '../set/base.js';
+import { say, endcard } from '../set/type.js';
+import { envelope, hand, ink } from '../set/props/paper.js';
+
+// ---- timing. Everything has a cause: the wax lets go, so the flap can lift, so the card can rise. The card turns over and is answered; it drops, the old
+// wax jumps off, the flap shuts, new wax lands and is pressed, the envelope turns to show who it is for, and goes back the way it came.
+const STOP = .42, CRACK = .66, LIFT = .80, RISE = 1.26, UP = 2.0, FLIP = 2.74, FLIPD = .74, WRITE = 3.44, WROTE = 4.06, DROP = 4.28, THUD = 4.51, SHUT = 4.52, WAX = 4.92, PRESS = 5.10, TURN = 5.22, GOES = 6.72, OFF = 6.80, END = 6.70;
+const LEAN = .17, W = 1.72, H = 1.2, SEAL_Z = .16, SEAL_R = .215, OUT = .70; // the envelope stands on its long edge, leaning back a little. OUT: how far the card rises, so that its foot stays in the pocket
+const soft = k => k * k * (3 - 2 * k), smooth = (a, b, x) => soft(clamp((x - a) / (b - a)));
+
+// the booking request: a web form, nothing more. The question sits in the part that stands clear of the envelope
+function form(cv) {
+  const x = cv.getContext('2d'), w = cv.width, h = cv.height, L = 92, R = w - 92, F = (a, b) => `${a} ${b}px "Plus Jakarta Sans"`; const G = '#1c4c39', INK = '#16211b';
+  x.fillStyle = '#fffdf8'; x.fillRect(0, 0, w, h); x.textBaseline = 'alphabetic'; x.fillStyle = G; x.font = F(800, 56); x.letterSpacing = '-1.5px'; x.fillText('Booking request', L, 106); x.letterSpacing = '0px';
+  const field = (label, val, a, y, b, hh, size) => { const big = size > 80; x.fillStyle = G; x.font = F(700, 36); x.fillText(label, a, y); x.strokeStyle = '#8d9a90'; x.lineWidth = 4; x.beginPath(); x.roundRect(a + 2, y + 20, b - a - 4, hh, 12); x.stroke(); x.fillStyle = INK; x.font = F(big ? 800 : 600, size); x.letterSpacing = big ? '-4px' : '-1px'; val.split('\n').forEach((s, i) => x.fillText(s, a + 40, y + 20 + (big ? 162 + i * 166 : 78))); x.letterSpacing = '0px'; };
+  field('Message', 'Can you fit me\nin Friday?', L, 178, R, 400, 158); field('Name', 'Maya', L, 670, 700, 112, 54); field('Phone', '(628) 555-0142', 740, 670, R, 112, 54);
+}
+// wax: a poured disc with an uneven edge and a pressed, sunken middle. from..to is the slice of angles, so a cracked seal is two of these
+function waxGeo(jag, half) { // half: 1 the top piece, -1 the bottom piece, 0 whole. jag(x) = height of the crack line
+  const NR = 26, NA = 120, P = [], I = []; const edge = a => 1 + .035 * Math.sin(3 * a + 1) + .03 * Math.sin(5 * a + 2.2) + .018 * Math.sin(9 * a), rise = (r, a) => { const lip = Math.exp(-(((r - .86) / .10) ** 2)), dish = .62 + .30 * lip * (1 + .25 * Math.sin(4 * a + .6)), end = Math.sqrt(Math.max(0, 1 - clamp((r - .84) / .16) ** 2)); return (r < .74 ? .60 + .03 * Math.sin(5 * r + a) * r : lerp(.60, dish, clamp((r - .74) / .06))) * end; };
+  for (let i = 0; i <= NR; i++) for (let j = 0; j <= NA; j++) { const a = j / NA * Math.PI * 2, r = Math.pow(i / NR, .8), R = r * edge(a); let x = Math.cos(a) * R, y = Math.sin(a) * R, z = rise(r, a); if (half) { const c = jag(x); if ((y - c) * half < 0) { y = c; } } P.push(x, y, z); }
+  for (let i = 0; i < NR; i++) for (let j = 0; j < NA; j++) { const a = i * (NA + 1) + j, b = a + 1, c = a + NA + 1, d = c + 1; I.push(a, c, b, b, c, d); }
+  // broken face along the crack, so each half has thickness
+  if (half) { const n0 = P.length / 3, n = 60; for (let i = 0; i <= n; i++) { const x = lerp(-1.02, 1.02, i / n), y = jag(x), r = Math.min(1, Math.hypot(x, y) / edge(Math.atan2(y, x))), z = rise(r, Math.atan2(y, x)); P.push(x, y, z, x, y, 0); } for (let i = 0; i < n; i++) { const a = n0 + i * 2; half > 0 ? I.push(a, a + 1, a + 2, a + 2, a + 1, a + 3) : I.push(a, a + 2, a + 1, a + 2, a + 3, a + 1); } }
+  const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(P, 3)); g.setIndex(I); g.computeVertexNormals(); return g;
+}
+// the second seal: a wet drop that spreads, then takes a press. grow 0..1 spreads it, press 0..1 turns the dome into a dish with a tick standing in it
+function freshWax() {
+  const NR = 84, NA = 210, n = (NR + 1) * (NA + 1), I = [], base = new Float32Array(n * 5), pos = new Float32Array(n * 3);
+  const lobe = (a, c, w) => Math.exp(-((((a - c + 9.4248) % 6.2832 - 3.1416) / w) ** 2)), edge = a => 1 + .035 * Math.sin(2 * a + .9) + .028 * Math.sin(3 * a + 2.6) + .016 * Math.sin(5 * a + 1) + .013 * Math.sin(8 * a + 2) + .17 * lobe(a, 4.25, .30) + .10 * lobe(a, 5.55, .22) + .07 * lobe(a, 1.1, .4) + .05 * lobe(a, 2.75, .2);
+  // the die: a fine ring and a tick cut like a pen stroke, thick at the turn and running out to a point
+  const T = [[-.27, .03, .044], [-.20, .02, .062], [-.085, -.205, .080], [.06, .06, .060], [.36, .36, .022]], near = (x, y) => { let d = 9; for (let i = 0; i < T.length - 1; i++) { const [ax, ay, aw] = T[i], [bx, by, bw] = T[i + 1], k = clamp(((x - ax) * (bx - ax) + (y - ay) * (by - ay)) / ((bx - ax) ** 2 + (by - ay) ** 2)); d = Math.min(d, Math.hypot(x - ax - k * (bx - ax), y - ay - k * (by - ay)) - lerp(aw, bw, k)); } return d; };
+  for (let i = 0; i <= NR; i++) for (let j = 0; j <= NA; j++) { const a = j / NA * Math.PI * 2, r = Math.pow(i / NR, .85), k = i * (NA + 1) + j, R = r * edge(a), x = Math.cos(a) * R, y = Math.sin(a) * R, end = Math.sqrt(Math.max(0, 1 - clamp((r - .80) / .20) ** 2.4)), q = Math.hypot(x, y), lip = .66 + .20 * Math.exp(-(((r - .80) / .10) ** 2)) * (1 + .45 * Math.sin(3 * a + 2) + .2 * Math.sin(7 * a)) + .05 * Math.sin(9 * a + 1) * smooth(.8, .95, r), dish = .44 + .05 * Math.sin(3.2 * x + 1) * Math.cos(2.7 * y) + .15 * (1 - smooth(-.012, .022, near(x, y))) + .07 * Math.exp(-(((q - .545) / .018) ** 2)); base.set([x, y, 1.15 * Math.sqrt(Math.max(0, 1 - r * r)), (lerp(dish, lip, smooth(.605, .665, q))) * end, r], k * 5); if (i && j) { const d = k, c = k - 1, b = k - NA - 1, e = b - 1; I.push(e, c, b, b, c, d); } }
+  const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.BufferAttribute(pos, 3)); g.setIndex(I); let key = '';
+  g.set = (grow, press) => { const k = grow.toFixed(3) + press.toFixed(3); if (k === key) return; key = k; const w = lerp(.42, .97, grow) * (1 + .10 * press), h = lerp(1.5, .95, grow); for (let i = 0; i < n; i++) { const b = i * 5; pos[i * 3] = base[b] * w; pos[i * 3 + 1] = base[b + 1] * w; pos[i * 3 + 2] = lerp(base[b + 2] * h, base[b + 3], press); } g.attributes.position.needsUpdate = true; g.computeVertexNormals(); }; g.set(0, 0); return g;
+}
+const END_C = new THREE.Color('#f0dcc0');
+const JAG = x => .10 + .10 * Math.sin(x * 3.1 + .6) + .05 * Math.sin(x * 11 + 1) + .035 * (Math.abs((x * 4.3 + .3) % 1) - .5);
+
+film('w06', { w: 1080, h: 1920, duration: 9, fps: 24, build: async S => {
+  S.shutter = .25; // a short shutter: the turns stay clean at 8 samples instead of printing stepped edges
+  const m = await materials(); await desk(S); await wall(S); const env = await envelope(S, { ry: 0, letter: { head: ' ', lines: [], sign: '' }, address: ['Maya'] }), g = env.group;
+  form(env.text.tex.image); env.text.tex.needsUpdate = true;
+  { const t = g.children[0].material[1].map, x = t.image.getContext('2d'); x.globalCompositeOperation = 'source-over'; const c = document.createElement('canvas'); c.width = 760; c.height = 300; const q = c.getContext('2d'); q.filter = 'blur(16px)'; q.fillRect(40, 40, 680, 220); q.filter = 'none'; q.globalCompositeOperation = 'source-in'; q.drawImage(t.image, 270, 640, 760, 300, 0, 0, 760, 300); x.drawImage(c, 270, 360); x.globalCompositeOperation = 'multiply'; ink(x, hand('Maya', 440, 590, 215, { seed: 12 }), 1); x.globalCompositeOperation = 'source-over'; t.needsUpdate = true; } // the reply goes to the person who wrote
+  // brass-striped lining: the green one vanished against the green wall. Its pixels are swapped, so the paper margin stays as it was
+  for (const tx of [env.flap.material[1].map, g.children[0].material[0].map]) { const cv = tx.image, x = cv.getContext('2d'), im = x.getImageData(0, 0, cv.width, cv.height), D = im.data; for (let i = 0; i < D.length; i += 4) if (D[i] < 120 && D[i + 1] > D[i]) { const n = i / 4, u = n % cv.width, v = (n / cv.width) | 0, st = ((u + v) % 64) / 64, k = smooth(.44, .50, st) - smooth(.94, 1, st), A = [206, 150, 62], B = [243, 226, 184]; for (let c = 0; c < 3; c++) D[i + c] = lerp(A[c], B[c], k); } x.putImageData(im, 0, 0); tx.needsUpdate = true; }
+  // the other side of the card, where the answer gets written
+  const card = env.letter, rcv = document.createElement('canvas'), rx = rcv.getContext('2d'); rcv.width = 1500; rcv.height = 1038; const rt = new THREE.CanvasTexture(rcv); rt.colorSpace = THREE.SRGBColorSpace; rt.anisotropy = 4; const reply = [...hand('Yes,', 140, 280, 236, { seed: 4, pen: .075 }), ...hand('six works.', 140, 560, 236, { seed: 9, pen: .075, maxW: 1220 })], blank = document.createElement('canvas'); blank.width = 1500; blank.height = 1038;
+  { const x = blank.getContext('2d'), im = new Image(); im.src = asset('tex/paper.jpg'); await im.decode(); x.fillStyle = '#fffdf8'; x.fillRect(0, 0, 1500, 1038); x.globalCompositeOperation = 'multiply'; x.drawImage(im, 0, 0, 1500, 1038); } let wrote = -1; const write = k => { k = Math.round(clamp(k) * 60) / 60; if (k === wrote) return; wrote = k; rx.globalCompositeOperation = 'source-over'; rx.drawImage(blank, 0, 0); if (k > 0) { rx.globalCompositeOperation = 'multiply'; ink(rx, reply, k); } rt.needsUpdate = true; };
+  card.material[1].map = rt; card.material[1].color.copy(card.material[0].color); write(0);
+  const LH = 1.08, YC = .027, fill = (X, Z) => { const a = clamp(1 - (2 * X / W) ** 2), b = clamp(1 - (2 * Z / H) ** 2); return .052 * Math.pow(a * (.25 + .75 * b), .62); }; let ck0 = '';
+  // the card in its pocket, `out` drawn up; sg 1 leans toward us with the form in front, -1 does the same once it has been turned over
+  const setCard = (out, sg, hop, th) => { const k = out.toFixed(4) + sg.toFixed(3); if (k !== ck0) { ck0 = k; card.shape((X, Z, o) => { const zz = Z + (H - LH) / 2 - .03 - out, d = Math.max(0, -H / 2 + .13 - zz), lift = .25 * d * d / (d + .07) - .012 * out * Math.cos(X * 2.2); o[0] = X; o[1] = YC + sg * (.0165 + Math.min(.02, fill(X, clamp(zz, -H / 2, H / 2)) * .4) - YC + lift); o[2] = zz + .02 * d * d * out; }); }
+    const c = Math.cos(th), n = Math.sin(th); card.rotation.z = th; card.position.set(YC * n, YC - YC * c + .84 * Math.abs(n) + .16 * smooth(0, .26, hop) * (1 - Math.abs(n)), -hop); };
+  g.traverse(o => { if (!o.isMesh) return; if (o.renderOrder === 1) { o.userData.k = 0; o.material.opacity = 0; } [].concat(o.material).forEach(q => { if (q.bumpMap) q.bumpScale = .22; }); });
+  // stand it up: pivot at the bottom edge, so turning and leaning happen on the desk
+  const pivot = new THREE.Group(), up = new THREE.Group(); S.add(pivot); pivot.add(up); up.add(g); g.rotation.set(Math.PI / 2, 0, 0); g.position.set(0, H / 2, 0);
+  { const c = document.createElement('canvas'); c.width = 256; c.height = 64; const x = c.getContext('2d'); x.filter = 'blur(9px)'; x.fillStyle = '#000'; x.fillRect(34, 26, 188, 12); const q = new THREE.Mesh(new THREE.PlaneGeometry(2.34, .58), new THREE.MeshBasicMaterial({ map: new THREE.CanvasTexture(c), transparent: true, opacity: .8, depthWrite: false })); q.rotation.x = -Math.PI / 2; q.position.set(0, .004, -.02); pivot.add(q); }
+  const wax = m.std({ color: '#bf9640', metalness: .35, roughness: .36, clearcoat: .55, clearcoatRoughness: .28, envMapIntensity: 1.2 }); const mk = h => { const q = new THREE.Mesh(waxGeo(JAG, h), wax); q.scale.set(SEAL_R, SEAL_R, .075); const o = new THREE.Group(); o.add(q); shadow(o); g.add(o); return o; };
+  const top = mk(1), bot = mk(-1), first = mk(0); wax.side = THREE.DoubleSide;
+  const wet = wax.clone(), fg = freshWax(), fq = new THREE.Mesh(fg, wet), fresh = new THREE.Group(); fq.scale.set(SEAL_R, SEAL_R, .085); fresh.add(fq); shadow(fresh); g.add(fresh); wet.color.set('#c89a3c');
+  say(S, [{ at: .1, out: 1.62, text: 'Somebody\nwrote to you.', y: 235, size: 122 }, { at: 3.86, out: 5.32, text: 'We wrote back.', y: 235, size: 122 }]); await endcard(S, { at: END, from: 'light' });
+  const A = new THREE.Vector3(), B = new THREE.Vector3(), Xa = new THREE.Vector3(1, 0, 0), Ya = new THREE.Vector3(), Za = new THREE.Vector3(), M = new THREE.Matrix4();
+  // a point on the flap in the envelope's own space, v = 0 at the fold, 1 at the tip
+  const onFlap = (v, out) => { const p = env.flap.geometry.attributes.position, nx = 24, nz = 26, f = clamp(v * nz, 0, nz - 1e-4), j = Math.floor(f), k = f - j, n = j * (nx + 1) + nx / 2, q = n + nx + 1; return out.set(lerp(p.getX(n), p.getX(q), k), lerp(p.getY(n), p.getY(q), k), lerp(p.getZ(n), p.getZ(q), k)).add(env.flap.position); };
+  // where the top half of the seal sits on the flap, and where it is when the flap stands open
+  const v0 = (SEAL_Z + H / 2) / .82, onSeal = (o, ck) => { onFlap(v0, B); onFlap(v0 - .16, A); Ya.copy(A).sub(B).normalize(); Za.crossVectors(Xa, Ya).normalize(); M.makeBasis(Xa, Ya, Za); o.quaternion.setFromRotationMatrix(M); o.position.copy(B).addScaledVector(Za, .001 + .006 * ck).addScaledVector(Ya, .012 * ck); };
+  // a piece of old wax jumps off, falls, hits the desk once and skids past the camera (envelope space: +y to us, +z down, the desk at z = H/2)
+  const flick = (o, u, p, vx, vy, spin) => { const G = 46, z0 = p.z, tf = Math.sqrt(2 * (H / 2 - .02 - z0) / G + .0009) + .03, vz = -G * .03, z1 = u < tf ? z0 + vz * u + G / 2 * u * u : H / 2 - .02 - Math.max(0, 1.9 * (u - tf) - G / 2 * (u - tf) ** 2); o.position.set(p.x + vx * u, p.y + vy * u, Math.min(z1, H / 2 - .02)); o.rotation.x += spin * u; o.rotation.y += spin * .3 * u; };
+  return (t, tf = t) => {
+    const open = seg(t, LIFT, .74, ease.soft) * (1 - seg(t, SHUT, .40, soft)), tease = .035 * seg(t, CRACK, .12, ease.out) * (1 - seg(t, LIFT, .3)); env.open(clamp(open + tease));
+    // the card: up, hop clear of the pocket and turn over, down again, answered, and back in
+    const fall = clamp((t - DROP) / (THUD - DROP)), rise = seg(t, RISE, UP - RISE, soft), u = clamp((t - FLIP) / FLIPD), th = Math.PI * smooth(.17, .83, u), hop = .62 * Math.pow(1 - (2 * u - 1) ** 2, .62), dip = .022 * ring(t, FLIP + FLIPD, 6, 9);
+    setCard(OUT * rise * (1 - fall * fall) - dip * (1 - fall), Math.cos(th), hop, th); write(seg(tf, WRITE, WROTE - WRITE, ease.linear));
+    // wax: whole, broken, thrown off, and a new one
+    const whole = t < CRACK, ck = seg(t, CRACK, .07, ease.out), off1 = Math.max(0, t - THUD); first.visible = whole; top.visible = bot.visible = !whole && off1 < .5; first.position.set(0, .086, SEAL_Z); first.rotation.set(-Math.PI / 2, 0, 0);
+    bot.position.set(-.004 * ck, .086, SEAL_Z); bot.rotation.set(-Math.PI / 2, 0, -.05 * ck); if (off1) flick(bot, off1, B.set(-.004, .10, SEAL_Z), -1.3, 7.4, 13);
+    if (!off1) onSeal(top, ck); else { env.open(1); onSeal(top, 1); flick(top, off1, A.copy(top.position), 1.1, 6.6, -11); env.open(clamp(open)); }
+    const fly = seg(t, WAX - .12, .12, k => k), grow = seg(t, WAX, .17, ease.out), pr = seg(t, PRESS - .045, .06, k => k * k), sq = 1 + .05 * ring(t, PRESS + .02, 6, 10); fresh.visible = t >= WAX - .12; if (fresh.visible) fg.set(grow, pr); fresh.position.set(.34 * (1 - fly), .086 + 1.5 * (1 - fly), SEAL_Z - .55 * (1 - fly * fly)); fresh.rotation.set(-Math.PI / 2, 0, .16); fresh.scale.set(sq, sq, 1); wet.roughness = lerp(.12, .30, seg(t, PRESS, 1.2)); wet.clearcoat = 1;
+    // body: slides in, stops, rocks once; jumps a hair with each event; turns on its heel; goes back the way it came
+    const come = 1 - clamp(t / STOP), tn = seg(t, TURN, .84, k => k < .5 ? 4 * k ** 3 : 1 - Math.pow(-2 * k + 2, 3.4) / 2), go = clamp((t - GOES) / .42), rock = .055 * ring(t, STOP - .05, 2.6, 6.5) + .05 * come - .10 * Math.sin(Math.PI * clamp(go * .8)), jolt = .010 * ring(t, CRACK, 9, 9) - .016 * ring(t, THUD, 9, 8) - .030 * ring(t, PRESS, 6, 8);
+    const ry = -.10 * 0 + lerp(.10, -Math.PI + .04, tn); pivot.position.set(1.02 * come * come + 3.3 * go * go, 0, .16 * Math.sin(Math.PI * tn)); pivot.rotation.set(0, ry, 0); up.rotation.set(-LEAN * lerp(1, -.55, tn) * (1 - .3 * Math.sin(Math.PI * tn)) + jolt, 0, rock * Math.cos(ry)); up.position.y = W / 2 * Math.abs(Math.sin(up.rotation.z));
+    // candle: low, warm, from the right. It leans when the flap goes past and when the envelope leaves
+    const fl = 1 + .045 * Math.sin(t * 7.3) * Math.sin(t * 3.1 + 1) + .03 * Math.sin(t * 17.1 + 2) - .10 * Math.abs(ring(t, LIFT + .35, 1.6, 3)) - .16 * Math.abs(ring(t, GOES + .2, 1.8, 3.4)), off = 1 - seg(t, OFF, .36, ease.soft), face = seg(t, TURN + .1, .5, ease.soft);
+    S.lamp.color.set('#ffd2a0'); S.lamp.position.set(4.6 + .10 * Math.sin(t * 5.1), 3.0 + .08 * Math.sin(t * 6.7 + 1), 3.9); S.lamp.target.position.set(-.2, .7, -.4); S.lamp.angle = .8; S.lamp.penumbra = 1; S.lamp.decay = 1.3; S.lamp.intensity = 43 * fl * off; S.lampSize = .35; S.win.color.set('#8fb6a0').lerp(END_C, Math.max(1 - off, .7 * face)); S.win.position.set(-5, 6, 9); S.win.intensity = lerp(lerp(.42, .85, face) + 1.5 * Math.sin(th), 1.75, 1 - off); S.hemi.color.set('#6f9a83'); S.hemi.intensity = lerp(.55, 1.1, 1 - off); S.scene.environmentIntensity = .20 * lerp(.4, 1, off); Object.assign(S.look, { exposure: 1.1, vignette: .46 });
+    const p = seg(t, -.3, 5.2, ease.soft); S.cam = { pos: [lerp(-.62, -.10, p), lerp(1.46, 1.34, p), lerp(7.2, 6.35, p)], look: [0, lerp(1.16, 1.12, p), 0], fov: 33, aperture: .07, roll: 0, focus: [0, .7, .12] };
+  };
+} });
+</script>
+</body></html>

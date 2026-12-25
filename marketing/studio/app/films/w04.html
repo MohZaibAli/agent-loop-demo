@@ -1,0 +1,78 @@
+<!doctype html>
+<html lang="en" data-composition-variables='[{"id":"samples","type":"number","label":"Samples","default":1},{"id":"scale","type":"number","label":"Scale","default":1}]'>
+<head><meta charset="utf-8"><title>Next door</title>
+<script type="importmap">{"imports":{"three":"../lib/three.module.js","three/addons/":"../lib/addons/"}}</script>
+<style>html,body{margin:0;background:#000}#root{position:relative;width:1080px;height:1920px;overflow:hidden;background:#050b08}canvas{position:absolute;inset:0;width:100%;height:100%;display:block}</style></head>
+<body>
+<div id="root" data-composition-id="w04" data-start="0" data-duration="9" data-width="1080" data-height="1920" data-no-timeline>
+  <canvas data-stage></canvas>
+  <!-- sound: data-start = moment of the event minus transient_at in audio/sfx.json -->
+  <audio id="a1" src="../audio/room_night.wav" data-start="0" data-duration="9" data-volume="0.398"></audio>
+  <audio id="a2" src="../audio/bell_desk.wav" data-start="0.2899" data-duration="2.479" data-volume="0.372"></audio>
+  <audio id="a3" src="../audio/bell_desk.wav" data-start="1.1999" data-duration="2.479" data-volume="0.372"></audio>
+  <audio id="a4" src="../audio/bell_desk.wav" data-start="1.7499" data-duration="2.479" data-volume="0.372"></audio>
+  <audio id="a5" src="../audio/bell_desk.wav" data-start="1.9599" data-duration="2.479" data-volume="0.372"></audio>
+  <audio id="a6" src="../audio/bell_desk.wav" data-start="2.1599" data-duration="2.479" data-volume="0.372"></audio>
+  <audio id="a7" src="../audio/lamp_chain.wav" data-start="4.6247" data-duration="0.889" data-volume="0.22"></audio>
+  <audio id="a8" src="../audio/bell_desk.wav" data-start="5.0699" data-duration="2.479" data-volume="0.085"></audio>
+  <audio id="a9" src="../audio/bell_desk.wav" data-start="6.1899" data-duration="2.479" data-volume="0.07"></audio>
+  <audio id="a10" src="../audio/end_chord.wav" data-start="6.7896" data-duration="2.21" data-volume="0.531"></audio>
+</div>
+<script type="module">
+import { THREE, film, seg, lerp, ease, clamp, C } from '../set/studio.js';
+import { desk, lamp, materials, slab, rrect, shadow } from '../set/base.js';
+import { bell } from '../set/props/metal.js';
+import { say, endcard } from '../set/type.js';
+import { polish, breathe, doorEnv, doorway, table } from '../films/w04-bell.js';
+// ---- the beats, in seconds
+const HITS = [.34, 1.25, 1.80, 2.01, 2.21], FAR = [5.12, 6.24], T = { pull: 2.24, dark: 4.36, on: 4.78, words: 5.28, fall: 6.86, end: 6.76 };
+const BZ = 1.2, BS = 1.12; // our bell
+const NX = 1.62, NY = -5.0, NZ = -15.4, TH = 3.4, OW = 4.3, OH = 6.3; // next door: middle of the doorway, its floor, its wall; table height; opening
+
+// the printed card
+function cardFace() {
+  const w = 1360, h = 1150, c = document.createElement('canvas'); c.width = w; c.height = h; const x = c.getContext('2d'); x.fillStyle = '#efe7d6'; x.fillRect(0, 0, w, h);
+  x.fillStyle = C.green; x.font = '800 176px "Plus Jakarta Sans"'; x.letterSpacing = '-6px'; ['We’ll reply', 'in two', 'business days.'].forEach((l, i) => x.fillText(l, 104, 330 + i * 200)); x.fillRect(110, 905, 190, 9);
+  const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 8; return t;
+}
+// the green glass is brightest where the bulb is, low and in the middle
+function shadeGlow() { const c = document.createElement('canvas'); c.width = c.height = 128; const x = c.getContext('2d'), im = x.createImageData(128, 128); for (let j = 0; j < 128; j++) for (let i = 0; i < 128; i++) { const u = i / 127, v = j / 127, e = .22 + .78 * Math.pow(Math.abs(Math.cos(Math.PI * u)), 1.6) * (.15 + .85 * Math.sin(Math.PI * v)); im.data.set([e * 255, e * 255, e * 255, 255], (j * 128 + i) * 4); } x.putImageData(im, 0, 0); const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.NoColorSpace; return t; }
+// a bell's own copies of the shared metals, so one can be lit while the other is in the dark. returns level(k, env)
+function own(b) { const seen = new Map(); b.group.traverse(o => { if (!o.isMesh || o.userData.flat || !o.material.envMap) return; if (!seen.has(o.material)) seen.set(o.material, o.material.clone()); o.material = seen.get(o.material); }); return (k, env) => seen.forEach(q => { q.envMapIntensity = (q.metalness > .5 ? 2.2 : .45) * k; if (env) q.envMap = env; }); }
+
+film('w04', { w: 1080, h: 1920, duration: 9, fps: 24, build: async S => {
+  const m = await materials(); S.scene.background = new THREE.Color('#010302');
+  const d1 = await desk(S); d1.position.z = 3.95; const ours = m.walnut.clone(); d1.traverse(o => { if (o.isMesh) o.material = ours; }); // our desk ends just behind the bell
+  // next door
+  const N = new THREE.Group(); N.position.set(NX, NY, NZ); S.add(N); const D = doorway(m, { w: OW, h: OH }); D.leaf.rotation.y = -Math.PI / 2 - .30; N.add(D.group); const tb = table(m, { w: 3.55, d: 2.5, h: TH }); tb.position.set(.02, TH, -2.9); N.add(tb);
+  const L = await lamp(S, { x: 0, z: 0, scale: .58 }), glass = L.shade.children[0].material; glass.emissive.set('#2fa777'); glass.emissiveMap = shadeGlow(); N.add(L.group); L.group.position.set(-.92, TH, -3.35); const glow = S.scene.children.filter(o => o.isPointLight).pop(); glow.color.set('#ffe2c4'); glow.position.set(NX - .75, NY + TH + 2.0, NZ - 6.1); glow.distance = 14; glow.decay = 1.4;
+  const b = await bell(S, { x: 0, z: BZ, ry: .3, scale: BS }), b2 = await bell(S, { x: 0, z: 0, scale: 2.2 }); N.add(b2.group); b2.group.position.set(.66, TH, -2.45); await breathe(S);
+  const { mirror, sh, ph } = polish(S, m, b), room = mirror.envMap; mirror.name = 'mirror'; await breathe(S); const beyond = doorEnv(S); mirror.envMap = null; const rest = own(b), theirs = own(b2); mirror.envMap = room;
+  // the card, its top edge resting on the bell
+  const CW = 1.30, CL = 1.10, tilt = Math.asin(.198 * BS / CL), card = new THREE.Group(), paper = slab(rrect(CW, CL, .03), .016, m.simple({ color: '#cdc2ab', roughness: .9, envMapIntensity: 0 }), .004, 2); card.add(paper);
+  const f = new THREE.Mesh(new THREE.PlaneGeometry(CW - .03, CL - .03), m.simple({ map: cardFace(), color: '#d6cbb6', roughness: .9, envMapIntensity: 0 })); f.position.z = .0165; card.add(f);
+  shadow(card); f.castShadow = false; card.rotation.order = 'YXZ'; card.rotation.set(-Math.PI / 2 + tilt, .045, 0); card.position.set(.02, .099 * BS, BZ + .408 * BS + Math.cos(tilt) * CL / 2); S.add(card);
+  S.look.vignette = .3; S.look.bloom = .016; S.win.castShadow = false;
+  const ground = document.createElement('div'); ground.style.cssText = `position:absolute;inset:0;background:${C.green};z-index:6;opacity:0`; document.getElementById('root').append(ground); S.dom.push(t => { ground.style.opacity = seg(t, T.fall + .05, .38, ease.soft) * .999; });
+  say(S, [{ at: T.words, out: T.fall + .08, text: 'So they tried\nnext door.', y: 196, size: 116 }]); await endcard(S, { at: T.end, from: 'light' });
+  const push = (t, hits, api) => { let p = 0; hits.forEach(h => { p = Math.max(p, seg(t, h - .1, .1, ease.in) - seg(t, h + .03, .17, ease.out)); }); api.press(p); const l = hits.filter(h => h <= t).pop(); api.ringing(l === undefined ? 0 : t - l); };
+  const btn = b2.group.children.find(o => o.isGroup && Math.abs(o.position.y - .525) < .03), hy = btn ? btn.position.y : 0;
+  return t => {
+    N.visible = t > T.on - .02;
+    push(t, HITS, b); push(t, FAR, b2); if (btn) btn.position.y = hy + .055 - (hy - btn.position.y) * 2.3; // next door's button travels further, so the press shows
+    let a = 0; HITS.forEach(h => { if (t > h) a = Math.min(1.3, a * .5 + Math.exp(-4.2 * (t - h))); }); sh.value = .030 * a; ph.value = t * 58;
+    const out = 1 - seg(t, T.fall, .3, ease.soft), dark = 1 - seg(t, T.dark, .32, ease.soft), on = t < T.on ? 0 : (1 - .35 * Math.exp(-(t - T.on) * 16)) * out, far = t >= T.on - .02;
+    L.set(on); L.pull(seg(t, T.on - .22, .2, ease.soft) - seg(t, T.on + .02, .3, ease.out)); glow.intensity = 13 * on; D.spill.material.opacity = .42 * on; d1.position.z = far ? 4.75 : 3.95; glass.emissiveIntensity = 1.5 * on; ours.bumpScale = far ? .04 : .55; ours.roughness = far ? 1 : .82; f.material.color.setScalar(far ? .22 : .82); paper.material.color.setScalar(far ? .2 : .72); S.scene.environmentIntensity = .05 * (far ? on : dark);
+    // one lamp for two rooms: ours goes out, and in the dark the same light is moved next door
+    if (far) { S.lamp.position.set(NX - .75, NY + TH + 1.85, NZ - 3.1); S.lamp.target.position.set(NX + .5, NY, NZ + 1.2); S.lamp.angle = 1.2; S.lamp.penumbra = .6; S.lampSize = .16; S.lamp.intensity = 60 * on; }
+    else { S.lamp.position.set(-1.1, 5.4, BZ + 1.6); S.lamp.target.position.set(0, 0, BZ + .42); S.lamp.angle = .34; S.lamp.penumbra = .95; S.lampSize = .3; S.lamp.intensity = 95 * dark; }
+    S.win.intensity = 0; S.hemi.intensity = .012; S.look.exposure = 1.12;
+    mirror.envMap = far ? beyond : room; mirror.envMapIntensity = far ? .9 * on : 1.05 * dark; rest(far ? .16 * on : .05 * dark, far ? beyond : room); theirs(.34 * on);
+    // the camera: still while the bell is struck, one pull back that finds the card, then it looks up at the light next door
+    const z = seg(t, T.pull, .80, ease.inOut), u = seg(t, T.dark - .06, .74, ease.inOut), dist = lerp(1.38 + .025 * t, 7.1 + .06 * t, z), el = lerp(.13, .46, ease.soft(z)), look = [0, lerp(.452, .47, z), lerp(BZ, BZ + .12, z)];
+    const p1 = [lerp(.10, 0, z), look[1] + Math.sin(el) * dist, look[2] + Math.cos(el) * dist], p2 = [.52, 3.2 + .02 * (t - 5), 8.9 + .10 * (t - 5)], pitch = .19, l2 = [.52, p2[1] - Math.sin(pitch) * dist, p2[2] - Math.cos(pitch) * dist], mix = (a, b) => a.map((v, i) => lerp(v, b[i], u));
+    S.cam = { pos: mix(p1, p2), look: mix(look, l2), fov: 28, aperture: lerp(.0016, .018, z) * lerp(1, .4, u), focus: far ? [NX, NY + TH + .5, NZ - 2.5] : [0, .3, BZ + lerp(.42, .7, z)], roll: 0 };
+  };
+} });
+</script>
+</body></html>

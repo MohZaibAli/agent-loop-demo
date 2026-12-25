@@ -1,0 +1,110 @@
+<!doctype html>
+<html lang="en" data-composition-variables='[{"id":"samples","type":"number","label":"Samples","default":1},{"id":"scale","type":"number","label":"Scale","default":1}]'>
+<head><meta charset="utf-8"><title>Four on the spike</title>
+<script type="importmap">{"imports":{"three":"../lib/three.module.js","three/addons/":"../lib/addons/"}}</script>
+<style>html,body{margin:0;background:#000}#root{position:relative;width:1080px;height:1920px;overflow:hidden;background:#050b08}canvas{position:absolute;inset:0;width:100%;height:100%;display:block}</style></head>
+<body>
+<div id="root" data-composition-id="w03" data-start="0" data-duration="9" data-width="1080" data-height="1920" data-no-timeline>
+  <canvas data-stage></canvas>
+  <!-- sound: data-start = moment of the event minus the file's transient_at -->
+  <audio id="a0" src="../audio/room_night.wav" data-start="0" data-duration="1.25" data-volume="0.09"></audio>
+  <audio id="a1" src="../audio/room_night.wav" data-start="1.25" data-duration="7.75" data-volume="0.398"></audio>
+  <audio id="a2" src="../audio/whoosh_soft.wav" data-start="1.02" data-duration="1.359" data-volume="0.12"></audio>
+  <audio id="a3" src="../audio/paper_slip.wav" data-start="1.17" data-duration="0.856" data-volume="0.26"></audio>
+  <audio id="a4" src="../audio/paper_slip.wav" data-start="1.32" data-duration="0.856" data-volume="0.18"></audio>
+  <audio id="a5" src="../audio/paper_on_spike.wav" data-start="2.361" data-duration="0.638" data-volume="0.54"></audio>
+  <audio id="a6" src="../audio/paper_on_spike.wav" data-start="2.731" data-duration="0.638" data-volume="0.56"></audio>
+  <audio id="a7" src="../audio/paper_on_spike.wav" data-start="3.101" data-duration="0.638" data-volume="0.58"></audio>
+  <audio id="a8" src="../audio/paper_on_spike.wav" data-start="3.471" data-duration="0.638" data-volume="0.74"></audio>
+  <audio id="a9" src="../audio/lamp_off.wav" data-start="6.515" data-duration="0.641" data-volume="0.34"></audio>
+  <audio id="a10" src="../audio/end_chord.wav" data-start="6.8" data-duration="2.2" data-volume="0.531"></audio>
+</div>
+<script type="module">
+import { THREE, C, film, seg, ring, lerp, clamp, ease, rand, asset } from '../set/studio.js';
+import { desk, wall } from '../set/base.js';
+import { say, endcard } from '../set/type.js';
+import { slip, spike, hand, ink } from '../set/props/paper.js';
+
+// ---- timing: time starts at GO, the four land on HIT, the light goes at OFF, one frame of dark, then the wall
+const GO = 1.25, HIT = [2.55, 2.92, 3.29, 3.66], OFF = 6.67, CUT = 6.75, END = 6.44;
+const SZ = -1.2, TIP = 2.05; // where the spike stands, its height
+// the first slip sits on the brass collar; every new one packs the gap under it
+const REST = (n, t) => { let y = .232; for (let j = 0; j < n; j++) { const e = Math.max(0, t - HIT[j + 1]); y += .040 + .050 * Math.exp(-e * 9) * Math.cos(e * 20); } return y; };
+// monotone curve through [t, value] keys: no stops, no overshoot
+const track = pts => { const x = pts.map(p => p[0]), y = pts.map(p => p[1]), n = x.length, d = [], m = new Array(n).fill(0); for (let i = 0; i < n - 1; i++) d.push((y[i + 1] - y[i]) / (x[i + 1] - x[i])); for (let i = 1; i < n - 1; i++) m[i] = d[i - 1] * d[i] <= 0 ? 0 : 2 * d[i - 1] * d[i] / (d[i - 1] + d[i]);
+  return k => { if (k <= x[0]) return y[0]; if (k >= x[n - 1]) return y[n - 1]; let i = 0; while (k > x[i + 1]) i++; const h = x[i + 1] - x[i], s = (k - x[i]) / h, s2 = s * s, s3 = s2 * s; return y[i] * (2 * s3 - 3 * s2 + 1) + m[i] * h * (s3 - 2 * s2 + s) + y[i + 1] * (3 * s2 - 2 * s3) + m[i + 1] * h * (s3 - s2); }; };
+
+// ---- the slip, printed for this film: one tick-box line big enough to read
+const NOTES = [['Maya', '9:12 pm', 'Broken filling. Can you fit me in tomorrow?'], ['Sam', '11:40', 'How much for a check-up?'], ['Alex', '4:05 pm', 'New patient. Any mornings?'], ['Jo', '6:20 pm', 'Toothache since Sunday.'], ['Lee', '7:31 pm', 'Two of us, same day if you can.'],
+  ['Robin', '8:02 pm', 'Do you take new patients?'], ['Chris', '5:48 pm', 'Can I move Thursday to Friday?'], ['Pat', '10:15', 'Do you see children?'], ['Kim', '2:10 pm', 'Is there parking?'], ['Dana', '9:40 pm', 'Lost a crown. Is Saturday open?']];
+async function paint(sl, i, crossed) {
+  const cv = sl.text.tex.image, x = cv.getContext('2d'), w = cv.width, h = cv.height, L = 84, R = w - 84, img = new Image(); img.src = asset('tex/paper.jpg'); await img.decode();
+  x.fillStyle = '#fdfaf4'; x.fillRect(0, 0, w, h); x.globalCompositeOperation = 'multiply'; for (let a = -rand(i) * 400; a < w; a += 1023) for (let b = -rand(i + 9) * 400; b < h; b += 1023) x.drawImage(img, a, b, 1024, 1024);
+  x.fillStyle = x.strokeStyle = '#1c4c39'; x.textBaseline = 'alphabetic'; x.font = '800 103px "Plus Jakarta Sans"'; x.letterSpacing = '-3.5px'; x.fillText('While you were out', L - 5, 205); x.letterSpacing = '0px'; x.fillRect(L, 244, R - L, 9);
+  x.font = '800 44px "Plus Jakarta Sans"'; [['From', L, 400, 700], ['Time', 750, 400, R]].forEach(([s, a, y, b]) => { x.fillText(s, a, y); x.fillRect(a, y + 18, b - a, 4); }); x.fillText('Message', L, 520); for (const y of [660, 800, 940, 1080]) x.fillRect(L, y, R - L, 3);
+  x.fillRect(L, 1190, R - L, 9); x.lineWidth = 9; x.strokeRect(L + 5, 1262, 88, 88); x.font = '800 100px "Plus Jakarta Sans"'; const k = 846 / x.measureText('WILL CALL AGAIN').width; x.font = `800 ${100 * k}px "Plus Jakarta Sans"`; x.fillText('WILL CALL AGAIN', L + 148, 1306 + 36 * k);
+  const n = NOTES[i], put = (s, a, y, z, mw, q) => ink(x, hand(s, a, y, z, { maxW: mw, seed: i * 7 + q }), 1); put(n[0], 210, 402, 100, 460, 1); put(n[1], 870, 402, 90, 240, 2); const words = n[2].split(' '), cut = Math.ceil(words.length / 2); put(words.slice(0, cut).join(' '), 100, 646, 112, 1000, 3); put(words.slice(cut).join(' '), 100, 786, 112, 1000, 4);
+  if (crossed) for (const [pts, wd] of [[[[52, 1330], [300, 1296], [620, 1318], [900, 1290], [1142, 1302]], 17], [[[1128, 1330], [800, 1322], [420, 1336], [150, 1318]], 13]]) { const c = new THREE.CatmullRomCurve3(pts.map(p => new THREE.Vector3(p[0], p[1], 0))).getPoints(90), P = c.map((p, j) => [p.x, p.y + 3 * Math.sin(j * .31)]), Q = [0]; for (let j = 1; j < P.length; j++) Q.push(Q[j - 1] + Math.hypot(P[j][0] - P[j - 1][0], P[j][1] - P[j - 1][1])); ink(x, [{ P, L: Q, len: Q[Q.length - 1], w: P.map((_, j) => wd * (.75 + .35 * Math.sin(j / 90 * Math.PI))) }], 1); }
+  if (HOVER[i].side) { const c = new THREE.CatmullRomCurve3([[86, 1296], [128, 1350], [262, 1196]].map(p => new THREE.Vector3(p[0], p[1], 0)), false, 'catmullrom', .15).getPoints(60), P = c.map(p => [p.x, p.y]), Q = [0]; for (let j = 1; j < P.length; j++) Q.push(Q[j - 1] + Math.hypot(P[j][0] - P[j - 1][0], P[j][1] - P[j - 1][1])); ink(x, [{ P, L: Q, len: Q[Q.length - 1], w: P.map((_, j) => 22 - 9 * j / 60) }], 1); } // answered: ticked
+  if (crossed) { const hx = w / 2 - PIN[3][0] / 1.1 * w, hy = h / 2 - PIN[3][1] / 1.4 * h; x.fillStyle = 'rgba(60,40,18,.30)'; x.filter = 'blur(9px)'; x.beginPath(); x.ellipse(hx, hy + 6, 46, 30, 0, 0, 7); x.fill(); x.filter = 'none'; x.fillStyle = '#1a120a'; x.beginPath(); x.ellipse(hx, hy, 30, 28, 0, 0, 7); x.fill(); x.lineWidth = 4; x.strokeStyle = '#2a1c10'; for (const [a, l] of [[.4, 44], [2.3, 40], [4.4, 50]]) { x.beginPath(); x.moveTo(hx, hy); x.lineTo(hx + Math.cos(a) * l, hy + Math.sin(a) * l); x.stroke(); } } // where the needle went in
+  x.globalCompositeOperation = 'source-over'; sl.text.tex.needsUpdate = true;
+  const bm = sl.mesh.material[1].map, bc = bm.image, b = bc.getContext('2d'); b.setTransform(1, 0, 0, 1, 0, 0); b.filter = 'none'; b.globalAlpha = 1; b.globalCompositeOperation = 'source-over'; b.fillStyle = '#fdfaf4'; b.fillRect(0, 0, bc.width, bc.height); b.globalCompositeOperation = 'multiply'; b.globalAlpha = .34; b.filter = 'blur(1.6px)'; b.translate(bc.width, 0); b.scale(-1, 1); b.drawImage(cv, 0, 0, bc.width, bc.height); bm.needsUpdate = true; // the note shows through the back
+}
+// the sheet as it hangs or lies: a soft roll (curl), a sag away from the pin, a flap that rings after a hit. ox, oz: where the pin goes through
+const bend = (s, { curl = 0, dir = .3, sag = 0, flap = 0, ox = 0, oz = 0, floor = -9 }) => { const cs = Math.cos(dir), sn = Math.sin(dir); s.shape((X, Z, o) => { const a = X + ox, b = Z + oz, R = Math.hypot(a, b), d = a * sn + b * cs, e = Math.max(0, R - .12), y = curl * d * d + .10 * curl * a * b - sag * (.16 * e * e / (1 + .5 * e) + .012 * (1 - Math.exp(-e * 9))) + flap * e * e * (1 + .3 * Math.sin(2 * Math.atan2(b, a) + dir * 9)); const k = 1 - .45 * Math.min(.5, Math.abs(y) / (R + .3)) ** 2; o[0] = a * k; o[1] = Math.max(floor, y); o[2] = b * k; }); };
+
+// where the needle goes through each slip, by its order on the spike. The last one is pinned in the blank strip above the print
+const PIN = [[.10, .05], [-.12, -.10], [.06, .12], [.02, .625]], YAW = [.46, -.34, .80, .05];
+// hover: x, y, z (from the spike), rx, ry, rz, curl. rx near 1.4 faces the camera. n = order on the spike, side = the way it leaves
+const HOVER = [
+  { p: [-.52, 2.86, .30], r: [1.62, .30, .16], c: .22, n: 0 },
+  { p: [.98, 2.74, -.60], r: [1.72, -.45, -.24], c: -.22, n: 1 },
+  { p: [.34, 4.05, .10], r: [1.55, -.15, .12], c: .20, n: 2 },
+  { p: [-1.02, 4.30, -.50], r: [1.44, 2.86, .26], c: .20, n: 3 },
+  { p: [-1.18, 1.72, 1.75], r: [1.72, .55, .30], c: .26, side: -1 },
+  { p: [1.55, 4.00, -1.20], r: [1.50, -3.62, -.20], c: .24, side: 1 },
+  { p: [-2.05, 3.05, -1.60], r: [1.78, .25, -.14], c: -.20, side: -1 },
+  { p: [1.24, 1.46, 1.35], r: [1.68, -.35, .34], c: .22, side: 1 },
+  { p: [-.02, 5.30, -1.30], r: [1.02, .25, .18], c: -.18, side: 1 },
+  { p: [-.70, 1.05, -2.30], r: [1.85, -.35, -.36], c: .24, side: -1 },
+];
+
+film('w03', { w: 1080, h: 1920, duration: 9, fps: 24, build: async S => {
+  S.shutter = .22; // a short shutter: at 8 samples a falling sheet otherwise prints as a stack of lines
+  await desk(S); const w = await wall(S); w.material = w.material.clone(); w.material.emissive.set('#16392a'); w.material.emissiveIntensity = .16; const sp = await spike(S, { z: SZ, count: 0, height: TIP }); const slips = [];
+  for (let i = 0; i < 10; i++) { const s = await slip(S, { text: null, seed: 3 + i }); s.shadow.visible = false; await paint(s, i, HOVER[i].n === 3); slips.push(s);
+    s.mesh.material.slice(0, 2).forEach(m => { const f = m.onBeforeCompile; m.onBeforeCompile = q => { f(q); q.fragmentShader = q.fragmentShader.replace(/\* [\d.]+; \}/, '* 1.250; }'); }; m.customProgramCacheKey = () => 'leaf'; }); } // held up to the lamp these glow like leaves
+  let needle; sp.group.traverse(o => { if (o.isMesh && o.material.metalness > .5) { o.material = o.material.clone(); o.material.envMapIntensity = 16; o.castShadow = false; if (o.material.color.getHexString() === 'eab35c') { needle = o.material; needle.metalness = .42; needle.roughness = .34; needle.envMapIntensity = 5; needle.emissive.set('#a8691c'); } } }); // brass that still shows in a nearly black room; the needle throws no shadow on the paper
+  const rim = new THREE.PointLight('#ffc884', 0, 3.1, 1.2); S.add(rim); // a small warm light from camera left, only for the needle in the last close-up
+  say(S, [{ at: .1, out: 1.9, text: 'Ten people\nwrote in.', y: 1305, size: 114 }, { at: 3.66, out: 5.5, text: 'Four never\nheard back.', y: 1305, size: 114 }, { at: 3.92, out: OFF + .03, text: 'Leadferno, 2024', y: 1562, size: 50 }]);
+  await endcard(S, { at: END, from: 'light' });
+  // one camera: it drifts through the hanging slips from the first frame, follows them down, then goes over the top of the pile
+  const cx = track([[0, -1.75], [1.3, .10], [2.6, .46], [3.7, .34], [5.0, .10], [6.8, .07]]), cy = track([[0, .62], [1.4, .52], [2.6, .74], [3.7, 1.15], [5.0, 2.80], [6.8, 2.90]]), cz = track([[0, 6.4], [1.4, 5.9], [2.6, 5.5], [3.7, 4.8], [5.0, 1.95], [6.8, 1.74]]), lx = track([[0, -.22], [1.4, 0], [3.7, 0], [5.0, .055], [6.8, .055]]), ly = track([[0, 1.44], [1.4, 1.36], [2.6, 1.02], [3.7, .52], [4.3, .10], [5.0, 0], [6.8, 0]]), lz = track([[0, SZ], [3.7, SZ + .1], [5.0, SZ + 1.0], [6.8, SZ + 1.0]]), ap = track([[0, .06], [3.7, .05], [5.0, .024], [6.8, .024]]), fv = track([[0, 56], [2.6, 54], [5.0, 40], [6.8, 40]]);
+  const E = new THREE.Euler(), Q = new THREE.Quaternion(), Q0 = new THREE.Quaternion(), P = new THREE.Vector3(), shake = new THREE.Quaternion();
+  return t => {
+    const wallOnly = t >= CUT, on = 1 - seg(t, OFF, .06, ease.linear), iris = seg(t, 3.3, 1.5, ease.soft); S.lamp.position.set(.1, 7.6, SZ - lerp(2.5, 1.2, iris)); S.lamp.target.position.set(0, 0, SZ + lerp(.30, .26, iris)); S.lamp.angle = lerp(.42, .128, iris); S.lamp.penumbra = .95; S.lamp.decay = .5; S.lamp.intensity = lerp(lerp(30, 17, seg(t, GO, 1.1, ease.soft)), 21, iris) * on; S.lampSize = .3; S.lamp.shadow.intensity = lerp(1, lerp(.25, 1, seg(t, 3.52, .5, ease.soft)), seg(t, GO, .5, ease.soft)); rim.position.set(-1.5, 2.3, SZ + .35); rim.intensity = 9 * iris * on; needle.emissiveIntensity = lerp(.16, .34, iris) * on; S.win.color.set('#7fae97'); S.win.position.set(-6, 5, 9); S.win.intensity = .42 * on; S.hemi.color.set('#6f9a83'); S.hemi.intensity = .46 * on; S.scene.environmentIntensity = .16 * on; Object.assign(S.look, { exposure: lerp(1.1, .74, iris), vignette: .5, bloom: .018 });
+    // every hit sends a shiver through the iron and up the needle
+    sp.group.visible = !wallOnly;
+    let sh = 0; HIT.forEach((h, i) => { sh += (i === 3 ? .017 : .012) * ring(t, h, 10, 7); }); E.set(sh * .3, 0, sh); shake.setFromEuler(E); sp.group.quaternion.copy(shake);
+    HOVER.forEach((h, i) => { const s = slips[i], g = s.group, d = i * 1.7; // time is stopped: they turn a very little, all the same way
+      const turn = .11 * (Math.min(t, GO) - .7), x0 = h.p[0], y0 = h.p[1], z0 = h.p[2]; E.set(h.r[0] + .02 * Math.sin(d), h.r[1] + turn, h.r[2] + turn * .3, 'YXZ'); Q0.setFromEuler(E);
+      if (h.side) { // answered: they sail off, out of the light
+        const a = GO + .28 * rand(i * 3.7), u = Math.max(0, t - a), v = 1 - Math.exp(-u * 3); g.visible = u < 1.25 && !wallOnly; bend(s.mesh, { curl: h.c + .28 * v * Math.sin(u * 9 + d), dir: .3 + .5 * v }); E.set(h.r[0] - .5 * v, h.r[1] + turn + h.side * 1.1 * u * u, h.r[2] + turn * .3 - h.side * .9 * v, 'YXZ'); g.quaternion.setFromEuler(E); g.position.set(x0 + h.side * (3.2 * u * u + .5 * u), y0 + .34 * Math.sin(u * 2.6) * v, SZ + z0 + .5 * u * u); return; }
+      // unanswered: each one drifts down like a leaf from its own height, swings over the needle and drops on its beat
+      g.visible = !wallOnly; const n = h.n, T = HIT[n], dur = .30 + .035 * n, D = T - dur, V = .42, tau = Math.max(0, Math.min(t, D) - GO - .03 * n), sink = V * (tau - .22 * (1 - Math.exp(-tau / .22))), y1 = y0 - V * (D - GO - .03 * n - .22 * (1 - Math.exp(-(D - GO - .03 * n) / .22)));
+      const rest = REST(n, t), k = seg(t, D - .62, .70, ease.inOut), u = clamp((t - D) / dur), fall = V * dur * u + (y1 - REST(n, T) - V * dur) * u * u, y = t < D ? y0 - sink : t < T ? y1 - fall : rest, after = t - T, hit = after > 0 ? Math.exp(-after * 7) * Math.cos(after * 40) : 0;
+      const sway = seg(t, GO, .5, ease.soft) * (1 - k), ph = tau * 4.2 + n * 1.9, land = clamp((TIP - y) / .5), flat = seg(t, D - .12, dur * .8, ease.soft);
+      let push = 0; for (let j = n + 1; j < 4; j++) { const e = t - HIT[j]; if (e > 0) push += Math.exp(-e * 9) * Math.cos(e * 44); } // the ones below feel the next one land
+      E.set(lerp(.86, 0, flat), YAW[n], 0, 'YXZ'); Q.setFromEuler(E); Q0.slerp(Q, seg(t, GO + .06 * n, D + .06 - GO - .06 * n, ease.soft)); E.set(.16 * Math.sin(ph) * sway, 0, .22 * Math.cos(ph) * sway); Q0.premultiply(Q.setFromEuler(E));
+      P.set(lerp(x0, 0, k) + .16 * Math.sin(ph) * sway, y, lerp(z0, 0, k)); P.applyQuaternion(shake.clone().slerp(new THREE.Quaternion(), 1 - land)); g.position.set(P.x, P.y, SZ + P.z); g.quaternion.copy(Q0); if (land) g.quaternion.premultiply(shake);
+      const kp = seg(t, D - .3, .3 + dur * .5, ease.soft); bend(s.mesh, { curl: h.c * (1 - flat), dir: .3 + n * .5, sag: land, flap: after < 0 ? .24 * u : .24 * hit - .10 * push, ox: PIN[n][0] * kp, oz: PIN[n][1] * kp, floor: .014 - y });
+    });
+    const f = seg(t, 3.9, 1.0, ease.soft); S.cam = { pos: [cx(t), cy(t), cz(t)], look: [lx(t), ly(t), lz(t)], fov: fv(t), aperture: ap(t), roll: 0, focus: [0, lerp(1.6, .32, f), lerp(SZ + .2, SZ + 1.05, f)] };
+    if (wallOnly) { // the lamp is off: the same room, the bare wall, the last of the light
+      const up = seg(t, CUT, .45, ease.out); S.lamp.intensity = 0; rim.intensity = 0; S.win.color.set('#f0dcc0'); S.win.position.set(-5, 6, 9); S.win.intensity = 1.75 * lerp(.25, 1, up); S.hemi.intensity = 1.1 * lerp(.25, 1, up); S.scene.environmentIntensity = .08; Object.assign(S.look, { exposure: 1.1, vignette: .46 });
+      S.cam = { pos: [-.12, 1.30, lerp(5.75, 5.6, seg(t, CUT, 2.2, ease.soft))], look: [0, 1.08, 0], fov: 33, aperture: .03, roll: 0, focus: [0, 1.2, -4.6] };
+    }
+  };
+} });
+</script>
+</body></html>

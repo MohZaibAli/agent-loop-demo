@@ -1,0 +1,114 @@
+<!doctype html>
+<html lang="en" data-composition-variables='[{"id":"samples","type":"number","label":"Samples","default":1},{"id":"scale","type":"number","label":"Scale","default":1}]'>
+<head><meta charset="utf-8"><title>Week 7. Second try</title>
+<script type="importmap">{"imports":{"three":"../lib/three.module.js","three/addons/":"../lib/addons/"}}</script>
+<style>html,body{margin:0;background:#000}#root{position:relative;width:1080px;height:1920px;overflow:hidden;background:#050b08}canvas{position:absolute;inset:0;width:100%;height:100%;display:block}</style></head>
+<body>
+<div id="root" data-composition-id="w07" data-start="0" data-duration="9" data-width="1080" data-height="1920" data-no-timeline>
+  <canvas data-stage></canvas>
+  <audio id="a0" src="../audio/room_night.wav" data-start="0" data-duration="9" data-volume="0.398"></audio>
+  <audio id="a1" src="../audio/cord_slide.wav" data-start="0.2" data-duration="1.145" data-volume="0.15"></audio>
+  <audio id="a2" src="../audio/w07_tap.wav" data-start="1.116" data-duration="0.559" data-volume="0.34"></audio>
+  <audio id="a3" src="../audio/w07_flop.wav" data-start="2.21" data-duration="0.71" data-volume="0.44"></audio>
+  <audio id="a4" src="../audio/cord_slide.wav" data-start="3.44" data-duration="1.145" data-volume="0.05"></audio>
+  <audio id="a5" src="../audio/cord_slide.wav" data-start="4.02" data-duration="1.145" data-volume="0.13"></audio>
+  <audio id="a6" src="../audio/plug_in.wav" data-start="4.702" data-duration="0.601" data-volume="0.708"></audio>
+  <audio id="a7" src="../audio/call_connect.wav" data-start="5.03" data-duration="0.766" data-volume="0.42"></audio>
+  <audio id="a8" src="../audio/w07_road.wav" data-start="5.15" data-duration="1.75" data-volume="0.19"></audio>
+  <audio id="a9" src="../audio/end_chord.wav" data-start="7" data-duration="2" data-volume="0.531"></audio>
+</div>
+<script type="module">
+import { THREE, film, seg, lerp, ease, clamp, C } from '../set/studio.js';
+import { desk, wall, materials } from '../set/base.js';
+import { cords } from '../set/props/metal.js';
+import { say, endcard } from '../set/type.js';
+// ---- the beats, in seconds
+const T = { tap: 1.17, back: 1.82, drop: 2.28, twitch: 3.62, up: 3.94, home: 4.84, lit: 5.05, fall: 6.90, end: 6.88 };
+const V = (x, y, z) => new THREE.Vector3(x, y, z), YAW = -.98, SOCK = 2, SINK = 1.02, ROD = .82, CR = .036, N = 84;
+
+// The cord is a real one: a rope and a brass rod, simulated once while the film loads and stored 120 times a second, so any frame can be asked for by time.
+function simulate(path, anchor, lay, floorAt, { g = 34, seconds = 7.4, hz = 480, keep = 120 } = {}) {
+  const n = N + 1, tip = n, L = 7.0 / N, X = [], P = [], im = new Float32Array(n + 1).fill(1), out = [], R = i => i === n ? .048 : i === n - 1 ? .06 : CR; // node n-1 is the back of the plug, node n its tip
+  for (let i = 0; i < n; i++) X.push(lay(i / N)); { const p = path(0); X[n - 1].copy(p.e); X.push(p.t.clone()); } X.forEach(v => P.push(v.clone())); im[0] = 0; const d = V(), dt = 1 / hz, steps = Math.round(seconds * hz), warm = hz; let was = true;
+  const pull = (a, b, len, k, only) => { d.copy(X[b]).sub(X[a]); const l = d.length() || 1e-6; if (only && l >= len) return; const w = im[a] + im[b]; if (!w) return; d.multiplyScalar((l - len) / l / w * k); X[a].addScaledVector(d, im[a]); X[b].addScaledVector(d, -im[b]); };
+  for (let s = -warm; s <= steps; s++) {
+    const t = Math.max(0, s) * dt, p = path(t, () => ({ e: X[n - 1].clone(), t: X[tip].clone() })), held = !!p; im[n - 1] = im[tip] = held ? 0 : .22;
+    for (let i = 1; i <= tip; i++) { if (held && i >= n - 1) continue; const v = d.copy(X[i]).sub(P[i]).multiplyScalar(s < 0 ? .985 : .9992); P[i].copy(X[i]); X[i].add(v); X[i].y -= g * dt * dt; }
+    if (held) { if (was) { P[n - 1].copy(X[n - 1]); P[tip].copy(X[tip]); } X[n - 1].copy(p.e); X[tip].copy(p.t); } was = held;
+    for (let q = 0; q < 14; q++) {
+      for (let i = 0; i < n - 1; i++) pull(i, i + 1, L, 1); if (!held) pull(n - 1, tip, ROD, 1);
+      for (let i = 0; i < n - 2; i++) pull(i, i + 2, 2 * L * .99, .35, true); for (let i = 0; i < n - 5; i++) pull(i, i + 5, 5 * L * .93, .16, true);
+      pull(n - 2, tip, L + ROD, .5, true); pull(n - 4, tip, 3 * L + ROD * .99, .25, true); pull(n - 8, tip, (7 * L + ROD) * .95, .1, true);
+      for (let i = 1; i <= tip; i++) { if (!im[i]) continue; const f = floorAt(X[i]) + R(i); if (X[i].y < f) X[i].y = f; }
+    }
+    if (s % 4 === 0) for (let i = 1; i < n - 1; i++) for (let j = i + 6; j < n - 1; j++) { const dx = X[i].x - X[j].x, dz = X[i].z - X[j].z, h = Math.hypot(dx, dz); if (h > 2 * CR) continue; const need = Math.sqrt(4 * CR * CR - h * h), dy = X[j].y - X[i].y; if (Math.abs(dy) < need) { const a = (need - Math.abs(dy)) * .5; const up = dy >= 0 ? j : i; X[up].y += a; P[up].y += a; } }
+    for (let i = 1; i <= tip; i++) { if (!im[i]) continue; const f = floorAt(X[i]) + R(i); if (X[i].y <= f + .004) { const mu = i >= n - 1 ? .985 : .965; P[i].x = X[i].x - (X[i].x - P[i].x) * mu; P[i].z = X[i].z - (X[i].z - P[i].z) * mu; const vy = X[i].y - P[i].y; if (vy < 0) P[i].y = X[i].y + vy * (i >= n - 1 ? .34 : .1); } }
+    if (s >= 0 && s % (hz / keep) === 0) { const a = new Float32Array((n + 1) * 3); X.forEach((v, i) => v.toArray(a, i * 3)); out.push(a); }
+  }
+  const pts = Array.from({ length: n + 1 }, () => V());
+  return t => { const f = clamp(t * keep, 0, out.length - 1.001), i = Math.floor(f), k = f - i, a = out[i], b = out[i + 1]; pts.forEach((p, j) => p.set(lerp(a[j * 3], b[j * 3], k), lerp(a[j * 3 + 1], b[j * 3 + 1], k), lerp(a[j * 3 + 2], b[j * 3 + 2], k))); return pts; };
+}
+
+film('w07', { w: 1080, h: 1920, duration: 9, fps: 24, build: async S => {
+  S.scene.background = new THREE.Color('#010302'); await desk(S); const w = await wall(S); w.material = w.material.clone(); w.material.color.set('#4f9c7a');
+  const b = await cords(S, { x: .92, z: -.42, ry: YAW, scale: .85 }); b.group.position.y -= SINK * .85; b.group.updateMatrixWorld(true); [...b.sockets, ...b.lamps].forEach(q => { q[1] -= SINK * .85; }); // a low board with one row: the bottom row goes down through the desk, so the plug stays the biggest brass in the picture
+  // the hero cord is the board's own first cord, taken out of the shelf so it can lie on the desk; the holes in the shelf go
+  const g = b.group, ci = g.children.map((o, i) => o.userData.set ? i : -1).filter(i => i >= 0), [hero, spare] = ci.map(i => ({ plug: g.children[i - 3], ring: g.children[i - 2], dark: g.children[i - 1], cord: g.children[i] }));
+  for (const o of [hero.ring, hero.dark, spare.plug, spare.ring, spare.dark, spare.cord]) o.visible = false; S.add(hero.plug, hero.cord); hero.cord.visible = true;
+  const shelf = g.children[0]; shelf.scale.z = .40; shelf.position.z = -.20; shelf.position.y += SINK; // the deep shelf becomes a slim plinth, so there is room on the desk to fall down
+  const lens = [], black = (await materials()).simple({ color: '#121714', roughness: .86, envMapIntensity: .8 }); g.traverse(o => { const m = o.material; if (!o.isMesh || !m) return; if (m.emissiveMap) lens.push(m); else if (m.map && m.map.image && m.map.image.width === 2880) m.color.set('#6d6350'); else if (m.color && m.color.getHexString() === '1c201e') o.material = black; else if (m.alphaMap && o.userData.flat) { o.scale.set(1, .42, 1); o.position.z = -.2; o.position.y += SINK; } });
+  g.children.filter(o => o.isMesh && o.position.y === .007).forEach(o => o.visible = false); // the felt under the old shelf
+  // the plug has its own, better polished brass; everything on the board can go dim together while the plug stays bright
+  const level = { board: 1, plug: 1 }, mine = new Map(); hero.plug.traverse(o => { const m = o.material; if (!m) return; if (!mine.has(m)) { const c = m.clone(), env = m.envMap, k = m.metalness ? 3.0 : m.color.getHexString() === '0b0c0b' ? .25 : 1.4; if (m.metalness) { c.color.set('#e0a852'); c.roughness *= .82; } c.onBeforeRender = (r, sc) => { c.envMap = env; c.envMapIntensity = k * level.plug * sc.environmentIntensity; }; mine.set(m, c); } o.material = mine.get(m); });
+  const seen = new Set(); g.traverse(o => { const m = o.material; if (!m || seen.has(m) || !m.envMap || o === hero.cord) return; seen.add(m); const f = m.onBeforeRender; m.onBeforeRender = (r, sc) => { f(r, sc); m.envMapIntensity *= level.board; }; });
+  const nrm = V(0, 0, 1).applyAxisAngle(V(0, 1, 0), YAW), inn = nrm.clone().negate(), sock = V(...b.sockets[SOCK]), at = d => sock.clone().addScaledVector(nrm, d); // d: how far the back of the plug is from the hole
+  const HOME = .418 + .085, FRONT = HOME + .44, UP = V(0, 1, 0);
+  const pose = (e, dir) => ({ e, t: e.clone().addScaledVector(dir, ROD) }), pitch = (dir, a) => dir.clone().multiplyScalar(Math.cos(a)).addScaledVector(UP, Math.sin(a)).normalize();
+  // first try: lift, set off, tap. second try starts from wherever the first one fell
+  const E0 = V(-3.0, .06, .95), D0 = V(.93, 0, -.12).normalize(); let fell = null;
+  const bez = (a, b1, c, d, u) => { const n = 1 - u; return V().addScaledVector(a, n ** 3).addScaledVector(b1, 3 * n * n * u).addScaledVector(c, 3 * n * u * u).addScaledVector(d, u ** 3); };
+  const fly = (from, dir0, t, t0, tIn, push) => { // t0: head up. tIn: brass meets brass
+    const lift = seg(t, t0, .5, ease.soft), go = seg(t, t0 + .12, tIn - t0 - .12 - .12, k => k * k * k * (k * (6 * k - 15) + 10)), into = seg(t, tIn - .14, .14, ease.in); const W = at(FRONT), a = from.clone(), end = at(HOME + push);
+    const e = bez(a, a.clone().add(V(.25, .62, .04)), W.clone().addScaledVector(nrm, .75).add(V(0, .04, 0)), W, go); e.y += .10 * lift * (1 - go); if (into > 0) e.lerpVectors(W, end, into);
+    const d = dir0.clone().lerp(inn, seg(t, t0 + .25, tIn - t0 - .45, ease.soft)).normalize(); return pose(e, pitch(d, .62 * lift * (1 - seg(t, t0 + .42, tIn - t0 - .58, ease.soft)))); };
+  const path = (t, now) => {
+    if (t < T.back) return fly(E0, D0, t + .12, 0, T.tap + .12, .035);
+    if (t < T.drop) { const k = seg(t, T.back, .40, ease.inOut), sag = seg(t, T.back + .16, T.drop - T.back - .16, k => k * k); const e = at(lerp(HOME + .035, FRONT + .30, k)); e.y = lerp(e.y, .34, sag); return pose(e, pitch(inn, -.33 * sag)); } // it backs out, droops until its nose is on the desk, and only then lets go
+    if (t < T.up) return null;
+    if (!fell) { const f = now(); fell = { e: f.e, d: f.t.sub(f.e).normalize() }; } return fly(fell.e, fell.d, t, T.up, T.home, 0);
+  };
+  // how the cord lies at first: off the bottom of the frame, one lazy loop, up to the plug
+  const lie = new THREE.CatmullRomCurve3([V(-1.7, .05, 5.4), V(-1.35, .05, 3.9), V(-1.6, .05, 2.6), V(-2.5, .05, 2.1), V(-2.75, .06, 2.75), V(-2.05, .10, 2.8), V(-1.95, .05, 1.8), V(-2.7, .05, 1.45), V(-3.55, .05, 1.35), V(-3.5, .05, .98), E0], false, 'centripetal');
+  const inv = new THREE.Matrix4().copy(g.matrixWorld).invert(), q = V(), floorAt = p => { q.copy(p).applyMatrix4(inv); return Math.abs(q.x) < 1.79 && q.z < .10 && q.z > -.6 ? .17 : 0; };
+  const rope = simulate(path, null, u => lie.getPointAt(u), floorAt);
+  const Q = new THREE.Quaternion(), dir = V();
+  const amber = new THREE.PointLight('#ff9a3c', 0, 1.35, 1.4); amber.position.set(...b.lamps[SOCK]).addScaledVector(nrm, .24); S.add(amber);
+  // words
+  const root = document.getElementById('root'), ground = document.createElement('div'); ground.style.cssText = `position:absolute;inset:0;background:${C.green};z-index:6;opacity:0`; root.append(ground); S.dom.push(t => { ground.style.opacity = seg(t, T.fall + .05, .38, ease.soft) * .999; });
+  const size = 116, y = 190, MOST = 2.50, GONE = 3.68; say(S, [{ at: 1.36, out: 2.40, text: 'No answer.', y, size }, { at: MOST, out: GONE, text: 'Most stop here.', y, size }, { at: T.lit + .26, out: T.fall + .10, text: '“Sorry,\nI was driving.”', y, size }]);
+  const src = document.createElement('div'); src.style.cssText = `position:absolute;left:88px;top:${y + size * 1.26}px;overflow:hidden;z-index:5;visibility:hidden;font:600 50px/1.3 "Plus Jakarta Sans",sans-serif;letter-spacing:-.01em;color:${C.bone}`; const si = document.createElement('div'); si.textContent = 'Leadferno, 2024'; src.append(si); root.append(src);
+  S.dom.push(t => { const on = t >= MOST && t < GONE; src.style.visibility = on ? 'visible' : 'hidden'; if (on) { si.style.transform = `translateY(${(1 - seg(t, MOST + .10, .42, ease.out)) * 110}%)`; src.style.opacity = 1 - seg(t, GONE - .18, .18, ease.linear); } });
+  await endcard(S, { at: T.end, from: 'light' }); S.hideFrom = T.fall + .5;
+  // the closing quote sits in over the full stop, and S and I share one left edge
+  const last = [...root.children].filter(d => d.textContent.includes('Sorry,')).pop(), rows = [...last.children].map(m => m.firstChild); rows[0].innerHTML = '<span>“</span>Sorry,'; rows[1].innerHTML = 'I was driving<span>.</span><span style="margin-left:-.24em">”</span>'; rows[1].parentNode.style.paddingLeft = rows[0].firstChild.getBoundingClientRect().width / (last.getBoundingClientRect().width / last.offsetWidth || 1) + 'px';
+  // more motion samples where things move fast, so a sweep is a smear and not a row of copies. Only for good renders; quick looks stay quick
+  const base = S.samples, draw = S.render.bind(S), rich = t => t > .45 && t < 1.2 ? 4 : (t > 1.8 && t < 2.6) || (t > 4.0 && t < 4.95) ? 3 : 1.5; S.render = t => { if (base >= 4) S.samples = Math.min(32, Math.round(base * rich(t))); draw(t); };
+  S.mAdd.fragmentShader = S.mAdd.fragmentShader.replace('vec3(24.)', 'vec3(3.2)'); // no single sample may outshine the rest: hot specks on turned brass average out clean
+  // one sideways track that keeps pace with the plug and stops when it stops. It leans after the plug a little when it falls
+  const CX = sock.x - .30, raw = Array.from({ length: 160 }, (_, i) => { const p = rope(i / 60); return Math.min(CX, i / 60 >= T.tap ? CX : (p[N].x + p[N + 1].x) / 2 + .02); }), track = t => { let a = 0, n = 0; for (let j = -12; j <= 12; j++) { const w = Math.exp(-j * j / 50), i = clamp((t * 60 + j * 1.1), 0, 158.9), f = Math.floor(i); a += w * lerp(raw[f], raw[f + 1], i - f); n += w; } return a / n; };
+  const bump = V();
+  return t => {
+    const p = rope(t), e = p[N], tip = p[N + 1]; for (let q = 0; q < 6; q++) for (let i = 1; i < N - 3; i++) { p[i].x += (p[i - 1].x + p[i + 1].x - 2 * p[i].x) * .25; p[i].y += (p[i - 1].y + p[i + 1].y - 2 * p[i].y) * .25; p[i].z += (p[i - 1].z + p[i + 1].z - 2 * p[i].z) * .25; } // cloth cord does not kink
+    // the twitch: one small hump runs up the cord to the plug, and the plug lifts its nose as it arrives
+    const hu = (t - T.twitch) / (T.up + .10 - T.twitch); if (hu > 0 && hu < 1.25) { const c = lerp(.87, .985, hu), hgt = .105 * seg(hu, 0, .3, ease.soft) * (1 - seg(hu, .62, .5, ease.soft)); for (let i = 1; i < N - 1; i++) p[i].y += hgt * Math.exp(-(((i / N - c) / .027) ** 2)); }
+    hero.cord.userData.set(p.slice(0, N + 1)); dir.copy(tip).sub(e).normalize(); hero.plug.position.copy(e).addScaledVector(dir, .085); hero.plug.quaternion.copy(Q.setFromUnitVectors(UP, dir));
+    const out = 1 - seg(t, T.fall, .32, ease.soft), on = t < T.lit ? 0 : seg(t, T.lit, .10, ease.out) * (1 - .3 * Math.exp(-(t - T.lit) * 14)); b.lit(SOCK, on * out); lens[SOCK].emissive.set('#ff8214'); lens[SOCK].emissiveIntensity = 1.25 * on * out;
+    // after the missed call the light lets go of the board and stays with the plug on the desk; its own brass answers
+    const gone = seg(t, T.back, .8, ease.soft) * (1 - .55 * seg(t, T.up + .1, .7, ease.soft)); level.board = lerp(1, .5, gone); level.plug = lerp(1, 2.0, gone); amber.intensity = 1.0 * on * out;
+    S.lamp.position.set(-9.4, 3.3, 1.9); S.lamp.target.position.set(lerp(-.7, -1.5, gone), .3, lerp(.5, 1.0, gone)); S.lamp.angle = lerp(.40, .30, gone); S.lamp.penumbra = .8; S.lampSize = .2; S.lamp.color.set('#ffdcb4'); S.lamp.intensity = 460 * lerp(1, .8, seg(t, T.tap, 2.6, ease.soft)) * out; S.win.position.set(-3, 5, 9); S.win.color.set('#a9c2b4'); S.win.intensity = .42 * lerp(1, .5, gone) * out; S.hemi.intensity = .16 * out; S.scene.environmentIntensity = .24 * lerp(1, .8, gone) * out; S.look.exposure = 1.12;
+    const back = seg(t, .15, T.tap + .1, ease.soft), cx = track(t) - .44 * seg(t, T.back + .15, .85, ease.soft) * (1 - seg(t, T.up + .05, .85, ease.soft)), dist = 5.5, ly = lerp(.24, .67, back);
+    S.cam = { pos: [cx - .035 * dist, ly + dist * .205, .4 + dist], look: [cx, ly, .4], fov: 25, aperture: lerp(.05, .02, back), focus: [cx, .5, lerp(.95, .5, back)], roll: 0 };
+  };
+} });
+</script>
+</body></html>

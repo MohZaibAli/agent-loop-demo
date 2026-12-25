@@ -29,3 +29,11 @@ Not installed, on purpose: `leonxlnx/taste-skill` (needs its own Node scripts an
 | Outreach workbench | `outbound-ai/api/static/outreach.html`, `outreach.css`, `workbench.js` | Tenant setup, plain-English flow editor, SVG flowchart, test mode, leads inbox with live trace. |
 | Voice Flow workbench | `outbound-ai/api/static/index.html`, `app.css`, `app.js` | The Sheets to SMS to call pipeline trace, parallel lanes, instrumentation. |
 | Shared design system | `outbound-ai/api/static/app.css` `:root`, `fonts.css` | Ink / ring-green / amber tokens, Bricolage Grotesque + JetBrains Mono self-hosted. Both workbenches use it; the marketing page carries the same tokens inline. |
+
+## Brand and campaign (marketing)
+
+| Surface | File(s) | What it is for |
+|---|---|---|
+| Logos | `marketing/logos/` | Four WillContact directions as SVG. No choice made yet. |
+| 3D films and stills | `marketing/studio/` | HyperFrames and three.js. One shared night desk, 4 logo films, 12 weekly films, 12 stills. |
+| Campaign page | `marketing/campaign/page/index.html` | Twelve weeks: watch, copy the words, post. |

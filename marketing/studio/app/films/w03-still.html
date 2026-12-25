@@ -1,0 +1,35 @@
+<!doctype html>
+<html lang="en" data-composition-variables='[{"id":"samples","type":"number","label":"Samples","default":1},{"id":"scale","type":"number","label":"Scale","default":1}]'>
+<head><meta charset="utf-8"><title>Four in ten, still</title>
+<script type="importmap">{"imports":{"three":"../lib/three.module.js","three/addons/":"../lib/addons/"}}</script>
+<style>html,body{margin:0;background:#000}#root{position:relative;width:1080px;height:1350px;overflow:hidden;background:#1E3B2E}canvas{position:absolute;inset:0;width:100%;height:100%;display:block}</style></head>
+<body>
+<div id="root" data-composition-id="w03-still" data-start="0" data-duration="1" data-width="1080" data-height="1350" data-no-timeline>
+  <canvas data-stage></canvas>
+</div>
+<script type="module">
+import { THREE, C, film, asset, lerp, rand } from '../set/studio.js';
+import { materials } from '../set/base.js';
+import { say } from '../set/type.js';
+import { spike } from '../set/props/paper.js';
+const logo = async (side = 'right') => { const d = document.createElement('div'); d.style.cssText = `position:absolute;${side}:84px;bottom:78px;width:230px;z-index:6`; d.innerHTML = await (await fetch(asset('logos/current/lockup-dark.svg'))).text(); const s = d.querySelector('svg'); s.removeAttribute('height'); s.setAttribute('width', 230); s.style.cssText = 'display:block;width:230px;height:auto'; document.getElementById('root').append(d); };
+
+film('w03-still', { w: 1080, h: 1350, duration: 1, fps: 24, build: async S => {
+  await materials(); S.scene.background = new THREE.Color('#2f473c'); // one flat green, no floor and no backdrop: the only thing under the spike is its own shadow
+  const N = 27, sp = await spike(S, { count: N, height: 2.12, ry: .35, seed: 4 }), g = sp.group, slips = g.children.filter(o => o.userData.ang !== undefined).slice(0, N);
+  g.traverse(o => { if (o.isMesh && o.renderOrder === 1) o.visible = false; if (o.isMesh && !Array.isArray(o.material) && o.material.metalness > .5) o.material.envMapIntensity = 5; });
+  { const c = document.createElement('canvas'); c.width = 512; c.height = 256; const x = c.getContext('2d'); x.filter = 'blur(16px)'; x.fillStyle = '#000'; x.beginPath(); x.ellipse(268, 128, 186, 70, 0, 0, 7); x.fill(); const q = new THREE.Mesh(new THREE.PlaneGeometry(1.9, 1.7), new THREE.MeshBasicMaterial({ map: new THREE.CanvasTexture(c), transparent: true, opacity: .72, depthWrite: false, toneMapped: false })); q.rotation.x = -Math.PI / 2; q.position.set(.05, .002, .02); S.add(q); }
+  // packed down on the brass collar. The old ones at the bottom droop and flatten, the newer ones still have a life of their own; a few are smaller, a few have yellowed
+  const tone = ['#fffaf0', '#f3e6cc', '#fbf4e6', '#eadcc0', '#f7efe0'], mats = new Map(); let y = .236;
+  slips.forEach((s, i) => { const q = i / (N - 1), R = k => rand(i * k + 2.3), small = R(4.7) > .74, w = small ? .70 + .12 * R(1.9) : .93 + .09 * R(3.1), d = small ? .74 : .94 + .07 * R(5.9), kink = R(7.7) > .72 ? 1 : 0; y += i ? [.014, .020, .034, .017, .046][Math.floor(R(9.3) * 5)] : 0; s.position.y = y;
+    const ang = (R(6.1) - .5) * (i % 5 === 3 ? 2.6 : 1.1) + (R(2.2) > .6 ? Math.PI : 0), ox = (R(5.1) - .5) * .34, oz = (R(8.3) - .5) * .40, dir = R(2.9) * 6.28, drop = lerp(1.55, .55, q) + .35 * (R(3.7) - .5), curl = (.05 + .24 * R(4.1) * R(4.1)) * (kink ? 2.1 : 1) * lerp(.5, 1.1, q), wave = (R(1.3) - .5) * .05; s.rotation.y = i === N - 1 ? .12 : ang;
+    s.shape((X, Z, o) => { const a = (X + ox) * w, b = (Z + oz) * d, r = Math.hypot(a, b), e = Math.max(0, r - .10), at = Math.atan2(b, a) + ang, lift = Math.pow(Math.max(0, Math.cos(at - dir)), 3) * e * e * curl * 2.2, yy = -drop * .20 * e * e / (1 + .35 * e) + lift + wave * e * Math.sin(3 * at + i), k = 1 - .45 * Math.min(.5, Math.abs(yy) / (r + .3)) ** 2; o[0] = a * k; o[1] = Math.max(.008 + .003 * i - y, yy); o[2] = b * k; });
+    const key = s.material[0].uuid + i % 5; if (!mats.has(key)) mats.set(key, s.material.slice(0, 2).map(m => { const c = m.clone(); c.onBeforeCompile = m.onBeforeCompile; c.customProgramCacheKey = m.customProgramCacheKey; c.color.set(tone[i % 5]); return c; })); s.material = [...mats.get(key), s.material[2]]; });
+  say(S, [{ at: -2, out: 9, text: 'Four in ten\nnever heard back.', y: 92, size: 104 }, { at: -2, out: 9, text: 'Leadferno, 2024,\n225 small-business contact forms', y: 1200, size: 33 }]); await logo();
+  return t => {
+    S.lamp.color.set('#ffe2ba'); S.lamp.position.set(-4.6, 4.2, 3.4); S.lamp.target.position.set(0, .7, 0); S.lamp.angle = .5; S.lamp.penumbra = 1; S.lamp.decay = .4; S.lamp.intensity = 11; S.lampSize = .35; S.win.color.set('#bfe0cf'); S.win.position.set(6, 2.4, -3); S.win.intensity = .7; S.hemi.color.set('#cfe3d8'); S.hemi.groundColor.set('#16331f'); S.hemi.intensity = .55; S.scene.environmentIntensity = .5; Object.assign(S.look, { exposure: 1, vignette: 0, bloom: .012 });
+    S.cam = { pos: [0, .84, 10.5], look: [0, 1.155, 0], fov: 21, aperture: .02, roll: 0, focus: [0, .8, .4] };
+  };
+} });
+</script>
+</body></html>

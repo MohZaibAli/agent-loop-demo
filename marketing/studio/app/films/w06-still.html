@@ -1,0 +1,45 @@
+<!doctype html>
+<html lang="en" data-composition-variables='[{"id":"samples","type":"number","label":"Samples","default":1},{"id":"scale","type":"number","label":"Scale","default":1}]'>
+<head><meta charset="utf-8"><title>Roses optional, still</title>
+<script type="importmap">{"imports":{"three":"../lib/three.module.js","three/addons/":"../lib/addons/"}}</script>
+<style>html,body{margin:0;background:#000}#root{position:relative;width:1080px;height:1350px;overflow:hidden;background:#050b08}canvas{position:absolute;inset:0;width:100%;height:100%;display:block}</style></head>
+<body>
+<div id="root" data-composition-id="w06-still" data-start="0" data-duration="1" data-width="1080" data-height="1350" data-no-timeline>
+  <canvas data-stage></canvas>
+</div>
+<script type="module">
+import { THREE, C, film, seg, spring, ring, lerp, clamp, ease, rand, asset } from '../set/studio.js';
+import { desk, wall, materials, shadow } from '../set/base.js';
+import { say, endcard } from '../set/type.js';
+import { envelope, hand, ink } from '../set/props/paper.js';
+
+const SEAL_Z = .17, SEAL_R = .225, W = 1.72, H = 1.2, soft = k => k * k * (3 - 2 * k), smooth = (a, b, x) => soft(clamp((x - a) / (b - a)));
+// poured wax that has taken a press: uneven rim, one run, a tick standing in the dish
+function freshWax() {
+  const NR = 120, NA = 320, n = (NR + 1) * (NA + 1), I = [], base = new Float32Array(n * 5), pos = new Float32Array(n * 3);
+  const lobe = (a, c, w) => Math.exp(-((((a - c + 9.4248) % 6.2832 - 3.1416) / w) ** 2)), edge = a => 1 + .035 * Math.sin(2 * a + .9) + .028 * Math.sin(3 * a + 2.6) + .016 * Math.sin(5 * a + 1) + .013 * Math.sin(8 * a + 2) + .17 * lobe(a, 4.25, .30) + .10 * lobe(a, 5.55, .22) + .07 * lobe(a, 1.1, .4) + .05 * lobe(a, 2.75, .2);
+  // the die: a fine rope ring and a tick cut like a pen stroke, thick at the turn and running out to a point
+  const T = [[-.27, .03, .030], [-.20, .02, .046], [-.085, -.205, .062], [.06, .06, .042], [.36, .36, .008]], near = (x, y) => { let d = 9; for (let i = 0; i < T.length - 1; i++) { const [ax, ay, aw] = T[i], [bx, by, bw] = T[i + 1], k = clamp(((x - ax) * (bx - ax) + (y - ay) * (by - ay)) / ((bx - ax) ** 2 + (by - ay) ** 2)); d = Math.min(d, Math.hypot(x - ax - k * (bx - ax), y - ay - k * (by - ay)) - lerp(aw, bw, k)); } return d; };
+  for (let i = 0; i <= NR; i++) for (let j = 0; j <= NA; j++) { const a = j / NA * Math.PI * 2, r = Math.pow(i / NR, .85), k = i * (NA + 1) + j, R = r * edge(a), x = Math.cos(a) * R, y = Math.sin(a) * R, end = Math.sqrt(Math.max(0, 1 - clamp((r - .80) / .20) ** 2.4)), q = Math.hypot(x, y), lip = .66 + .20 * Math.exp(-(((r - .80) / .10) ** 2)) * (1 + .45 * Math.sin(3 * a + 2) + .2 * Math.sin(7 * a)) + .05 * Math.sin(9 * a + 1) * smooth(.8, .95, r), dish = .44 + .05 * Math.sin(3.2 * x + 1) * Math.cos(2.7 * y) + .15 * (1 - smooth(-.012, .022, near(x, y))) + .07 * Math.exp(-(((q - .545) / .018) ** 2)) * (.75 + .25 * Math.cos(a * 64)); base.set([x, y, 1.15 * Math.sqrt(Math.max(0, 1 - r * r)), (lerp(dish, lip, smooth(.605, .665, q))) * end, r], k * 5); if (i && j) { const d = k, c = k - 1, b = k - NA - 1, e = b - 1; I.push(e, c, b, b, c, d); } }
+  const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.BufferAttribute(pos, 3)); g.setIndex(I); let key = '';
+  g.set = (grow, press) => { const k = grow.toFixed(3) + press.toFixed(3); if (k === key) return; key = k; const w = lerp(.42, .97, grow) * (1 + .10 * press), h = lerp(1.5, .95, grow); for (let i = 0; i < n; i++) { const b = i * 5; pos[i * 3] = base[b] * w; pos[i * 3 + 1] = base[b + 1] * w; pos[i * 3 + 2] = lerp(base[b + 2] * h, base[b + 3], press); } g.attributes.position.needsUpdate = true; g.computeVertexNormals(); }; g.set(0, 0); return g;
+}
+const logo = async (side = 'right') => { const d = document.createElement('div'); d.style.cssText = `position:absolute;${side}:84px;bottom:78px;width:230px;z-index:6`; d.innerHTML = await (await fetch(asset('logos/current/lockup-dark.svg'))).text(); const s = d.querySelector('svg'); s.removeAttribute('height'); s.setAttribute('width', 230); s.style.cssText = 'display:block;width:230px;height:auto'; document.getElementById('root').append(d); };
+
+film('w06-still', { w: 1080, h: 1350, duration: 1, fps: 24, build: async S => {
+  // lying on green card, seen from straight above, lit low from the top left so that the flap throws a real shadow
+  const m = await materials(), green = new THREE.MeshBasicMaterial({ color: '#2f473c' }), floor = new THREE.Mesh(new THREE.PlaneGeometry(20, 20), green); floor.rotation.x = -Math.PI / 2;  S.add(floor);
+  const env = await envelope(S, { ry: 0, letter: { head: ' ', lines: [], sign: '' }, address: ['Maya'] }), g = env.group; env.open(0); g.traverse(o => { if (o.isMesh) [].concat(o.material).forEach(q => { if (q.bumpMap) q.bumpScale = .22; }); });
+  // the flap is held down by the wax only: its two long edges stand up a little
+  const fh = .82, half = s => lerp(W / 2 - .004, .115, Math.pow(s / fh, 1.04)), fill = (X, Z) => { const a = clamp(1 - (2 * X / W) ** 2), b = clamp(1 - (2 * Z / H) ** 2); return .052 * Math.pow(a * (.25 + .75 * b), .62); };
+  env.flap.shape((X, Z, o) => { const s = Z + fh / 2, e = Math.abs(X) / Math.max(.05, half(s)), d = Math.hypot(X, -H / 2 + s - SEAL_Z); o[0] = X; o[2] = .003 + s; o[1] = .018 + fill(X, -H / 2 + s) + .013 * smooth(0, .10, s) + .055 * smooth(.35, 1, e) * smooth(0, .26, s) * smooth(.20, .55, d); });
+  const fg = freshWax(), n = fg.attributes.position.count, col = new Float32Array(n * 3), thick = new THREE.Color('#a56a1c'), thin = new THREE.Color('#dba247'), k = new THREE.Color(); fg.set(1, 1); for (let i = 0; i < n; i++) { k.copy(thin).lerp(thick, smooth(.10, .85, fg.attributes.position.getZ(i))); col.set([k.r, k.g, k.b], i * 3); } fg.setAttribute('color', new THREE.BufferAttribute(col, 3)); // light gets through wax where it is thin
+  const wax = m.std({ color: '#ffffff', vertexColors: true, metalness: .06, roughness: .34, clearcoat: .55, clearcoatRoughness: .22, envMapIntensity: 1.1 }), q = new THREE.Mesh(fg, wax); q.scale.set(SEAL_R, SEAL_R, .105); q.rotation.set(-Math.PI / 2, 0, .10); q.position.set(0, .078, SEAL_Z); shadow(q); g.add(q);
+  say(S, [{ at: -2, out: 9, text: 'Roses optional.\nReply required.', y: 92, size: 112 }]); await logo();
+  return t => {
+    S.lamp.color.set('#ffe0ba'); S.lamp.position.set(-2.2, 1.55, -3.4); S.lamp.target.position.set(0, 0, 0); S.lamp.angle = .62; S.lamp.penumbra = 1; S.lamp.decay = .35; S.lamp.intensity = 11; S.lampSize = .22; S.win.color.set('#d5e6da'); S.win.position.set(3, 8, 3); S.win.intensity = .75; S.hemi.color.set('#e2ece4'); S.hemi.intensity = .50; S.scene.environmentIntensity = .45; Object.assign(S.look, { exposure: 1, vignette: .06, bloom: .012 });
+    S.cam = { pos: [0, 9, -.17], look: [0, 0, -.171], fov: 12.95, aperture: .02, roll: 0, focus: [0, .08, 0] };
+  };
+} });
+</script>
+</body></html>

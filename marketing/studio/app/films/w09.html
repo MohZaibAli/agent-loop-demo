@@ -1,0 +1,62 @@
+<!doctype html>
+<html lang="en" data-composition-variables='[{"id":"samples","type":"number","label":"Samples","default":1},{"id":"scale","type":"number","label":"Scale","default":1}]'>
+<head><meta charset="utf-8"><title>The new receptionist</title>
+<script type="importmap">{"imports":{"three":"../lib/three.module.js","three/addons/":"../lib/addons/"}}</script>
+<style>html,body{margin:0;background:#000}#root{position:relative;width:1080px;height:1920px;overflow:hidden;background:#050b08}canvas{position:absolute;inset:0;width:100%;height:100%;display:block}</style></head>
+<body>
+<div id="root" data-composition-id="w09" data-start="0" data-duration="8" data-width="1080" data-height="1920" data-no-timeline>
+  <canvas data-stage></canvas>
+  <!-- sound: data-start = moment of the event minus transient_at in audio/sfx.json -->
+  <audio id="a1" src="../audio/room_night.wav" data-start="0" data-duration="8" data-volume="0.398"></audio>
+  <audio id="a2" src="../audio/pen_write.wav" data-start="0" data-duration="0.60" data-volume="0.42"></audio>
+  <audio id="a3" src="../audio/tick_2.wav" data-start="0.8596" data-duration="0.56" data-volume="0.14"></audio>
+  <audio id="a4" src="../audio/whoosh_soft.wav" data-start="0.70" data-duration="1.359" data-volume="0.133"></audio>
+  <audio id="a5" src="../audio/cord_slide.wav" data-start="1.50" data-duration="1.145" data-volume="0.26"></audio>
+  <audio id="a6" src="../audio/plate_down.wav" data-start="2.3718" data-duration="0.555" data-volume="0.2"></audio>
+  <audio id="a7" src="../audio/cord_slide.wav" data-start="3.52" data-duration="1.145" data-volume="0.26"></audio>
+  <audio id="a8" src="../audio/plate_down.wav" data-start="4.7818" data-duration="0.555" data-volume="0.537"></audio>
+  <audio id="a9" src="../audio/end_chord.wav" data-start="5.7896" data-duration="2.21" data-volume="0.531"></audio>
+</div>
+<script type="module">
+import { THREE, film, seg, ring, lerp, ease, clamp, C } from '../set/studio.js';
+import { desk, wall, materials } from '../set/base.js';
+import { say, endcard } from '../set/type.js';
+import { nameplate, plateEnv, brassCurl, graver } from '../films/w09-plate.js';
+// ---- the beats, in seconds
+const T = { cut: .60, land: .88, puff: 1.24, turn: 1.30, stop: 2.52, back: 3.48, near: 4.74, words: 4.22, tap: 4.86, fall: 5.86, end: 5.76 };
+const PZ = 4.42, HALF = .875; // half the length of the walnut block
+const ungrade = (hex, ex) => { const A = [[.59719, .35458, .04823], [.07600, .90834, .01566], [.02840, .13383, .83777]], B = [[1.60475, -.53108, -.07367], [-.10208, 1.10813, -.00605], [-.00327, -.07276, 1.07602]], mul = (M, v) => M.map(r => r[0] * v[0] + r[1] * v[1] + r[2] * v[2]); const g = c => mul(B, mul(A, c.map(v => v * ex * 1.65)).map(x => (x * (x + .0245786) - .000090537) / (x * (.983729 * x + .432951) + .238081))); const to = new THREE.Color(hex).toArray(); let c = to.slice(); for (let i = 0; i < 80; i++) { const o = g(c); c = c.map((v, j) => Math.max(1e-5, v * Math.pow(to[j] / Math.max(1e-5, o[j]), .7))); } return new THREE.Color(...c); };
+// the overhead light on the wall: one soft pool behind the plate, stretched upwards, dark at the corners
+function pool() { const c = document.createElement('canvas'); c.width = 256; c.height = 456; const x = c.getContext('2d'), im = x.createImageData(256, 456); for (let j = 0; j < 456; j++) for (let i = 0; i < 256; i++) { const X = (i / 255 - .5) * 2, Y = j / 455 - .56, r = Math.hypot(X / .92, Y / (Y < 0 ? .50 : .34)), v = .16 + .84 * Math.pow(1 - ease.soft(clamp(r / 1.12)), 1.15); im.data.set([v * 255, v * 255, v * 255, 255], (j * 256 + i) * 4); } x.putImageData(im, 0, 0); const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.NoColorSpace; return t; }
+
+film('w09', { w: 1080, h: 1920, duration: 8, fps: 24, build: async S => {
+  const m = await materials(), EX = 1.12; S.scene.background = new THREE.Color('#020504');
+  // the desk: its front comes right up under the edge, so there is no gap
+  const D = await desk(S); D.children[1].position.set(0, -2.575, 5.402); { const g = D.children[0].geometry, q = g.attributes.position, n = g.attributes.normal, uv = g.attributes.uv; for (let i = 0; i < q.count; i++) if (n.getZ(i) > .75) uv.setXY(i, q.getX(i) / 5.2 + .37, q.getY(i) / 5.2 * 2 + .2); }
+  const W = await wall(S); W.geometry = new THREE.PlaneGeometry(4.1, 7.3); W.position.set(0, 1.75, 2.7); W.receiveShadow = false; W.material = m.simple({ color: '#000', roughness: 1, envMapIntensity: 0, emissive: ungrade(C.green, EX), emissiveMap: pool() });
+  const env = plateEnv(S), N = await nameplate(S, m, env, { front: ['RECEPTION'], back: ['AI.', 'No coffee, thanks.'], cutLast: true }); S.add(N.group);
+  const curl = brassCurl(m, env), tool = graver(m, env); S.add(curl.mesh, tool.group);
+  const ground = document.createElement('div'); ground.style.cssText = `position:absolute;inset:0;background:${C.green};z-index:4;opacity:0`; document.getElementById('root').append(ground); S.dom.push(t => { ground.style.opacity = seg(t, T.fall, .40, ease.soft) * .999; });
+  say(S, [{ at: T.words, out: T.fall + .08, text: 'Ask her.\nShe’ll tell you.', y: 560, size: 122 }]); await endcard(S, { at: T.end, from: 'light' });
+  S.look.vignette = .3; S.look.bloom = .003; S.win.color.set('#ffdcb4'); S.win.position.set(-2.5, 9, 5); S.win.target.position.set(0, 0, 0); S.look.exposure = EX; S.win.castShadow = false;
+  S.cam = { pos: [0, .80, PZ + 9.0], look: [0, 1.05, PZ], fov: 26, aperture: .05, focus: [0, .35, PZ + .2], roll: 0 };
+  const go = k => ease.soft(clamp(k));
+  return t => {
+    // cutting: the film opens in the middle of the diagonal; then the last stroke, straight up
+    N.group.position.set(0, 0, PZ); N.group.rotation.set(0, .010, 0); N.group.updateMatrixWorld(true);
+    const cut = t < .20 ? lerp(.48, .66, seg(t, 0, .20, ease.out)) : lerp(.66, 1, seg(t, .27, T.cut - .27, ease.soft)); N.cut(cut); tool.set(t, N, cut, T); curl.set(t, cut, N, T, PZ);
+    // first turn: heavy. it leans before it goes, one corner drags towards us, and it rocks once when it stops
+    const a = go((t - T.turn) / (T.stop - T.turn)), s1 = T.stop - .07;
+    // second turn: nobody pushes it. it goes three quarters of the way, takes a breath, comes round, and stops a hair short
+    const L2 = T.near - T.back, b = .75 * go((t - T.back) / (L2 * .70)) + .25 * go((t - T.back - L2 * .62) / (L2 * .38));
+    const hair = .13 * (seg(t, T.back + .2, .5) - seg(t, T.tap - .13, .13, ease.in)) - .012 * ring(t, T.tap, 7, 13);
+    const A = Math.sin(Math.PI * a), B = Math.sin(Math.PI * b), rock = -.020 * Math.sin(Math.PI * clamp((t - T.turn) / .34)) + .026 * ring(t, s1, 3.6, 8) + .012 * Math.sin(Math.PI * clamp((t - T.back) / .30)) - .010 * ring(t, T.tap, 6, 14);
+    const pitch = .012 * ring(t, s1, 4.4, 9);
+    N.group.rotation.set(0, .010 + Math.PI * (a + b) - hair + .03 * A, 0); N.group.rotateZ(rock); N.group.rotateX(pitch);
+    N.group.position.set(.17 * A - .07 * B, HALF * Math.abs(Math.sin(rock)) + .34 * Math.abs(Math.sin(pitch)), PZ - .05 * a * (1 - b) + .10 * A + .16 * B);
+    const out = 1 - seg(t, T.fall, .28, ease.soft);
+    S.lamp.position.set(-.7, 5.2, PZ + 3.1); S.lamp.target.position.set(0, -.25, PZ + .4); S.lamp.angle = .46; S.lamp.penumbra = .95; S.lampSize = .12; S.lamp.intensity = 150 * out; S.win.intensity = .55 * out; S.hemi.intensity = .6 * out; S.hemi.color.set('#7fa08e'); S.scene.environmentIntensity = .10 * out; N.light(out); W.material.emissiveIntensity = 1.55;
+  };
+} });
+</script>
+</body></html>

@@ -1,0 +1,141 @@
+<!doctype html>
+<html lang="en" data-composition-variables='[{"id":"samples","type":"number","label":"Samples","default":1},{"id":"scale","type":"number","label":"Scale","default":1}]'>
+<head><meta charset="utf-8"><title>Logo: one line</title>
+<script type="importmap">{"imports":{"three":"../lib/three.module.js","three/addons/":"../lib/addons/"}}</script>
+<style>html,body{margin:0;background:#000}#root{position:relative;width:1920px;height:1080px;overflow:hidden;background:#050b08}canvas{position:absolute;inset:0;width:100%;height:100%;display:block}</style></head>
+<body>
+<div id="root" data-composition-id="logo-line" data-start="0" data-duration="7" data-width="1920" data-height="1080" data-no-timeline>
+  <canvas data-stage></canvas>
+  <!-- sound: data-start = moment of the event minus the file's transient_at -->
+  <audio id="a0" src="../audio/room_night.wav" data-start="0" data-duration="7" data-volume="0.34"></audio>
+  <audio id="a1" src="../audio/cord_slide.wav" data-start="0.02" data-duration="1.145" data-volume="0.17"></audio>
+  <audio id="a2" src="../audio/cord_slide.wav" data-start="0.9" data-duration="1.145" data-volume="0.2"></audio>
+  <audio id="a3" src="../audio/cord_slide.wav" data-start="1.46" data-duration="1.145" data-volume="0.2"></audio>
+  <audio id="a4" src="../audio/cord_slide.wav" data-start="2.22" data-duration="1.145" data-volume="0.16"></audio>
+  <audio id="a5" src="../audio/cord_slide.wav" data-start="2.8" data-duration="1.145" data-volume="0.14"></audio>
+  <audio id="a6" src="../audio/plug_in.wav" data-start="3.422" data-duration="0.601" data-volume="0.708"></audio>
+  <audio id="a7" src="../audio/phone_buzz_double.wav" data-start="3.55" data-duration="1.19" data-volume="0.363"></audio>
+  <audio id="a8" src="../audio/whoosh_soft.wav" data-start="4.02" data-duration="1.359" data-volume="0.133"></audio>
+  <audio id="a9" src="../audio/end_chord.wav" data-start="4.88" data-duration="2.12" data-volume="0.531"></audio>
+</div>
+<script type="module">
+import { THREE, C, film, seg, ring, rand, lerp, clamp, ease, asset } from '../set/studio.js';
+import { desk, wall, lamp, materials, phone, slab, rrect, shadow, RoundedBoxGeometry } from '../set/base.js';
+import { say } from '../set/type.js';
+
+// ---- the beats. everything hangs on HIT: the cord seats in the stand and the phone wakes
+const HIT = 85 / 24, RISE = 4.12, TOP = 5.0, DOT = 4.9, FLAT = 5.02, FADE = .32;
+
+// ---- the flat logo decides where the cord lies. SVG units, pixels on the last frame, world units
+const VW = 1406, VH = 277, PX = 1240, WIDE = 5.0, K = WIDE / VW, R = 15 * K, D = 2 * R, Z0 = 1.62, LOW = 261; // LOW: the svg height the word stands on
+const wx = x => (x - VW / 2) * K, wz = y => Z0 + (y - VH / 2) * K, ZB = wz(LOW), FH = 1080 / PX * WIDE;       // FH: height of desk the last frame sees
+
+// a smooth curve through keys that never overshoots
+const track = keys => { const n = keys.length, x = keys.map(k => k[0]), y = keys.map(k => k[1]), d = [], g = []; for (let i = 0; i < n - 1; i++) d.push((y[i + 1] - y[i]) / (x[i + 1] - x[i])); for (let i = 0; i < n; i++) g.push(i === 0 ? d[0] : i === n - 1 ? d[n - 2] : d[i - 1] * d[i] <= 0 ? 0 : 2 / (1 / d[i - 1] + 1 / d[i])); 
+  const f = t => { if (t <= x[0]) return y[0]; if (t >= x[n - 1]) return y[n - 1]; let i = 0; while (t > x[i + 1]) i++; const h = x[i + 1] - x[i], u = (t - x[i]) / h, u2 = u * u, u3 = u2 * u; return y[i] * (2 * u3 - 3 * u2 + 1) + g[i] * h * (u3 - 2 * u2 + u) + y[i + 1] * (3 * u2 - 2 * u3) + g[i + 1] * h * (u3 - u2); }; f.ends = (a, b) => { if (a !== undefined) g[0] = a; if (b !== undefined) g[n - 1] = b; return f; }; return f; };
+
+film('logo-line', { w: 1920, h: 1080, duration: 7, fps: 24, build: async S => {
+  const m = await materials(); await desk(S); await wall(S); const L = await lamp(S, { x: -3.7, z: -1.75 }); L.chain.traverse(o => { o.castShadow = false; });
+  const gk = { value: 0 }, gc = { value: new THREE.Color('#264b3f') }; // the desk can lose its wood and become the plain green of the end card
+  m.walnut.onBeforeCompile = sh => { sh.uniforms.gk = gk; sh.uniforms.gc = gc; sh.fragmentShader = sh.fragmentShader.replace('#include <common>', '#include <common>\nuniform float gk; uniform vec3 gc;').replace('#include <roughnessmap_fragment>', '#include <roughnessmap_fragment>\n diffuseColor.rgb = mix(diffuseColor.rgb, gc, gk); roughnessFactor = mix(roughnessFactor, 1., gk);'); };
+  say(S, [{ at: .12, out: 1.16, text: 'One \u2006line.', x: 1170, y: 118, size: 124 }]);
+  const sk = await (await fetch(asset('logos/line/skeleton.json'))).json();
+
+  // ---- 1. the route of the cord, sampled once: position on the desk, height, distance travelled
+  const bz = (b, u) => { const v = 1 - u, a = v * v * v, c = 3 * v * v * u, d = 3 * v * u * u, e = u * u * u; return [a * b[0][0] + c * b[1][0] + d * b[2][0] + e * b[3][0], a * b[0][1] + c * b[1][1] + d * b[2][1] + e * b[3][1]]; };
+  const walk = beziers => { const raw = []; beziers.forEach((b, i) => { for (let k = i ? 1 : 0; k <= 24; k++) raw.push(bz(b, k / 24)); }); const q = [0]; for (let i = 1; i < raw.length; i++) q.push(q[i - 1] + Math.hypot(raw[i][0] - raw[i - 1][0], raw[i][1] - raw[i - 1][1]));
+    const len = q[q.length - 1], n = Math.max(2, Math.round(len / 5)), out = []; let j = 1; for (let i = 0; i <= n; i++) { const g = len * i / n; while (j < q.length - 1 && q[j] < g) j++; const f = (g - q[j - 1]) / Math.max(1e-9, q[j] - q[j - 1]); out.push([lerp(raw[j - 1][0], raw[j][0], f), lerp(raw[j - 1][1], raw[j][1], f)]); } return out; };
+  const w0 = sk.word.path[0].beziers[0][0]; // the way in: from beyond the left edge, across the desk, bending down into the first stroke of the w
+  const lead = [[[-1700, 150], [-1250, 150], [-1150, -10], [-800, -10]], [[-800, -10], [-450, -10], [-400, 60], [-190, 60]], [[-190, 60], [-60, 60], [w0[0], 60], [w0[0], w0[1]]]];
+  const all = [{ part: 'in', beziers: lead }, ...sk.word.path], P = []; let s = 0;
+  all.forEach((p, k) => walk(p.beziers).forEach((q, i) => { const o = P[P.length - 1]; if (i) s += Math.hypot(q[0] - o.x, q[1] - o.y); P.push({ x: q[0], y: q[1], h: 0, s, k, start: i === 0 }); }));
+  const N = P.length, S0 = P.find(p => p.k === 1).s, END = s;
+  const bump = d => { d = Math.abs(d) / 30; return d < .4 ? 1 : d > 2 ? 0 : ease.soft((2 - d) / 1.6); };
+  // where the cord crosses itself, the later strand lies on top
+  P.forEach(p => { if (p.k >= 15 && p.k <= 18) p.h = D * bump(p.x - 915); if (p.k >= 28) p.h = D * bump(p.y - 161); });
+  const run = P.map((p, i) => i).filter(i => P[i].k === 4), low = []; // the three places where the two tall loops touch the line of the word
+  for (let j = 1, d = -1; j < run.length; j++) { const e = P[run[j]].y > P[run[j - 1]].y + .02 ? 1 : P[run[j]].y < P[run[j - 1]].y - .02 ? -1 : 0; if (d === 1 && e <= 0 && P[run[j - 1]].y > 255) low.push(run[j - 1]); d = e || (low.includes(run[j - 1]) ? 0 : d); }
+  const cut = low.slice(0, 3);
+  for (let l = 0; l < 2; l++) { const a = cut[l], b = cut[l + 1]; let top = a; for (let i = a; i <= b; i++) if (P[i].y < P[top].y) top = i; let best = 1e9, q = top; for (let i = a; i < top - 12; i++) for (let j = top + 12; j <= b; j++) { const e = Math.hypot(P[i].x - P[j].x, P[i].y - P[j].y); if (e < best) { best = e; q = j; } }
+    const room = P[b].s - P[q].s; for (let i = top; i <= b; i++) { const e = P[i].s - P[q].s; P[i].h = D * bump(e > 0 ? e * Math.max(1, 62 / room) : e); } }
+
+  // ---- 2. the cord: in four lengths, so that the two loops can stand up and fall. Built once, revealed with the draw range
+  const cv = document.createElement('canvas'); cv.width = cv.height = 128; const cx = cv.getContext('2d'); cx.fillStyle = '#808080'; cx.fillRect(0, 0, 128, 128); cx.lineWidth = 9; for (let r = -8; r < 16; r++) { cx.strokeStyle = r % 2 ? '#a8a8a8' : '#5c5c5c'; cx.beginPath(); cx.moveTo(-4, r * 16 - 4); cx.lineTo(132, r * 16 + 132); cx.stroke(); }
+  const twill = new THREE.CanvasTexture(cv); twill.wrapS = twill.wrapT = THREE.RepeatWrapping; twill.anisotropy = 8; twill.repeat.set(2, 4); // very fine twisted yarn: from a hand's distance it is just soft
+  const cloth = m.simple({ color: '#e4dac4', roughness: .62, bumpMap: twill, bumpScale: .22, envMapIntensity: .9, emissive: '#f3eee2', emissiveIntensity: 0 });
+  const SEG = 16, up = new THREE.Vector3(0, 1, 0);
+  const length = (a, b, pivot) => { // tube over samples a..b
+    const pos = [], nor = [], uv = [], idx = [], sEnd = []; let v = 0;
+    for (let i = a; i <= b; i++) { const p = P[i], join = i > a && !p.start; const q0 = P[i === a || p.start ? i : i - 1], q1 = i === b && i + 1 < N && !P[i + 1].start ? P[i + 1] : i < b && !P[i + 1].start ? P[i + 1] : p; const T = new THREE.Vector3(q1.x - q0.x, (q1.h - q0.h) / K, q1.y - q0.y).normalize(), B = new THREE.Vector3().crossVectors(T, up).normalize(), Nn = new THREE.Vector3().crossVectors(B, T);
+      for (let e = 0; e <= SEG; e++) { const g = e / SEG * 2 * Math.PI, n = new THREE.Vector3().addScaledVector(Nn, Math.cos(g)).addScaledVector(B, Math.sin(g)); pos.push(wx(p.x) + n.x * R, (pivot ? 0 : R) + p.h + n.y * R, wz(p.y) - (pivot ? ZB : 0) + n.z * R); nor.push(n.x, n.y, n.z); uv.push(p.s / 46, e / SEG); }
+      if (join) for (let e = 0; e < SEG; e++) { const c = v + e, d = c - SEG - 1; idx.push(d, d + 1, c, c, d + 1, c + 1); } sEnd.push(idx.length); v += SEG + 1; }
+    const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3)); g.setAttribute('normal', new THREE.Float32BufferAttribute(nor, 3)); g.setAttribute('uv', new THREE.Float32BufferAttribute(uv, 2)); g.setIndex(idx); g.computeBoundingSphere();
+    const o = new THREE.Mesh(g, cloth); o.castShadow = o.receiveShadow = true; o.frustumCulled = false; const grp = new THREE.Group(); if (pivot) grp.position.set(0, R, ZB); grp.add(o); S.add(grp);
+    return { a, b, grp, show(i0, i1) { const f = i0 <= a ? 0 : i0 > b ? idx.length : sEnd[i0 - a], l = i1 < a ? 0 : i1 >= b ? idx.length : sEnd[i1 - a]; g.setDrawRange(f, Math.max(0, l - f)); o.visible = l > f; } }; };
+  const parts = [length(0, cut[0]), length(cut[0], cut[1], true), length(cut[1], cut[2], true), length(cut[2], N - 1)];
+  // round ends wherever the cord turns back on itself
+  const ball = new THREE.SphereGeometry(R, 20, 14), ends = []; for (let i = 1; i < N; i++) if (P[i].start) { const a = P[i - 2], b = P[i - 1], c = P[i], d = P[i + 1]; const u = Math.atan2(b.y - a.y, b.x - a.x), w = Math.atan2(d.y - c.y, d.x - c.x); if (Math.cos(u - w) < .85) { const o = new THREE.Mesh(ball, cloth); o.castShadow = o.receiveShadow = true; o.position.set(wx(c.x), R + Math.max(b.h, c.h), wz(c.y)); S.add(o); o.userData.h = Math.max(b.h, c.h); ends.push([i, o]); } }
+  cut.forEach(i => { const o = new THREE.Mesh(ball, cloth); o.userData.h = 0; o.castShadow = o.receiveShadow = true; o.position.set(wx(P[i].x), R, ZB); S.add(o); ends.push([i, o]); }); // the hinges of the two loops
+  const rear = new THREE.Mesh(ball, cloth); rear.castShadow = true; S.add(rear);
+  const tip = new THREE.Mesh(new THREE.CapsuleGeometry(R * 1.07, R * 2.6, 8, 24), m.brassPolished); tip.castShadow = true; S.add(tip);
+  const bead = new THREE.Mesh(new THREE.SphereGeometry(17.5 * K, 32, 20), cloth); bead.castShadow = true; S.add(bead);
+
+  // ---- 3. the hand: fast on straights, slower in bends, and it doesn't waste time where the cord doubles back
+  const cost = [0]; for (let i = 1; i < N; i++) { const p = P[i], ds = p.s - P[i - 1].s; let old = false; for (let j = 0; j < i - 8 && !old; j++) if (p.s - P[j].s > 36 && Math.abs(P[j].x - p.x) + Math.abs(P[j].y - p.y) < 4) old = true; const a = P[Math.max(0, i - 2)], b = P[Math.min(N - 1, i + 2)]; let k = Math.abs(Math.atan2(b.y - p.y, b.x - p.x) - Math.atan2(p.y - a.y, p.x - a.x)); if (k > Math.PI) k = 2 * Math.PI - k; cost.push(ds * (old ? .25 : 1 + .9 * Math.min(1, k * 1.6))); }
+  for (let r = 0; r < 3; r++) { const c = cost.slice(); for (let i = 1; i < N - 1; i++) cost[i] = (c[i - 1] + c[i] * 2 + c[i + 1]) / 4; } for (let i = 1; i < N; i++) cost[i] += cost[i - 1];
+  const at = i => cost[i], first = P.findIndex(p => p.x > -415), sW = P.findIndex(p => p.k === 1), sN = P.findIndex(p => p.k === 10);
+  const T1 = .98, T2 = 1.54, T3 = 2.08; // the line touches down before, between and after the loops
+  const hand = track([[-.06, at(first)], [.46, at(sW)], [T1, at(cut[0])], [T2, at(cut[1])], [T3, at(cut[2])], [2.62, at(sN)], [HIT, at(N - 1)]]);
+  const index = c => { let a = 0, b = N - 1; while (b - a > 1) { const q = (a + b) >> 1; cost[q] <= c ? a = q : b = q; } return a + (c - cost[a]) / Math.max(1e-9, cost[b] - cost[a]); };
+
+  // ---- 4. the stand with its socket, and the phone
+  const sx = wx(1391), stand = new THREE.Group(); const block = new THREE.Mesh(new RoundedBoxGeometry(1.04, .25, .66, 5, .06), m.greenEnamel); block.position.set(.52, .125, 0); stand.add(block); const lip = new THREE.Mesh(new RoundedBoxGeometry(.9, .07, .07, 3, .03), m.greenEnamel); lip.position.set(.52, .265, .16); stand.add(lip);
+  const collar = new THREE.Mesh(new THREE.TorusGeometry(R * 1.55, R * .34, 14, 36), m.brassPolished); collar.rotation.y = Math.PI / 2; collar.position.set(-.002, R + .012, 0); stand.add(collar); shadow(stand); stand.position.set(sx, 0, ZB); S.add(stand);
+  const p = await phone(S, { x: sx + .52, z: ZB + .02, ry: -.10, upright: true }); const lean = -.34; p.stand(lean, .81 * Math.cos(lean) + .235); p.body.children[1].material.envMapIntensity = 4; let glow; p.body.traverse(o => { if (o.isPointLight) { o.position.set(0, -.25, -.22); glow = o; } });
+  const asleep = (x, w, hh) => { x.fillStyle = '#030504'; x.fillRect(0, 0, w, hh); const g = x.createLinearGradient(0, hh * .1, w, hh * .55); g.addColorStop(0, '#22302b'); g.addColorStop(.52, '#121b18'); g.addColorStop(.54, '#050807'); g.addColorStop(1, '#030504'); x.fillStyle = g; x.fillRect(0, 0, w, hh); }; // the wall in the dark glass
+  const call = (x, w, hh) => { x.fillStyle = '#12251d'; x.fillRect(0, 0, w, hh); x.textAlign = 'center'; x.fillStyle = C.bone; x.font = '800 132px "Plus Jakarta Sans"'; x.fillText('Your', w / 2, 400); x.fillText('dentist', w / 2, 530); x.fillStyle = '#b9ccc0'; x.font = '600 72px "Plus Jakarta Sans"'; x.fillText('is calling', w / 2, 648); for (const [q, c] of [[-1, '#8c3a2c'], [1, '#e9961c']]) { x.fillStyle = c; x.beginPath(); x.arc(w / 2 + q * 160, hh - 300, 104, 0, 7); x.fill(); } };
+
+  // ---- 5. the end card: the same drawing, flat, in the same place
+  const card = document.createElement('div'); card.style.cssText = `position:absolute;inset:0;background:${C.green};z-index:9;visibility:hidden`; card.innerHTML = await (await fetch(asset('logos/line/lockup-dark.svg'))).text();
+  const g = card.querySelector('svg'); g.style.cssText = `position:absolute;left:${(1920 - PX) / 2}px;top:${(1080 - VH * PX / VW) / 2}px;width:${PX}px;height:${VH * PX / VW}px;display:block`; document.getElementById('root').append(card);
+  S.hideFrom = FLAT + FADE + .02;
+  S.dom.push(t => { const k = seg(t, FLAT, FADE, ease.soft); card.style.visibility = k > 0 ? 'visible' : 'hidden'; card.style.opacity = Math.min(.999, k); });
+
+  // ---- 6. one camera move: a crane that follows the tip and keeps rising until it looks straight down
+  const F2 = 11, D2 = FH / 2 / Math.tan(F2 * Math.PI / 180);
+  const cam = [ // time, look x y z, distance, height angle, side angle, lens
+    [0, -2.55, .16, 1.55, 2.2, 13, -14, 38], [.9, -2.0, .28, 1.7, 2.3, 13, -8, 38], [1.6, -1.38, .40, 1.75, 2.5, 14, 1, 38], [2.2, -.65, .36, 1.75, 2.9, 18, 6, 38], [3.0, .95, .48, 1.75, 3.8, 23, 4, 38], [HIT, 1.72, .66, 1.72, 4.05, 25, 1, 38], [RISE, 1.62, .62, 1.7, 4.15, 28, -1, 38], [TOP, 0, R, Z0, D2, 89.97, 0, 2 * F2]];
+  const CT = [1, 2, 3, 4, 5, 6, 7].map(j => track(cam.map(c => [c[0], j === 4 ? Math.log(c[j]) : c[j]])).ends(undefined, 0));
+  const moon = new THREE.Color('#8fb0c6'), white = new THREE.Color('#fff'), sky = new THREE.Color('#5d7a6a'), Y = new THREE.Vector3(0, 1, 0), v = new THREE.Vector3(), dir = new THREE.Vector3();
+  const stood = (t, a, b) => { const rise = 74 * seg(t, a + .02, .34, ease.out), f = clamp((t - b - .02) / .30), fall = 1 - Math.pow(f, 2.1), hop = f >= 1 ? Math.abs(Math.sin((t - b - .32) * 17)) * 9 * Math.exp(-9 * (t - b - .32)) : 0; return t < b + .02 ? rise : 74 * fall + hop; };
+
+  // the light value that comes out of the film grade as exactly the card's bone
+  const lin = c => c <= .04045 ? c / 12.92 : ((c + .055) / 1.055) ** 2.4, want = [243, 238, 226].map(c => lin(c / 255)); const grade = q => { const x = q.map(c => c * 1.12 * 1.65), A = [[.59719, .35458, .04823], [.07600, .90834, .01566], [.02840, .13383, .83777]], B = [[1.60475, -.53108, -.07367], [-.10208, 1.10813, -.00605], [-.00327, -.07276, 1.07602]]; const y = A.map(r => r[0] * x[0] + r[1] * x[1] + r[2] * x[2]).map(c => (c * (c + .0245786) - .000090537) / (c * (.983729 * c + .4329510) + .238081)); return B.map(r => r[0] * y[0] + r[1] * y[1] + r[2] * y[2]); };
+  let em = [1, 1, 1]; for (let i = 0; i < 400; i++) { const o = grade(em); em = em.map((c, j) => c * Math.pow(want[j] / o[j], .8)); } cloth.emissive.setRGB(...em, THREE.LinearSRGBColorSpace); const cream = cloth.color.clone(), none = new THREE.Color(0);
+
+  return t => {
+    { const k = seg(t, 4.5, TOP - 4.5, ease.soft); cloth.emissiveIntensity = k; cloth.color.copy(cream).lerp(none, k); cloth.envMapIntensity = .9 * (1 - k); const sy = 1 - .96 * k; parts.forEach((q, j) => { q.grp.scale.y = sy; if (j === 0 || j === 3) q.grp.position.y = R * (1 - sy); }); ends.forEach(([, o]) => { o.position.y = R + o.userData.h * sy; o.scale.y = sy; }); } // seen from above it lies perfectly flat
+    // the cord
+    const i = index(hand(t)), i0 = Math.floor(i), f = i - i0, back = index(lerp(at(P.findIndex(q => q.x > -900)), at(sW), seg(t, 2.5, HIT - 2.5, ease.out))); const r0 = t < 2.5 ? 0 : back;
+    parts.forEach(q => q.show(Math.floor(r0), i0)); ends.forEach(([k, o]) => o.visible = k <= i && k >= r0);
+    { const q = P[Math.floor(r0)]; rear.position.set(wx(q.x), R, wz(q.y)); }
+    parts[1].grp.rotation.x = stood(t, T1, T2) * Math.PI / 180; parts[2].grp.rotation.x = stood(t, T2, T3) * Math.PI / 180;
+    // its tip
+    const a = P[i0], b = P[Math.min(N - 1, i0 + 1)], h = parts.find(q => i0 >= q.a && i0 < q.b) || parts[3], loop = h === parts[1] || h === parts[2]; const c = P[Math.min(N - 1, i0 + 2)], e = P[Math.max(0, i0 - 1)];
+    v.set(wx(lerp(a.x, b.x, f)), lerp(a.h, b.h, f) + (loop ? 0 : R), wz(lerp(a.y, b.y, f)) - (loop ? ZB : 0)); dir.set(b.x - a.x, (b.h - a.h) / K, b.y - a.y); if (dir.lengthSq() < 1e-6) dir.set(a.x - e.x, 0, a.y - e.y); dir.normalize();
+    if (loop) { h.grp.updateMatrixWorld(); v.applyMatrix4(h.grp.matrixWorld); dir.transformDirection(h.grp.matrixWorld); } tip.position.copy(v); tip.quaternion.setFromUnitVectors(Y, dir); tip.visible = t < HIT + .3;
+    // the dot of the i drops in
+    const dt = DOT - t, hgt = dt > 0 ? 49 * dt * dt : Math.abs(ring(t, DOT, 4.2, 11)) * .10; bead.position.set(wx(203), 17.5 * K + hgt, wz(107)); bead.visible = t > DOT - .34;
+    const off = seg(t, RISE + .06, .48, ease.soft), n = seg(t, 4.42, .5, ease.soft);
+    // the phone wakes in the same instant
+    const on = seg(t, HIT, .05, ease.linear); p.draw(on > 0 ? 'call' : 'asleep', on > 0 ? call : asleep).bright(on > 0 ? on : .8); glow.intensity = .32 * on * (1 - seg(t, 4.15, .5)); gk.value = n; const bzz = (t > HIT + .04 && t < HIT + .36) || (t > HIT + .51 && t < HIT + .83) ? 1 : 0; p.body.rotation.z = .007 * bzz * Math.sin(t * 2 * Math.PI * 21);
+    // camera
+    const q = CT.map(k => k(t)); q[3] = Math.exp(q[3]); const el = q[4] * Math.PI / 180, az = q[5] * Math.PI / 180;
+    S.cam = { look: [q[0], q[1], q[2]], pos: [q[0] + q[3] * Math.cos(el) * Math.sin(az), q[1] + q[3] * Math.sin(el), q[2] + q[3] * Math.cos(el) * Math.cos(az)], fov: q[6], aperture: lerp(.035, 0, n), focus: t < HIT - .25 ? [v.x, v.y, v.z] : null, roll: 0 };
+    // night, then the lamp goes out and only the line is left
+    L.set(1 - .97 * off); S.lamp.position.set(-3.7, 3.75, -1.6); S.lamp.target.position.set(-.9, 0, 1.6); S.lamp.intensity = lerp(80, 5, off); S.win.color.copy(moon).lerp(white, n); S.win.position.set(lerp(6, -1.5, n), lerp(6, 9, n), lerp(1, 1, n)); S.win.target.position.set(0, 0, lerp(0, Z0, n)); S.win.intensity = lerp(.5, 1.2, n);
+    S.hemi.color.copy(sky).lerp(white, n); S.hemi.intensity = lerp(.26, .5, n); S.scene.environmentIntensity = lerp(lerp(.32, .16, off), .4, n); S.look.vignette = lerp(.34, 0, n); S.look.bloom = lerp(.03, 0, n);
+  };
+} });
+</script>
+</body></html>

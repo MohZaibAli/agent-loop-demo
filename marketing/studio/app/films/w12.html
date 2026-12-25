@@ -1,0 +1,69 @@
+<!doctype html>
+<html lang="en" data-composition-variables='[{"id":"samples","type":"number","label":"Samples","default":1},{"id":"scale","type":"number","label":"Scale","default":1}]'>
+<head><meta charset="utf-8"><title>Lights off</title>
+<script type="importmap">{"imports":{"three":"../lib/three.module.js","three/addons/":"../lib/addons/"}}</script>
+<style>html,body{margin:0;background:#000}#root{position:relative;width:1080px;height:1920px;overflow:hidden;background:#050b08}canvas{position:absolute;inset:0;width:100%;height:100%;display:block}</style></head>
+<body>
+<div id="root" data-composition-id="w12" data-start="0" data-duration="10" data-width="1080" data-height="1920" data-no-timeline>
+  <canvas data-stage></canvas>
+  <!-- sound: data-start = moment of the event minus the file's transient_at. The room stops dead on the click. -->
+  <audio id="a0" src="../audio/room_night.wav" data-start="0" data-duration="2.96" data-volume="0.398"></audio>
+  <audio id="a1" src="../audio/lamp_chain.wav" data-start="0.136" data-duration="0.888" data-volume="0.34"></audio>
+  <audio id="a2" src="../audio/lamp_chain.wav" data-start="1.136" data-duration="0.888" data-volume="0.40"></audio>
+  <audio id="a3" src="../audio/lamp_chain.wav" data-start="1.428" data-duration="0.888" data-volume="0.48"></audio>
+  <audio id="a4" src="../audio/lamp_off.wav" data-start="2.803" data-duration="0.641" data-volume="0.72"></audio>
+  <audio id="a5" src="../audio/tick_2.wav" data-start="3.938" data-duration="0.559" data-volume="0.28"></audio>
+  <audio id="a6" src="../audio/room_morning.wav" data-start="5.6" data-duration="4.4" data-volume="0.501" data-fade-in="0.7"></audio>
+  <audio id="a7" src="../audio/bed_morning.wav" data-start="5.85" data-duration="2.3" data-volume="0.13" data-fade-out="0.5"></audio>
+  <audio id="a8" src="../audio/keys_down.wav" data-start="6.855" data-duration="0.553" data-volume="0.30"></audio>
+  <audio id="a9" src="../audio/end_chord.wav" data-start="8.08" data-duration="1.92" data-volume="0.531"></audio>
+</div>
+<script type="module">
+import { THREE, C, film, seg, ring, lerp, clamp, ease } from '../set/studio.js';
+import { desk, wall, lamp, phone, materials } from '../set/base.js';
+import { say, endcard } from '../set/type.js';
+import { spike, calendar } from '../set/props/paper.js';
+import { windowLight, mug } from '../set/props/room.js';
+import * as metal from '../set/props/metal.js';
+
+// ---- timing, on whole frames (n / 24): two tugs, the click, the dark, the phone, the morning
+const F = n => n / 24, TUGS = [[F(7), 2.6], [F(31), 3.2], [F(38), 3.4]], CLICK = F(71), PHONE = F(95), DAWN = F(137), WORDS = 6.56, KEYS = F(165), END = 7.7;
+
+film('w12', { w: 1080, h: 1920, duration: 10, fps: 24, build: async S => {
+  const D = await desk(S); D.children[1].position.z = 5.1; // the front panel stood proud of the top and caught the lamp as a bright strip
+  { const { brassPolished: b } = await materials(); b.onBeforeCompile = q => { q.fragmentShader = q.fragmentShader.replace('#include <opaque_fragment>', 'outgoingLight *= mix(.35, 1., smoothstep(.02, .30, abs(dot(normal, normalize(vViewPosition)))));\n#include <opaque_fragment>'); }; } // no hot, jagged rim on the brass
+  await wall(S); const L = await lamp(S, { x: -.95, z: -1.55 }); S.lamp.target.position.set(-.15, 0, -.1); S.lamp.angle = .92; S.lamp.penumbra = .9;
+  const sp = await spike(S, { x: .22, z: 2.05, ry: .3, count: 9 });
+  const cal = await calendar(S, { x: -2.75, z: .35, ry: .34, day: 23, month: 'March', weekday: 'Tuesday' }); cal.group.traverse(o => { if (o.isMesh && o.geometry.type === 'RoundedBoxGeometry' || o.isMesh && o.material.map && o.material.bumpMap && !Array.isArray(o.material)) o.material.bumpMap = null; }); // its bump map throws white sparks along the thin wooden edges
+  await metal.bell(S, { x: 2.62, z: 2.35, ry: .4 });
+  const ky = await metal.keys(S, { x: -1.35, z: 2.75, ry: .5 });
+  const PX = 1.80, PZ = .85, lean = -.42; await mug(S, { x: PX + .16, z: PZ - .62, ry: -.6 }); const p = await phone(S, { x: PX, z: PZ, ry: -.10, upright: true }); p.stand(lean, .81 * Math.cos(lean));
+  // the business's own phone: a form came in and it has been answered
+  p.draw('form', (x, w, h) => { const J = (a, b) => `${a} ${b}px "Plus Jakarta Sans"`; x.fillStyle = '#1c4a37'; x.fillRect(0, 0, w, h); x.textAlign = 'center'; x.fillStyle = C.bone; x.font = J(700, 168); x.letterSpacing = '-6px'; x.fillText('7:48', w / 2, 360); x.letterSpacing = '0px';
+    x.beginPath(); x.roundRect(40, 520, w - 80, 560, 70); x.fill(); x.textAlign = 'left'; x.fillStyle = '#44604f'; x.font = J(700, 62); x.fillText('New form', 100, 640); x.fillStyle = C.ink; x.font = J(800, 170); x.letterSpacing = '-7px'; x.fillText('Maya', 92, 812); x.letterSpacing = '0px'; x.fillStyle = '#1c4a37'; x.fillRect(100, 870, w - 200, 5);
+    x.font = J(800, 80); x.letterSpacing = '-2px'; x.fillText('Answered', 200, 1000); x.letterSpacing = '0px'; x.strokeStyle = '#1c4a37'; x.lineWidth = 17; x.lineCap = x.lineJoin = 'round'; x.beginPath(); x.moveTo(106, 972); x.lineTo(130, 998); x.lineTo(174, 940); x.stroke(); });
+  p.body.children[0].material.roughness = .85; p.body.children[0].material.metalness = .4; let glow; p.body.traverse(o => { if (o.isPointLight) { glow = o; o.position.set(-.72, -.1, 1.0); o.distance = 4.2; } });
+  const W = await windowLight(S, { lamp: L, aim: [.2, .2], from: 1, pane: [2.2, 2.0] });
+  for (let i = 1; i < 16; i++) { const q = L.chain.children[0].clone(); q.position.y = i * .056; L.chain.add(q); } // spare chain, so a hard pull never shows its end
+  { const cm = L.chain.children[0].material.clone(); cm.emissive.set('#a8691c'); cm.emissiveIntensity = .35; L.chain.userData.m = cm; L.chain.scale.setScalar(1.3); L.chain.children.forEach(q => { q.material = cm; }); }
+  say(S, [{ at: 1.36, out: 2.92, text: 'Go home.', y: 235, size: 130 }, { at: PHONE + .3, out: DAWN, text: 'We\u2019ve got\nthe form.', y: 235, size: 130 }, { at: WORDS, out: END + .05, text: 'Good morning.', y: 235, size: 130 }]);
+  await endcard(S, { at: END, from: 'light' }); const card = document.getElementById('root').lastElementChild; card.style.justifyContent = 'flex-start'; card.style.paddingTop = '392px';
+  return t => {
+    const dark = t >= CLICK - F(.5), day = t >= DAWN - F(.5), k = day ? .535 + .075 * seg(t, DAWN, .30, ease.soft) + .39 * seg(t, DAWN + .22, 1.55, k => 1 - (1 - k) ** 1.8) : 0; W.breeze(t).daybreak(day ? Math.min(1, k) : 0);
+    // the chain is yanked down, let go, and jerks; the lamp is dragged along with it and rocks back on its foot
+    let pull = 0, rock = 0; for (const [a, w] of TUGS) { const h = seg(t, a - .17, .17, k => k ** 1.5) * (1 - seg(t, a + .07, .13, ease.out)); pull += w * (h + .16 * ring(t, a + .19, 6, 8)); rock += -.026 * h + .020 * ring(t, a + .12, 3.1, 5.5); }
+    const last = seg(t, CLICK - .36, .34, k => k * k * k) * (1 - seg(t, CLICK + .02, .14, ease.out)); pull += 4.6 * last; rock += -.045 * last; L.pull(pull); L.chain.children.forEach(q => { q.visible = L.chain.position.y + q.position.y * 1.3 < 3.80; });
+    const sw = (a, A, d) => A * ring(t, a, 1.45, d); L.chain.rotation.z = sw(TUGS[0][0], .16, 1.3) + sw(TUGS[1][0], .20, 1.3) + sw(CLICK, .62, .24); L.chain.rotation.x = .3 * sw(TUGS[1][0] + .1, .2, 1) + .25 * sw(CLICK + .05, .5, .3); L.group.rotation.z = rock; L.group.position.y = 1.02 * Math.abs(Math.sin(rock));
+    if (!day) { // each tug knocks the light out for three frames and it comes back in two steps; the click puts it out for good
+      let on = dark ? 0 : 1; if (!dark) for (const [a] of TUGS) { const u = (t - a) * 24; if (u >= -.5 && u < 4.5) on = Math.min(on, u < 2.5 ? .07 : u < 3.5 ? .5 : .85); } L.set(on); L.chain.userData.m.emissiveIntensity = .4 * on; if (dark) { S.win.intensity = S.hemi.intensity = S.scene.environmentIntensity = 0; } }
+    else { L.chain.userData.m.emissiveIntensity = 0; const f = seg(t, DAWN - F(.5), .55, ease.soft) * .85 + .15; S.win.intensity *= f; S.hemi.intensity *= f; S.lamp.intensity *= f; S.scene.environmentIntensity *= f; }
+    const ph = t < PHONE - F(.5) ? 0 : day ? lerp(1, .22, seg(t, DAWN, 1, ease.soft)) : 1; p.bright(ph); glow.intensity = day ? 1.2 * ph : 3.2 * ph; sp.level(day ? 0 : 9); // answered: the needle is bare in the morning
+    ky.group.visible = day && t > KEYS - .36; ky.drop(clamp((t - KEYS + .36) / .9), { from: 1.9 }); ky.group.position.x = -1.35 - 3.6 * (1 - clamp((t - KEYS + .36) / .36)); // tossed in from the left by whoever just came through the door
+    // three shots: out from the lamp to the whole desk; in the dark, close to the phone; the whole desk again
+    if (!dark) { const m = seg(t, -.3, 3.35, ease.soft), R = lerp(8.9, 17.4, m), el = lerp(.09, .37, m); S.cam = { pos: [lerp(-.1, .55, m), lerp(2.45, 1.5, m) + R * Math.sin(el), -1.2 * (1 - m) + R * Math.cos(el)], look: [lerp(-.80, 0, m), lerp(2.66, 2.55, m), lerp(-1.3, 0, m)], fov: 40, aperture: .05, roll: 0, focus: [lerp(-.2, 0, m), lerp(2.6, 1, m), lerp(-1.1, .4, m)] }; }
+    else if (!day) { const m = seg(t, PHONE - .4, 2.6, ease.linear); S.cam = { pos: [lerp(1.0, 1.22, m), lerp(2.62, 2.5, m), lerp(7.3, 6.9, m)], look: [1.50, 1.30, .9], fov: 40, aperture: .06, roll: 0, focus: [PX, .8, PZ + .2] }; }
+    else { const m = seg(t, DAWN - .5, 5.2, ease.soft), R = lerp(17.2, 19.4, m), el = lerp(.37, .345, m); S.cam = { pos: [lerp(.5, .35, m), 1.5 + R * Math.sin(el), R * Math.cos(el)], look: [0, lerp(2.7, 3.35, m), 0], fov: 40, aperture: .05, roll: 0, focus: [0, 1, .4] }; }
+  };
+} });
+</script>
+</body></html>

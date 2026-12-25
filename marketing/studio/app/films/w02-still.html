@@ -1,0 +1,33 @@
+<!doctype html>
+<html lang="en" data-composition-variables='[{"id":"samples","type":"number","label":"Samples","default":1},{"id":"scale","type":"number","label":"Scale","default":1}]'>
+<head><meta charset="utf-8"><title>The other side of the sign, still</title>
+<script type="importmap">{"imports":{"three":"../lib/three.module.js","three/addons/":"../lib/addons/"}}</script>
+<style>html,body{margin:0;background:#000}#root{position:relative;width:1080px;height:1350px;overflow:hidden;background:#050b08}canvas{position:absolute;inset:0;width:100%;height:100%;display:block}</style></head>
+<body>
+<div id="root" data-composition-id="w02-still" data-start="0" data-duration="1" data-width="1080" data-height="1350" data-no-timeline>
+  <canvas data-stage></canvas>
+</div>
+<script type="module">
+import { THREE, film, asset } from '../set/studio.js';
+import { desk, wall, lamp, materials } from '../set/base.js';
+import { door, shopSign } from '../set/props/room.js';
+import { say } from '../set/type.js';
+import { mend } from '../films/w02-sign.js';
+// Two signs on one door. The upper one is the door's and hangs in the street light; the lower one is the form's and is lit warm.
+film('w02-still', { w: 1080, h: 1350, duration: 1, fps: 24, build: async S => {
+  const m = await materials(); await desk(S); const back = await wall(S), L = await lamp(S, { x: 5.3, z: -1.6 }), d = await door(S, { width: 5.4, lamp: L }), c = d.centre;
+  const A = mend(await shopSign(S, { on: d, drop: .92 })), B = mend(await shopSign(S, { back: 'Open', front: 'Closed', y: 0, z: 0 }), 4); A.swing(0, 0); A.hang.rotation.y = .10;
+  // the second board hangs from the first on two short chains
+  const low = new THREE.Group(), gap = .50; low.position.set(0, -.86 - gap - .86 - .06, 0); low.rotation.set(.02, Math.PI - .035, .012); B.group.visible = false; low.add(B.board); B.board.position.set(0, 0, 0); A.board.add(low);
+  { const link = new THREE.TorusGeometry(.036, .0115, 8, 18); link.scale(1, 1.42, 1); const ex = 2.75 * .355, n = 5; for (const s of [-1, 1]) { const e = new THREE.Mesh(new THREE.TorusGeometry(.058, .0155, 10, 24), m.brassPolished); e.position.set(s * ex, -.86 - .07, 0); e.castShadow = true; A.board.add(e); for (let i = 0; i < n; i++) { const q = new THREE.Mesh(link, m.brassPolished); q.position.set(s * ex + .004 * i * s, -.86 - .155 - i * (gap - .23) / (n - 1), 0); q.rotation.y = (i % 2 ? Math.PI / 2 : 0) + .3; q.castShadow = true; A.board.add(q); } } }
+  let glass, glow; S.scene.traverse(o => { if (o.isMesh && o.material.uniforms && o.material.uniforms.dust) glass = o.material; if (o.isPointLight) glow = o; }); glass.uniforms.amt = { value: .35 };
+  d.light(1.55, .8); S.lamp.target.position.set(3.4, 0, .6); S.lamp.angle = .92; S.lamp.position.y -= .75; /* the desk's edge keeps its light off the sill */ S.win.position.set(c.x - 11, 10, c.z + 13); S.win.target.position.set(c.x, 1.9, c.z); S.win.color.set('#bfd6ea'); back.material.color.multiplyScalar(.5);
+  glow.position.set(c.x + .9, .5, c.z + 2.4); glow.color.set('#ffb058'); glow.intensity = 4; glow.distance = 4.2;
+  B.board.traverse(o => { if (o.isMesh && (o.material.map || o.material.vertexColors)) o.material.color.set('#ffd89c'); });
+  say(S, [{ at: -2, out: 9, text: 'You lock the door.\nThe form stays open.', y: 864, size: 80 }]);
+  { const d = document.createElement('div'); d.style.cssText = 'position:absolute;left:84px;bottom:76px;width:230px;z-index:6'; d.innerHTML = await (await fetch(asset('logos/current/lockup-dark.svg'))).text(); const v = d.querySelector('svg'); v.setAttribute('width', 230); v.removeAttribute('height'); v.style.display = 'block'; document.getElementById('root').append(d); }
+  S.cam = { pos: [c.x - 1.5, 1.7, c.z + 14.0], look: [c.x + 1.06, .34, c.z], fov: 30, aperture: .09, focus: [c.x, 2, c.z], roll: 0 };
+  return () => {};
+} });
+</script>
+</body></html>

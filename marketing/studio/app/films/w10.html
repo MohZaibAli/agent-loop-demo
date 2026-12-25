@@ -1,0 +1,59 @@
+<!doctype html>
+<html lang="en" data-composition-variables='[{"id":"samples","type":"number","label":"Samples","default":1},{"id":"scale","type":"number","label":"Scale","default":1}]'>
+<head><meta charset="utf-8"><title>Week 10. Sunday takes an hour</title>
+<script type="importmap">{"imports":{"three":"../lib/three.module.js","three/addons/":"../lib/addons/"}}</script>
+<style>html,body{margin:0;background:#000}#root{position:relative;width:1080px;height:1920px;overflow:hidden;background:#050b08}canvas{position:absolute;inset:0;width:100%;height:100%;display:block}</style></head>
+<body>
+<div id="root" data-composition-id="w10" data-start="0" data-duration="9" data-width="1080" data-height="1920" data-no-timeline>
+  <canvas data-stage></canvas>
+  <audio id="a0" src="../audio/w10_room.wav" data-start="0" data-duration="9" data-volume="0.398"></audio>
+  <audio id="a1" src="../audio/clock_tick.wav" data-start="0.059" data-duration="0.498" data-volume="0.24"></audio>
+  <audio id="a2" src="../audio/clock_tock.wav" data-start="0.476" data-duration="0.487" data-volume="0.26"></audio>
+  <audio id="a3" src="../audio/clock_tick.wav" data-start="0.839" data-duration="0.498" data-volume="0.09"></audio>
+  <audio id="a4" src="../audio/whoosh_soft.wav" data-start="1.12" data-duration="1.359" data-volume="0.17"></audio>
+  <audio id="a5" src="../audio/w10_clunk.wav" data-start="1.688" data-duration="0.585" data-volume="0.62"></audio>
+  <audio id="a6" src="../audio/clock_tick.wav" data-start="3.679" data-duration="0.498" data-volume="0.07"></audio>
+  <audio id="a7" src="../audio/w10_ping.wav" data-start="4.929" data-duration="0.655" data-volume="0.36"></audio>
+  <audio id="a8" src="../audio/end_chord.wav" data-start="7" data-duration="2" data-volume="0.531"></audio>
+  <audio id="a9" src="../audio/clock_tick.wav" data-start="7.599" data-duration="0.498" data-volume="0.08"></audio>
+  <audio id="a10" src="../audio/clock_tock.wav" data-start="8.096" data-duration="0.487" data-volume="0.09"></audio>
+  <audio id="a11" src="../audio/clock_tick.wav" data-start="8.599" data-duration="0.4" data-volume="0.07"></audio>
+</div>
+<script type="module">
+import { THREE, film, seg, ring, lerp, ease, clamp, C } from '../set/studio.js';
+import { desk, wall } from '../set/base.js';
+import { wallClock, drop, layHand, under, HAND } from '../films/w10-set.js';
+import { say, endcard } from '../set/type.js';
+// ---- the beats, in seconds
+const T = { ticks: [.08, .50], strain: .86, whip: 1.05, clunk: 1.75, slip: 3.92, off: 4.55, fall: 6.90, end: 6.88 }, TAU = Math.PI * 2, SIZE = 120, REST = -3.4; // REST: how far out on the desk the hand comes to lie
+
+film('w10', { w: 1080, h: 1920, duration: 9, fps: 24, build: async S => {
+  S.scene.background = new THREE.Color('#010302'); const dk = await desk(S), top = dk.children[0]; top.material = top.material.clone(); top.material.color.set('#ffffff').multiplyScalar(2.3); top.material.roughness = 1; const w = await wall(S); w.material = w.material.clone(); w.material.color.set('#3f7f64');
+  const c = await wallClock(S, { y: 2.17 }), h = c.hand, D = drop({ pin: c.pin, angle: 4.45, spin: .5, vx: .28 }), land = T.off + D.first;
+  const dark = under(); S.add(dark);
+  // car headlights through a window: one soft picture of panes, thrown on the wall by a light that drives past
+  const cv = document.createElement('canvas'); cv.width = cv.height = 512; const x = cv.getContext('2d'); x.fillStyle = '#000'; x.fillRect(0, 0, 512, 512); const panes = () => { x.filter = 'blur(7px)'; x.fillStyle = '#fff'; for (let i = 0; i < 2; i++) for (let j = 0; j < 3; j++) x.fillRect(150 + i * 112, 56 + j * 138, 98, 122); }; panes(); const tx = new THREE.CanvasTexture(cv); S.lamp.map = tx;
+  let shown = 0; const gobo = k => { if (k === shown) return; shown = k; x.filter = 'none'; x.fillStyle = '#000'; x.fillRect(0, 0, 512, 512); if (k) { const g = x.createRadialGradient(256, 256, 20, 256, 256, 250); g.addColorStop(0, '#fff'); g.addColorStop(.45, '#999'); g.addColorStop(1, '#000'); x.fillStyle = g; x.fillRect(0, 0, 512, 512); } else panes(); tx.needsUpdate = true; }; // later the same lamp is a small low light on the desk
+  const root = document.getElementById('root'), ground = document.createElement('div'); ground.style.cssText = `position:absolute;inset:0;background:${C.green};z-index:6;opacity:0`; root.append(ground); S.dom.push(t => { ground.style.opacity = seg(t, T.fall + .05, .38, ease.soft) * .999; });
+  const two = 1354 - 2.36 * SIZE; // both lines stand on the green wall, clear above the edge of the desk
+  say(S, [{ at: T.clunk + .04, out: 3.06, text: 'Sunday takes\nan hour.', y: two + 26, size: SIZE }, { at: 3.14, out: T.off + .10, text: 'Setup won’t.', y: two, size: SIZE }, { at: land + .13, out: T.fall + .10, text: 'One line\non your site.', y: two, size: SIZE }]); await endcard(S, { at: T.end, from: 'light' }); S.hideFrom = T.fall + .5;
+  const base = S.samples, draw = S.render.bind(S); S.render = t => { if (base >= 4) S.samples = Math.min(32, Math.round(base * (t > 1.05 && t < 2.0 ? 4 : t > T.slip && t < land + .5 ? 3 : 1.5))); S.shutter = t > 1.05 && t < T.clunk ? .24 : .5; draw(t); }; S.mAdd.fragmentShader = S.mAdd.fragmentShader.replace('vec3(24.)', 'vec3(3.2)'); // more motion samples where hands race, in good renders only
+  const YAW = -.015, rest = D.at(9), hubX = lerp(rest.x1, rest.x0, HAND.tail / (HAND.tail + HAND.tip));
+  return t => {
+    // second hand: two ticks, then it strains for the next step, shivers, and cannot. later it lets go, swings down past six, and slips off the pin where the swing ends
+    let sec = 57.4; T.ticks.forEach(a => { if (t >= a) sec += 1 - Math.exp(-30 * (t - a)) * Math.cos(58 * (t - a)); }); const st = t - T.strain; if (st > 0) sec += .95 * Math.min(1, st / .05) * Math.exp(-4 * st) * (.6 + .4 * Math.cos(st * 92)); const s = clamp((t - T.slip) / (T.off - T.slip)), swing = 4.45 * (1 - Math.cos(Math.PI * Math.pow(s, 1.55))) / 2;
+    if (t < T.off) { h.position.copy(c.pin); h.rotation.set(0, 0, -((sec - 60) * TAU / 60 + .03 * ring(t, T.clunk, 14, 9) + .035 * ring(t, T.slip - .22, 9, 7) + swing)); } else { const u = t - T.off, z = lerp(c.pin.z, REST, seg(u, .06, D.first + .35, ease.out)); layHand(h, D.at(u), z, seg(u, 0, D.first, ease.soft), YAW * seg(u, D.first * .5, .5, ease.out)); }
+    // the hour: the minute hand races round, the hour hand holds out, then gives way
+    const q = seg(t, T.whip, T.clunk - T.whip, k => k < .5 ? 4 * k ** 3 : 1 - (-2 * k + 2) ** 3 / 2); c.minuteAt(TAU * q + .05 * ring(t, T.clunk, 7, 9)); c.hourAt(TAU / 12 * (2 + .06 * q + .94 * seg(t, T.clunk - .05, .07, ease.in)) + .05 * ring(t, T.clunk + .02, 7, 8)); c.body.rotation.z = -.022 * ring(t, T.clunk, 5, 5) - .004 * ring(t, T.strain, 14, 9); c.body.position.y = -.014 * ring(t, T.clunk, 9, 9);
+    const lie = seg(t, land, .5, ease.out), out = 1 - seg(t, T.fall, .32, ease.soft); h.userData.level.k = lerp(1, 1.5, lie);
+    dark.position.set(hubX, .0015, REST); dark.rotation.z = YAW; dark.material.opacity = .9 * seg(t, land - .05, .22, ease.soft);
+    S.win.position.set(5.5, 8.5, 5); S.win.target.position.set(0, 1.6, -4); S.win.color.set('#a9c4d2'); S.win.intensity = 1.15 * out; S.hemi.color.set('#6f8f93'); S.hemi.intensity = .34 * out; S.scene.environmentIntensity = .26 * out; S.look.exposure = 1.12; S.look.vignette = .42;
+    // a car goes by outside: one narrow warm slice of window, brightest exactly as the hour goes
+    const car = clamp((t - (T.clunk - .36)) / .72), beam = Math.sin(Math.PI * car) ** 1.4; S.lamp.position.set(lerp(6.5, -6.5, car), 1.0, 5.2); S.lamp.target.position.set(lerp(-2.6, 2.6, car), 2.0, -4.6); S.lamp.angle = .23; S.lamp.penumbra = .5; S.lampSize = .1; S.lamp.color.set('#ffcf8e'); S.lamp.intensity = 2.05 * (out > .02 ? 1 : 0) + 44 * beam * out;
+    gobo(t > 3 ? 1 : 0); if (t > 3) { const g = seg(t, 3.05, 2.1, ease.soft); S.lamp.position.set(hubX - 2.5, 1.35, REST - .35); S.lamp.target.position.set(hubX - .1, 0, REST + .05); S.lamp.angle = .62; S.lamp.penumbra = 1; S.lampSize = .12; S.lamp.color.set('#ffd9a6'); S.lamp.intensity = 2.05 * (out > .02 ? 1 : 0) + 12 * g * out; }
+    h.userData.level.turn = lerp(.75, .06, seg(t, land - .05, .9, ease.out)); // as it settles, one long reflection runs along the brass from the tip to the eye
+    const k = seg(t, -.3, land + .3, ease.soft); S.cam = { pos: [lerp(.32, 0, k), lerp(.34, 1.0, k), lerp(-1.22, -.25, k)], look: [lerp(.04, 0, k), lerp(1.36, 1.145, k), -4.4], fov: 60, aperture: .012, focus: [0, lerp(2.0, 1.0, k), lerp(-4.4, -4.0, k)], roll: lerp(.20, 0, k) };
+  };
+} });
+</script>
+</body></html>

@@ -1,0 +1,28 @@
+<!doctype html>
+<html lang="en" data-composition-variables='[{"id":"samples","type":"number","label":"Samples","default":1},{"id":"scale","type":"number","label":"Scale","default":1}]'>
+<head><meta charset="utf-8"><title>Week 10. Sunday takes an hour (still)</title>
+<script type="importmap">{"imports":{"three":"../lib/three.module.js","three/addons/":"../lib/addons/"}}</script>
+<style>html,body{margin:0;background:#000}#root{position:relative;width:1080px;height:1350px;overflow:hidden;background:#050b08}canvas{position:absolute;inset:0;width:100%;height:100%;display:block}</style></head>
+<body>
+<div id="root" data-composition-id="w10-still" data-start="0" data-duration="1" data-width="1080" data-height="1350" data-no-timeline>
+  <canvas data-stage></canvas>
+</div>
+<script type="module">
+import { THREE, film, asset } from '../set/studio.js';
+import { desk, wall } from '../set/base.js';
+import { wallClock, layHand, under, HAND, COLLET } from '../films/w10-set.js';
+import { say } from '../set/type.js';
+film('w10-still', { w: 1080, h: 1350, duration: 1, fps: 24, build: async S => {
+  if (S.samples >= 4) S.samples = Math.max(S.samples, 24); S.mAdd.fragmentShader = S.mAdd.fragmentShader.replace('vec3(24.)', 'vec3(3.2)');
+  const dk = await desk(S), top = dk.children[0]; top.material = top.material.clone(); top.material.color.set('#ffffff').multiplyScalar(1.5); top.material.roughness = 1; const w = await wall(S); w.material = w.material.clone(); w.material.color.set('#3f7f64');
+  const F = 1350 / 2 / Math.tan(Math.PI / 12), D = 6.4, H = .97, cz = -4.6 + D, d = 1.44 * F / 912, hz = cz - d, hubX = (84 + 912 * HAND.tip / (HAND.tip + HAND.tail) - 540) / F * d; // the clock on the wall, its second hand in front on the desk, right below the bare pin
+  const c = await wallClock(S, { x: hubX * D / d, y: 1.29 }), h = c.hand; c.minuteAt(0); c.hourAt(Math.PI / 2);
+  const tail = COLLET * (HAND.tip + HAND.tail) / HAND.tip; layHand(h, { x0: hubX - HAND.tip, y0: .002, x1: hubX + HAND.tail, y1: .002 + tail }, hz, 1, -.03); h.userData.level.k = 1.5; h.userData.level.turn = .05; const dark = under(); dark.position.set(hubX, .0015, hz); dark.rotation.z = -.03; dark.material.opacity = .9; S.add(dark);
+  S.win.position.set(5.5, 8.5, 5); S.win.target.position.set(0, 1.2, -4); S.win.color.set('#b9ccd2'); S.win.intensity = 1.3; S.hemi.color.set('#6f8f93'); S.hemi.intensity = .32; S.scene.environmentIntensity = .28; S.look.exposure = 1.12; S.look.vignette = .3;
+  S.lamp.position.set(hubX - 2.6, 1.5, hz - .5); S.lamp.target.position.set(hubX - .1, 0, hz + .05); S.lamp.angle = .7; S.lamp.penumbra = 1; S.lampSize = .12; S.lamp.color.set('#ffd9a6'); S.lamp.intensity = 13;
+  say(S, [{ at: -2, out: 9, text: 'One line on your site.', y: 730, size: 88 }, { at: -2, out: 9, text: 'Same form.', y: 958, size: 88 }]);
+  const lg = document.createElement("img"); lg.src = asset("logos/current/lockup-dark.svg"); await lg.decode(); lg.style.cssText = "position:absolute;right:84px;bottom:72px;width:230px;z-index:5"; document.getElementById("root").append(lg);
+  const pitch = Math.atan((675 - 322) / F); S.cam = { pos: [0, H, cz], look: [0, H - Math.tan(pitch) * 5, cz - 5], fov: 30, aperture: .02, focus: [0, .05, hz], roll: 0 }; return () => {};
+} });
+</script>
+</body></html>

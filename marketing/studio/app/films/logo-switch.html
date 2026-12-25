@@ -1,0 +1,96 @@
+<!doctype html>
+<html lang="en" data-composition-variables='[{"id":"samples","type":"number","label":"Samples","default":1},{"id":"scale","type":"number","label":"Scale","default":1}]'>
+<head><meta charset="utf-8"><title>Logo: the switch</title>
+<script type="importmap">{"imports":{"three":"../lib/three.module.js","three/addons/":"../lib/addons/"}}</script>
+<style>html,body{margin:0;background:#000}#root{position:relative;width:1920px;height:1080px;overflow:hidden;background:#050b08}canvas{position:absolute;inset:0;width:100%;height:100%;display:block}</style></head>
+<body>
+<div id="root" data-composition-id="logo-switch" data-start="0" data-duration="7" data-width="1920" data-height="1080" data-no-timeline>
+  <canvas data-stage></canvas>
+  <!-- sound: data-start = moment of the event minus the file's transient_at -->
+  <audio id="a0" src="../audio/room_night.wav" data-start="0" data-duration="7" data-volume="0.34"></audio>
+  <audio id="a1" src="../audio/switch_on.wav" data-start="0.928" data-duration="0.526" data-volume="0.832"></audio>
+  <audio id="a2" src="../audio/phone_buzz_double.wav" data-start="1.043" data-duration="1.19" data-volume="0.363"></audio>
+  <audio id="a3" src="../audio/ring_soft.wav" data-start="1.98" data-duration="1.557" data-volume="0.45"></audio>
+  <audio id="a4" src="../audio/whoosh_soft.wav" data-start="2.95" data-duration="1.359" data-volume="0.133"></audio>
+  <audio id="a5" src="../audio/end_chord.wav" data-start="4.48" data-duration="2.52" data-volume="0.531"></audio>
+</div>
+<script type="module">
+import { THREE, C, film, seg, ring, lerp, clamp, ease, asset } from '../set/studio.js';
+import { desk, wall, lamp, materials, phone, slab, rrect, lathe, profile, logo3d, shadow } from '../set/base.js';
+import { mug } from '../set/props/room.js';
+
+// ---- timing: everything hangs on the click
+const CLICK = 1.0, LEAVE = 2.55, ARRIVE = 4.5, FLAT = .42;
+
+// ---- the flat logo decides where everything goes. SVG units, then world units
+const VW = 2660.45, VH = 386.5, PX = 1240;                 // lockup is 1240 px wide on the end card
+const FH = 4.275, U = FH / 1080, K = PX / VW * U;           // height of desk the last frame sees; world units per pixel; per SVG unit
+const Z0 = 2.0, PAD = .055, DEEP = .06, TOP = PAD + DEEP;   // word centre on the desk, mat thickness, letter height
+const IX = 507.53, R0 = 54, Y1 = 54, Y0 = 330, GAP = 30;    // the i: centre, radius, dot when on, dot when off, seam
+const lx = x => (x - VW / 2) * K, ly = y => (VH / 2 - y) * K;
+
+film('logo-switch', { w: 1920, h: 1080, duration: 7, fps: 24, build: async S => {
+  const m = await materials(), bone = m.std({ color: '#efe8d8', roughness: .42, clearcoat: .35, clearcoatRoughness: .3 }), brass = m.simple({ color: '#cb8d30', metalness: .5, roughness: .64, envMapIntensity: 1.0 }); await desk(S); await wall(S);
+  // everything that belongs to the logo lies in one group: local x right, local y up the word, local z out of the desk
+  const flat = new THREE.Group(); flat.rotation.x = -Math.PI / 2; flat.position.set(0, 0, Z0); S.add(flat);
+  // green mat with the slot cut through it
+  const mat = rrect(8.1, 4.75, .16), h = new THREE.Path(), r = (R0 + 1.6) * K, cx = lx(IX);
+  h.moveTo(cx + r, ly(Y0)); h.absarc(cx, ly(Y1), r, 0, Math.PI, false); h.absarc(cx, ly(Y0), r, Math.PI, 2 * Math.PI, false); mat.holes.push(h);
+  const green = m.simple({ color: '#113e2c', roughness: .66, envMapIntensity: .55 }), well = m.simple({ color: '#0f241b', roughness: .8 });
+  const pad = slab(mat, PAD, green, .012, 4); flat.add(pad);
+  const floor = new THREE.Mesh(new THREE.PlaneGeometry(.5, 1), well); floor.position.set(cx, 0, .004); flat.add(floor);
+  // the other letters, already there
+  const L = await logo3d('logos/switch/lockup-dark.svg', { height: VH * K, depth: DEEP, bevel: .011, mat: () => bone }); 
+  L.group.position.z = PAD; L.parts.strip.visible = L.parts.disc.visible = false; flat.add(L.group);
+  // the knob: a bone button with a shallow dish
+  const knob = lathe(profile([[0, .098], [.045, .100], [.075, .112], [.090, .114], [.0975, .104], [.0996, .085], [.0996, .012]], 50), bone, 72); knob.scale.set(R0 * K / .0996, 1, R0 * K / .0996); knob.rotation.x = Math.PI / 2; flat.add(knob);
+  // the brass: the part of the slot the knob has left behind. Same outline as the logo's strip at s = 1
+  const strip = new THREE.Mesh(new THREE.BufferGeometry(), brass); flat.add(strip); let last = null;
+  const cut = s => { if (s === last) return; last = s; strip.geometry.dispose(); const yk = lerp(Y0, Y1, s), d = Y0 - yk, RR = R0 + GAP; if (d < GAP + 2) { strip.visible = false; return; } strip.visible = true;
+    const side = Math.sqrt(RR * RR - R0 * R0), pts = []; let x = R0, y = yk + side, a0 = 0;
+    if (y > Y0) { const a = (RR * RR - R0 * R0 + d * d) / (2 * d); y = yk + a; x = Math.sqrt(Math.max(0, RR * RR - a * a)); a0 = Math.atan2(y - Y0, x); }
+    for (let i = 0; i <= 40; i++) { const a = lerp(a0, Math.PI - a0, i / 40); pts.push([IX + R0 * Math.cos(a), Y0 + R0 * Math.sin(a)]); }
+    const b = Math.atan2(y - yk, x); for (let i = 0; i <= 28; i++) { const a = lerp(Math.PI - b, b, i / 28); pts.push([IX + RR * Math.cos(a), yk + RR * Math.sin(a)]); }
+    const sh = new THREE.Shape(pts.map(p => new THREE.Vector2(lx(p[0]), ly(p[1])))); strip.geometry = new THREE.ExtrudeGeometry(sh, { depth: PAD - .014, bevelEnabled: false }); };
+  shadow(flat);
+
+  // beyond the mat: the lamp turned low, and a phone leaning on a mug
+  const bl = await lamp(S, { x: -3.55, z: -1.75 });
+  const PXZ = [-.86, -.81], lean = -.45; const p = await phone(S, { x: PXZ[0], z: PXZ[1], ry: .06, upright: true }); p.stand(lean, .81 * Math.cos(lean));
+  await mug(S, { x: PXZ[0] + .27, z: PXZ[1] - .56, ry: -.5 }); let spill;
+  p.body.traverse(o => { if (o.isPointLight) { spill = o; o.position.set(-.85, -.05, .75); } }); // to one side, so the glass never shows it as a white dot
+  const call = (x, w, hh) => { x.fillStyle = '#12251d'; x.fillRect(0, 0, w, hh); x.textAlign = 'center'; x.fillStyle = C.bone; x.font = '800 156px "Plus Jakarta Sans"'; x.fillText('Your', w / 2, 400); x.fillText('dentist', w / 2, 552); x.fillStyle = '#c3d4c9'; x.font = '600 92px "Plus Jakarta Sans"'; x.fillText('is calling', w / 2, 700); x.fillStyle = '#e9961c'; x.beginPath(); x.roundRect(80, hh - 420, w - 160, 176, 88); x.fill(); x.fillStyle = C.ink; x.font = '700 80px "Plus Jakarta Sans"'; x.fillText('Answer', w / 2, hh - 308); };
+  p.draw('call', call);
+
+  // the end card: the same drawing, flat, in the same place
+  const card = document.createElement('div'); card.style.cssText = `position:absolute;inset:0;background:${C.green};z-index:9;visibility:hidden`; card.innerHTML = await (await fetch(asset('logos/switch/lockup-dark.svg'))).text();
+  const g = card.querySelector('svg'); g.style.cssText = `position:absolute;left:${(1920 - PX) / 2}px;top:${(1080 - VH * PX / VW) / 2}px;width:${PX}px;height:${VH * PX / VW}px;display:block`; document.getElementById('root').append(card);
+  S.hideFrom = ARRIVE + FLAT + .02;
+  S.dom.push(t => { const k = seg(t, ARRIVE, FLAT, ease.soft); card.style.visibility = k > 0 ? 'visible' : 'hidden'; card.style.opacity = Math.min(.999, k); });
+
+  // one camera move: back and up. look x,y,z, distance, height angle, side angle, lens
+  const F2 = 11, D2 = FH / 2 / Math.tan(F2 * Math.PI / 180);
+  const A = [lx(IX) + .03, .09, Z0 + .04, 1.22, 40, 13, 40], B = [-1.06, .265, Z0 - 1.05, 2.94, 18, 3, 46], Bb = [-1.02, .265, Z0 - 1.08, 3.06, 18.8, 2, 46], Z = [0, TOP, Z0, D2, 89.97, 0, 2 * F2];
+  const moon = new THREE.Color('#8fb0c6'), white = new THREE.Color('#fff1dc'), sky = new THREE.Color('#5d7a6a');
+  const mix = (a, b, k) => a.map((v, i) => i === 3 ? Math.exp(lerp(Math.log(v), Math.log(b[i]), k)) : lerp(v, b[i], k));
+
+  return t => {
+    // the switch: leans on it, it resists, then it goes
+    const push = .15 * seg(t, .30, .56, ease.soft), snap = Math.pow(clamp((t - .86) / (CLICK - .86)), 2), s = clamp(t < .86 ? push : lerp(.15, 1, snap) - Math.abs(ring(t, CLICK, 9, 22)) * .035, 0, 1);
+    knob.position.set(cx, ly(lerp(Y0, Y1, s)), 0); cut(s);
+    // same instant: the phone
+    const on = seg(t, CLICK - .03, .03, ease.linear); p.bright(on); spill.intensity = 2.6 * on * (1 - seg(t, 3.0, .9, ease.soft)); const bz = (t > 1.083 && t < 1.40) || (t > 1.553 && t < 1.87) ? 1 : 0; p.body.rotation.z = .006 * bz * Math.sin(t * 2 * Math.PI * 21); 
+    // camera
+    const a = seg(t, -.35, 1.5, ease.soft), b = seg(t, .8, 2.4, ease.soft), c = seg(t, LEAVE, ARRIVE - LEAVE, k => k * k * k * (k * (6 * k - 15) + 10)); const q = mix(mix(A, mix(B, Bb, b), a), Z, c), _ = q[2] += .17 * Math.sin(Math.PI * a) * (1 - c), e = q[4] * Math.PI / 180, z = q[5] * Math.PI / 180;
+    const look = [q[0], q[1], q[2]], pos = [look[0] + q[3] * Math.cos(e) * Math.sin(z), look[1] + q[3] * Math.sin(e), look[2] + q[3] * Math.cos(e) * Math.cos(z)];
+    const f = seg(t, CLICK, .36, ease.soft), ff = [lerp(cx, PXZ[0], f), lerp(.1, .8, f), lerp(Z0, PXZ[1], f)];
+    const hit = ring(t, CLICK, 10, 15) * .005 * (1 - c); pos[1] += hit; look[1] += hit;
+    S.cam = { pos, look, fov: q[6], aperture: .02 * (1 - clamp(c * 2.2)), focus: c > .5 ? null : ff, roll: 0 };
+    // night, then flat light as the mat turns into the card
+    const n = seg(t, 3.3, 1.15, ease.soft); bl.set(.42 * (1 - n)); S.lamp.position.set(-3.55, 3.75, -1.6); S.lamp.target.position.set(-1.2, 0, 1.7); S.lamp.intensity = lerp(43, 0, n);
+    S.win.color.copy(moon).lerp(white, n); S.win.position.set(lerp(6, -1.2, n), lerp(6, 9, n), lerp(1, .6, n)); S.win.target.position.set(0, 0, lerp(0, Z0, n)); S.win.intensity = lerp(.55, 1.42, n);
+    S.hemi.color.copy(sky).lerp(white, n); S.hemi.intensity = lerp(.3, .5, n); S.scene.environmentIntensity = lerp(.26, .25, n); S.look.vignette = lerp(.32, 0, n); S.look.bloom = lerp(.035, 0, n);
+  };
+} });
+</script>
+</body></html>

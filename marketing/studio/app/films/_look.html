@@ -1,0 +1,22 @@
+<!doctype html>
+<html lang="en" data-composition-variables='[{"id":"samples","type":"number","label":"Samples","default":1},{"id":"scale","type":"number","label":"Scale","default":1}]'>
+<head><meta charset="utf-8"><title>Film name</title>
+<script type="importmap">{"imports":{"three":"../lib/three.module.js","three/addons/":"../lib/addons/"}}</script>
+<style>html,body{margin:0;background:#000}#root{position:relative;width:1080px;height:1920px;overflow:hidden;background:#050b08}canvas{position:absolute;inset:0;width:100%;height:100%;display:block}</style></head>
+<body>
+<div id="root" data-composition-id="look" data-start="0" data-duration="4" data-width="1080" data-height="1920" data-no-timeline>
+  <canvas data-stage></canvas>
+  <!-- sound: data-start = moment of the event minus the file's transient_at in audio/sfx.json -->
+  <!-- <audio id="a1" src="../audio/phone_buzz_wood.wav" data-start="1.2" data-duration="0.5" data-volume="0.6"></audio> -->
+</div>
+<script type="module">
+import { THREE, film, seg, spring, ring, lerp, ease } from '../set/studio.js';
+import { desk, wall, lamp, phone, screens } from '../set/base.js';
+import { say, endcard } from '../set/type.js';
+film('look', { w: 1080, h: 1920, duration: 4, fps: 24, build: async S => {
+  await desk(S); await wall(S); const L = await lamp(S, { x: -2.72, z: -1.5 }); const p = await phone(S, { x: .42, z: 2.1, ry: -.30 });
+  say(S, [{ at: 0, out: 9, text: 'Nobody\nat the desk.', y: 170, size: 124 }]);
+  return t => { p.draw('ring', screens.ringing('Your dentist')).bright(1); S.cam = { pos: [1.35, 4.5, 8.2], look: [.02, .92, .5], fov: 34, aperture: .055, focus: [.42, .1, 2.0], roll: 0 }; };
+} });
+</script>
+</body></html>

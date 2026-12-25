@@ -1,0 +1,32 @@
+<!doctype html>
+<html lang="en" data-composition-variables='[{"id":"samples","type":"number","label":"Samples","default":1},{"id":"scale","type":"number","label":"Scale","default":1}]'>
+<head><meta charset="utf-8"><title>Shortly, still</title>
+<script type="importmap">{"imports":{"three":"../lib/three.module.js","three/addons/":"../lib/addons/"}}</script>
+<style>html,body{margin:0;background:#000}#root{position:relative;width:1080px;height:1350px;overflow:hidden;background:#050b08}canvas{position:absolute;inset:0;width:100%;height:100%;display:block}</style></head>
+<body>
+<div id="root" data-composition-id="w01-still" data-start="0" data-duration="1" data-width="1080" data-height="1350" data-no-timeline>
+  <canvas data-stage></canvas>
+</div>
+<script type="module">
+import { THREE, film, lerp, asset, rand } from '../set/studio.js';
+import { desk, wall } from '../set/base.js';
+import { say } from '../set/type.js';
+import { padOf, dayFace, peel, restCurl, W, H } from '../films/w01-cal.js';
+import { setup, sheet, stockMat, toTex, canvas, stock, contact } from '../films/w01-paper.js';
+film('w01-still', { w: 1080, h: 1350, duration: 1, fps: 24, build: async S => {
+  await desk(S); const m = await setup(); const days = [['MON', 'January 4'], ['TUE', 'January 5'], ['WED', 'January 6'], ['THU', 'January 7'], ['FRI', 'January 8']].map(a => dayFace(...a));
+  const cal = await padOf(S, { x: .98, z: .40, ry: -.15 }, [days[4]]); cal.sheets[0].shape(peel(W, H, { ...restCurl(0), at: .22, turn: .62 }));
+  const bc = canvas(300, 359); stock(bc.getContext('2d'), 300, 359, 9, '#f6f1e6'); const back = stockMat(m, toTex(bc));
+  // loose sheets: each keeps the roll it got when it was pulled off
+  for (const [i, x, z, ry, curl, ph, y] of [[0, 1.84, 2.42, .30, .50, .3, .010], [1, .86, 2.18, -.14, .42, -.35, 0], [2, -.15, 1.64, .20, .55, .5, .004], [3, -.98, .22, -.24, .60, .9, 0]]) {
+    const s = sheet({ w: W, h: H, nx: 26, nz: 32, front: stockMat(m, days[i].tex), back }), g = new THREE.Group(), c = Math.cos(ph), n = Math.sin(ph); s.shape((X, Z, o) => { const d = X * n + Z * c, e = -X * c + Z * n, k = Math.max(0, Math.abs(d) - .18); o[0] = X - n * Math.sign(d) * k * k * k * .25 * curl; o[1] = curl * k * k * (d > 0 ? 1.15 : .5) + .010 * Math.sin(e * 3 + i); o[2] = Z - c * Math.sign(d) * k * k * k * .25 * curl; });
+    g.add(s, contact(W * .94, H * .94, { blur: .16, k: .5 })); s.position.y = .014 + y; g.position.set(x, 0, z); g.rotation.y = ry; S.add(g); }
+  say(S, [{ at: -2, out: 9, text: '“Shortly” is\nnot a day\nof the week.', y: 84, size: 124 }]);
+  { const d = document.createElement('div'); d.style.cssText = 'position:absolute;left:84px;bottom:76px;width:230px;z-index:6'; d.innerHTML = await (await fetch(asset('logos/current/lockup-dark.svg'))).text(); const v = d.querySelector('svg'); v.setAttribute('width', 230); v.removeAttribute('height'); v.style.display = 'block'; document.getElementById('root').append(d); }
+  m.walnut.bumpScale = .22; m.walnut.roughness = 1; // quiet wood under the logo
+  S.lamp.position.set(-3.8, 4.7, 3.0); S.lamp.target.position.set(.4, 0, 1.4); S.lamp.angle = .62; S.lamp.penumbra = 1; S.lamp.intensity = 150; S.win.intensity = .30; S.hemi.intensity = .16; S.scene.environmentIntensity = .24; S.look.exposure = 1.12;
+  S.cam = { pos: [.10, 8.6, 5.3], look: [.17, 0, -.38], fov: 32, aperture: .05, focus: [.4, .3, 1.5], roll: 0 };
+  return () => {};
+} });
+</script>
+</body></html>

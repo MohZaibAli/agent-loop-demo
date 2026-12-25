@@ -1,0 +1,117 @@
+<!doctype html>
+<html lang="en" data-composition-variables='[{"id":"samples","type":"number","label":"Samples","default":1},{"id":"scale","type":"number","label":"Scale","default":1}]'>
+<head><meta charset="utf-8"><title>Logo film: the desk nameplate</title>
+<script type="importmap">{"imports":{"three":"../lib/three.module.js","three/addons/":"../lib/addons/"}}</script>
+<style>html,body{margin:0;background:#000}#root{position:relative;width:1920px;height:1080px;overflow:hidden;background:#050b08}canvas{position:absolute;inset:0;width:100%;height:100%;display:block}</style></head>
+<body>
+<div id="root" data-composition-id="logo-plate" data-start="0" data-duration="7" data-width="1920" data-height="1080" data-no-timeline>
+  <canvas data-stage></canvas>
+  <!-- sound: data-start = moment of the event minus transient_at in audio/sfx.json -->
+  <audio id="a1" src="../audio/room_night.wav" data-start="0" data-duration="7" data-volume="0.398"></audio>
+  <audio id="a2" src="../audio/phone_buzz_double.wav" data-start="0.11" data-duration="1.19" data-volume="0.5"></audio>
+  <audio id="a3" src="../audio/ring_soft.wav" data-start="1.53" data-duration="1.557" data-volume="0.534"></audio>
+  <audio id="a4" src="../audio/lamp_chain.wav" data-start="2.865" data-duration="0.889" data-volume="0.543"></audio>
+  <audio id="a5" src="../audio/call_connect.wav" data-start="3.3" data-duration="0.766" data-volume="0.441"></audio>
+  <audio id="a6" src="../audio/screw_turn.wav" data-start="3.48" data-duration="1.378" data-volume="0.36"></audio>
+  <audio id="a7" src="../audio/plate_down.wav" data-start="4.362" data-duration="0.555" data-volume="0.376"></audio>
+  <audio id="a8" src="../audio/end_chord.wav" data-start="4.58" data-duration="2.42" data-volume="0.531"></audio>
+</div>
+<script type="module">
+import { THREE, film, seg, spring, ring, lerp, ease, clamp, asset, C, tex } from '../set/studio.js';
+import { desk, wall, lamp, phone, screens, materials, planar, rrect, slab, shadow, RoundedBoxGeometry } from '../set/base.js';
+import { SVGLoader } from 'three/addons/loaders/SVGLoader.js';
+
+// ---- the beats, in seconds
+const T = { buzz1: .15, buzz2: .62, cam: .72, camDur: 2.75, ring: 1.55, pull: 2.84, on: 3.02, answer: 3.32, screw: 3.50, seat: 4.44, flat: 4.55 };
+const LOGO = [1040, 1240, 3.5, 1.85]; // width of the plate in px when the camera has squared up, at the end, and the slow push between them (start, seconds)
+const logoW = t => lerp(LOGO[0], LOGO[1], seg(t, LOGO[2], LOGO[3], ease.soft)); // picture and flat logo both use this, so they always match
+const TILT = 10 * Math.PI / 180;  // how far the sign leans back
+const PW = 3.4, FOV = 28;
+
+// ---- the plate, built from the parts of lockup-dark.svg: brass with real holes, paint at the bottom, screws that turn
+async function sign(S, m) {
+  const txt = await (await fetch(asset('logos/plate/lockup-dark.svg'))).text(); const vb = txt.match(/viewBox="([^"]+)"/)[1].split(' ').map(Number); const k = PW / vb[2], PH = vb[3] * k;
+  const P = p => new THREE.Vector2((p.x - vb[2] / 2) * k, (vb[3] / 2 - p.y) * k); const part = {};
+  new SVGLoader().parse(txt).paths.forEach(p => { part[p.userData.node.id] = p.toShapes(true).map(s => { const e = s.extractPoints(18); return { shape: e.shape.map(P), holes: e.holes.map(h => h.map(P)) }; }); });
+  const TH = .052, BV = .0085, PAINT = TH - .019, g = new THREE.Group();
+  const [brush, rough] = await Promise.all([tex('brush.jpg', { repeat: [.5, 5] }), tex('brass_rough.jpg', { repeat: [.5, .5] })]);
+  const env = plateEnv(S);
+  const brass = m.std({ color: '#e6ad55', metalness: .72, roughness: .46, roughnessMap: rough, bumpMap: brush, bumpScale: .1, envMap: env, envMapIntensity: .1 });
+  const paint = m.std({ color: '#12271e', roughness: .42, clearcoat: .35, clearcoatRoughness: .35, envMap: env, envMapIntensity: .1 });
+  const head = m.std({ color: '#1a3026', metalness: .35, roughness: .38, clearcoat: .4, clearcoatRoughness: .3, envMap: env, envMapIntensity: .3 });
+  const wind = (p, cw) => THREE.ShapeUtils.isClockWise(p) === cw ? p : [...p].reverse(); // outline one way, holes the other: otherwise the bevel narrows the letters
+  const cut = (shape, holes, depth, mat, bv = BV) => { const s = new THREE.Shape(wind(shape, true)); holes.forEach(h => s.holes.push(new THREE.Path(wind(h, false)))); return slab(s, depth, mat, bv, 4); };
+  const letters = Object.keys(part).filter(i => i.startsWith('letter')), screws = ['screw-1', 'screw-2'];
+  g.add(cut(part.plate[0].shape, [...letters, ...screws].map(i => part[i][0].shape), TH, brass));      // the sheet
+  letters.forEach(i => part[i][0].holes.forEach(h => g.add(cut(h, [], TH, brass))));                    // the islands inside O and A
+  const floor = new THREE.Mesh(new THREE.ShapeGeometry(rrect(PW - .02, PH - .02, .02)), paint); floor.position.z = PAINT; g.add(floor);
+  // screws: dark heads, bright slots. r and slot width come from the drawing; the drawn angles are where they end
+  const R = 220 * k, SW = 78 * k, ang = [30, 55].map(a => a * Math.PI / 180); const turn = screws.map((id, i) => {
+    const q = new THREE.Group(), pts = part[id][0].shape; const c = pts.reduce((a, p) => a.add(p), new THREE.Vector2()).multiplyScalar(1 / pts.length); const box = new THREE.Box2().setFromPoints(pts); box.getCenter(c);
+    const a0 = Math.asin(SW / 2 / R); for (const s of [0, Math.PI]) { const d = new THREE.Shape(); d.absarc(0, 0, R * .985, a0, Math.PI - a0, false); d.closePath(); const h = slab(d, .040, head, .007, 4); h.rotation.z = s; h.position.z = .020; q.add(h); }
+    const bed = new THREE.Mesh(new THREE.CircleGeometry(R * .985, 48), brass); bed.position.z = .034; q.add(bed); q.position.set(c.x, c.y, 0); g.add(q); return { q, end: ang[i] }; });
+  shadow(g); floor.castShadow = floor.receiveShadow = false;
+  // the walnut block it is let into
+  const hgt = .84, zf = .33, zt = zf - hgt * Math.tan(TILT), pr = new THREE.Shape(); pr.moveTo(-.30, 0); pr.lineTo(zf, 0); pr.lineTo(zt, hgt); pr.lineTo(-.14, hgt); pr.closePath();
+  const L = PW + .36, blk = slab(pr, L, m.walnut, .022, 4); blk.geometry.rotateY(-Math.PI / 2); blk.geometry.translate(L / 2, 0, 0); planar(blk.geometry, 'xy', 3.1); shadow(blk);
+  const all = new THREE.Group(); all.add(blk); g.rotation.x = -TILT; g.position.set(0, hgt * .5, zf - hgt * .5 * Math.tan(TILT) - .012); all.add(g);
+  return { group: all, plate: g, turn, brass, paint, head, PH, face: TH - BV };
+}
+// what the brass sees: a dark room, one long warm softbox above and in front, a cool window to the right
+function plateEnv(S) {
+  const s = new THREE.Scene(); const box = (w, h, x, y, z, col, k) => { const q = new THREE.Mesh(new THREE.PlaneGeometry(w, h), new THREE.MeshBasicMaterial({ color: new THREE.Color(col).multiplyScalar(k), side: THREE.DoubleSide })); q.position.set(x, y, z); q.lookAt(0, 0, 0); s.add(q); };
+  s.add(new THREE.Mesh(new THREE.SphereGeometry(30, 24, 16), new THREE.MeshBasicMaterial({ color: new THREE.Color('#1a1812'), side: THREE.BackSide })));
+  box(12, 5, 3.5, 6, 11, '#ffe6c2', 3.2); box(9, 2, -7, -1, 10, '#ffe3bd', .8); box(3, 9, 13, 3, 5, '#a9c4d6', 1.6); box(14, 6, 0, -8, 8, '#4a2c18', .8);
+  const pm = new THREE.PMREMGenerator(S.renderer); return pm.fromScene(s, .05).texture;
+}
+
+// the phone's screen: the product's own call screen with the type set larger, so it reads across a desk
+const call = time => (x, w, h) => { const F = (k, s) => `${k} ${s}px "Plus Jakarta Sans"`; x.fillStyle = '#12251d'; x.fillRect(0, 0, w, h); x.textAlign = 'center'; x.fillStyle = C.bone; x.font = F(800, 158); x.letterSpacing = '-5px'; ['Your', 'dentist'].forEach((l, i) => x.fillText(l, w / 2, 372 + i * 158)); x.letterSpacing = '0px';
+  if (time) { x.fillStyle = C.brass; x.font = F(700, 120); x.fillText(time, w / 2, 756); }
+  else { x.fillStyle = '#a9bfb2'; x.font = F(600, 82); x.fillText('is calling', w / 2, 664); x.fillStyle = C.brass; x.beginPath(); x.roundRect(84, h - 400, w - 168, 190, 95); x.fill(); x.fillStyle = C.ink; x.font = F(800, 84); x.fillText('Answer', w / 2, h - 276); } };
+
+film('logo-plate', { w: 1920, h: 1080, duration: 7, fps: 24, build: async S => {
+  const m = await materials(); await desk(S); await wall(S);
+  const L = await lamp(S, { x: 2.5, z: -1.35, scale: .75 }); L.group.rotation.y = -.12; L.chain.position.x = -.95; L.chain.position.z = .5;
+  const N = await sign(S, m); N.group.position.set(0, 0, 0); N.group.rotation.y = .045; S.add(N.group); N.group.updateMatrixWorld(true);
+  const p = await phone(S, { x: -2.40, z: .62, ry: .24, upright: true }); p.stand(-.21, .895); const pl = p.body.children.find(o => o.isPointLight); p.body.children.forEach(o => { if (o.material && o.material.clearcoatRoughness === .03) o.material.specularIntensity = 0, o.material.clearcoat = 0; });
+  const dock = new THREE.Mesh(new RoundedBoxGeometry(.66, .17, .52, 3, .03), m.walnut); planar(dock.geometry, 'xy', 3.1); dock.position.set(0, .085, .10); shadow(dock); p.group.add(dock);
+
+  // the closing frame: square on to the plate, at the distance where it measures LOGO_W pixels
+  const P = N.plate.localToWorld(new THREE.Vector3(0, 0, N.face)), n = new THREE.Vector3(0, 0, 1).transformDirection(N.plate.matrixWorld), D = PW * (540 / Math.tan(FOV * Math.PI / 360));
+  const A = new THREE.Vector3(-2.02, .86, 1.86), la = new THREE.Vector3(-.42, .42, .26), foc = new THREE.Vector3(-1.2, .43, .27);
+
+  // the flat card, drawn over the picture in the same place
+  const svg = await (await fetch(asset('logos/plate/lockup-dark.svg'))).text();
+  const o = document.createElement('div'); o.style.cssText = 'position:absolute;inset:0;z-index:9;opacity:.999;visibility:hidden';
+  o.innerHTML = `<svg width="1920" height="1080" style="position:absolute;inset:0"><path data-hole fill="${C.green}" fill-rule="evenodd"/><rect data-full width="1920" height="1080" fill="${C.green}"/></svg><div data-logo style="position:absolute">${svg.replace('<svg ', '<svg width="100%" height="100%" style="display:block" ')}</div>`;
+  document.getElementById('root').append(o); const hole = o.querySelector('[data-hole]'), full = o.querySelector('[data-full]'), logo = o.querySelector('[data-logo]');
+  S.hideFrom = T.flat + .73;
+  S.dom.push(t => {
+    const a = seg(t, T.flat, .52, ease.soft), b = seg(t, T.flat + .26, .44, ease.soft); o.style.visibility = a > 0 ? 'visible' : 'hidden'; if (!a) return;
+    const w = logoW(t), h = w * N.PH / PW, x = 960 - w / 2, y = 540 - h / 2, r = w * 75 / 9100, c = (dx, dy) => `a${r} ${r} 0 0 1 ${dx * r} ${dy * r}`;
+    hole.setAttribute('d', `M0 0H1920V1080H0ZM${x + r} ${y}h${w - 2 * r}${c(1, 1)}v${h - 2 * r}${c(-1, 1)}h${2 * r - w}${c(-1, -1)}v${2 * r - h}${c(1, -1)}Z`); hole.style.opacity = a; full.style.opacity = b >= 1 ? 1 : 0;
+    logo.style.cssText = `position:absolute;left:${x}px;top:${y}px;width:${w}px;height:${h}px;opacity:${b}`;
+  });
+
+  const v = new THREE.Vector3(), l3 = (a, b, q) => v.copy(a).lerp(b, q).toArray();
+  return t => {
+    // light: two buzzes of the phone push the light along the name, then the lamp comes on
+    const b1 = seg(t, T.buzz1 - .02, .55, ease.soft), b2 = seg(t, T.buzz2, .55, ease.soft), on = seg(t, T.on, .16, ease.out) * (1 - .22 * Math.exp(-Math.max(0, t - T.on - .07) * 26) * (t > T.on + .07 ? 1 : 0));
+    const day = on, away = seg(t, 1.7, 1.2, ease.soft); // the screen's light spreads outward along the brass
+    const ringing = t < T.answer, secs = Math.max(0, Math.floor((t - T.answer) * 1.0));
+    p.draw(t < T.buzz1 ? 'off' : ringing ? 'ring' : 'call' + secs, t < T.buzz1 ? null : ringing ? call(null) : call('0:0' + (secs + 1))).bright(clamp(b1 * .5 + b2 * .5));
+    pl.decay = 1.2; pl.distance = .5 + 1.75 * b1 + 4.6 * b2; pl.intensity = lerp(lerp((b1 > 0 ? 3.4 : 0) + 1.6 * b2, .8, away), .16, day); pl.position.set(lerp(.62, .10, away), lerp(-.18, .38, away), lerp(.62, .34, away));
+    p.body.rotation.z = (ring(t, T.buzz1, 21, 5) + ring(t, T.buzz2, 21, 5)) * .006;
+    const pull = seg(t, T.pull, .18, ease.soft) - (t > T.on ? spring(t, T.on, 3.2, .22) : 0); L.set(on); L.pull(pull * 1.1); L.chain.position.y -= .42; L.chain.rotation.z = ring(t, T.on, 1.5, 1.4) * .11;
+    S.lamp.position.set(1.75, 2.75, 1.25); S.lamp.target.position.set(-.55, 0, .55); S.lamp.intensity = 40 * on; S.win.intensity = .46 - .16 * on; S.hemi.intensity = .10 + .08 * on; S.look.exposure = 1.1;
+    N.brass.envMapIntensity = .09 + .30 * away * (1 - on) + .93 * on; S.scene.environmentIntensity = .17 + .25 * on; N.paint.envMapIntensity = .03 + .35 * on; N.head.envMapIntensity = .05 + .6 * on;
+    // the full stop: the right-hand screw takes its last quarter turn
+    N.turn[0].q.rotation.z = N.turn[0].end; N.turn[1].q.rotation.z = N.turn[1].end + (1 - .48 * seg(t, T.screw, .32, ease.soft) - .52 * seg(t, T.screw + .50, .43, ease.soft)) * Math.PI / 2 + ring(t, T.seat, 14, 22) * .02;
+    N.plate.rotation.y = .009 * (1 - .35 * seg(t, T.screw, .32, ease.soft) - .65 * seg(t, T.screw + .50, .44, k => k * k)); // and pulls the plate tight against the wood
+    // one move: close along the engraving, then back and square
+    const c = seg(t, T.cam, T.camDur, k => k < .5 ? 4 * k ** 3 : 1 - Math.pow(-2 * k + 2, 3) / 2), d = Math.min(t, 2) * .12; S.cam = { pos: l3(A.clone().add(new THREE.Vector3(d, 0, d * .15)), P.clone().addScaledVector(n, D / logoW(t)), c), look: l3(la.clone().add(new THREE.Vector3(d, 0, 0)), new THREE.Vector3(P.x - .55 * Math.sin(Math.PI * c), P.y, P.z), c), fov: FOV, aperture: .032, focus: l3(foc.clone().add(new THREE.Vector3(t * .55, 0, 0)), P, clamp(c * 1.4)), roll: 0 };
+  };
+} });
+</script>
+</body></html>

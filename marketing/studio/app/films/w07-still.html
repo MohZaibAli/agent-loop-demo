@@ -1,0 +1,32 @@
+<!doctype html>
+<html lang="en" data-composition-variables='[{"id":"samples","type":"number","label":"Samples","default":1},{"id":"scale","type":"number","label":"Scale","default":1}]'>
+<head><meta charset="utf-8"><title>Week 7. Second try (still)</title>
+<script type="importmap">{"imports":{"three":"../lib/three.module.js","three/addons/":"../lib/addons/"}}</script>
+<style>html,body{margin:0;background:#000}#root{position:relative;width:1080px;height:1350px;overflow:hidden;background:#050b08}canvas{position:absolute;inset:0;width:100%;height:100%;display:block}</style></head>
+<body>
+<div id="root" data-composition-id="w07-still" data-start="0" data-duration="1" data-width="1080" data-height="1350" data-no-timeline>
+  <canvas data-stage></canvas>
+</div>
+<script type="module">
+import { THREE, film } from '../set/studio.js';
+import { asset } from '../set/studio.js';
+import { desk, wall, materials } from '../set/base.js';
+import { cords } from '../set/props/metal.js';
+import { say } from '../set/type.js';
+film('w07-still', { w: 1080, h: 1350, duration: 1, fps: 24, build: async S => {
+  S.scene.background = new THREE.Color('#010302'); await desk(S); const w = await wall(S); w.material = w.material.clone(); w.material.color.set('#4f9c7a');
+  const YAW = -.98, SOCK = 0, b = await cords(S, { x: 0, z: 0, ry: YAW }), black = (await materials()).simple({ color: '#121714', roughness: .86, envMapIntensity: .8 }), lens = [];
+  // the plug has its own, better polished brass, so it is the first thing you see
+  const hero = b.group.children[b.group.children.findIndex(o => o.userData.set) - 3], mine = new Map(); hero.traverse(o => { const m = o.material; if (!m) return; if (!mine.has(m)) { const c = m.clone(), env = m.envMap, k = m.metalness ? 3.6 : m.color.getHexString() === '0b0c0b' ? .25 : 1.4; if (m.metalness) { c.color.set('#e0a852'); c.roughness *= .82; } c.onBeforeRender = (r, sc) => { c.envMap = env; c.envMapIntensity = k * sc.environmentIntensity; }; mine.set(m, c); } o.material = mine.get(m); });
+  S.mAdd.fragmentShader = S.mAdd.fragmentShader.replace('vec3(24.)', 'vec3(3.2)'); if (S.samples >= 4) S.samples = Math.max(S.samples, 24);
+  b.group.traverse(o => { const m = o.material; if (!o.isMesh || !m) return; if (m.emissiveMap) lens.push(m); else if (m.map && m.map.image && m.map.image.width === 2880) m.color.set('#8a7d66'); else if (m.color && m.color.getHexString() === '1c201e') o.material = black; });
+  b.plug(0, 1, SOCK, -.06).plug(1, 0).lit(SOCK, 1); lens[SOCK].emissive.set('#ff8214'); lens[SOCK].emissiveIntensity = 1.25;
+  const nrm = new THREE.Vector3(0, 0, 1).applyAxisAngle(new THREE.Vector3(0, 1, 0), YAW), L = new THREE.Vector3(...b.lamps[SOCK]), k = new THREE.Vector3(...b.sockets[SOCK]), amber = new THREE.PointLight('#ff9a3c', 1.3, 2.2, 1.5); amber.position.copy(L).addScaledVector(nrm, .24); S.add(amber);
+  S.lamp.position.set(-8.5, 4.0, 1.6); S.lamp.target.position.copy(k); S.lamp.angle = .34; S.lamp.penumbra = .7; S.lampSize = .3; S.lamp.color.set('#ffdcb4'); S.lamp.intensity = 210; S.win.position.set(-3, 5, 9); S.win.color.set('#a9c2b4'); S.win.intensity = .4; S.hemi.intensity = .16; S.scene.environmentIntensity = .24;
+  say(S, [{ at: -2, out: 9, text: '“Sorry, I was driving.”\nBooked on the\nsecond call.', y: 84, size: 87 }]);
+  const box = [...document.getElementById('root').children].pop(), rows = [...box.children].map(m => m.firstChild); box.style.maxWidth = 'none'; rows[0].innerHTML = '<span>“</span>Sorry, I was driving<span>.</span><span style="margin-left:-.24em">”</span>'; const hang = rows[0].firstChild.getBoundingClientRect().width; box.style.left = 84 - hang + 'px'; rows[1].parentNode.style.paddingLeft = rows[2].parentNode.style.paddingLeft = hang + 'px'; // the opening quote hangs in the margin
+  const lg = document.createElement("img"); lg.src = asset("logos/current/lockup-dark.svg"); await lg.decode(); lg.style.cssText = "position:absolute;left:84px;bottom:72px;width:230px;z-index:5"; document.getElementById("root").append(lg);
+  S.cam = { pos: [k.x - .42, k.y + 1.075, k.z + 5.6], look: [k.x - .29, k.y + .30, k.z], fov: 19.5, aperture: .035, focus: k.clone().addScaledVector(nrm, .22).toArray(), roll: 0 }; return () => {};
+} });
+</script>
+</body></html>

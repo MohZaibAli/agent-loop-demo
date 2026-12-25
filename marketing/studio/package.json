@@ -1,0 +1,7 @@
+{
+  "name": "willcontact-studio",
+  "private": true,
+  "description": "3D films and stills for WillContact, rendered with HyperFrames and three.js",
+  "scripts": { "setup": "bash setup.sh" },
+  "dependencies": { "hyperframes": "0.10.33", "three": "0.187.0" }
+}

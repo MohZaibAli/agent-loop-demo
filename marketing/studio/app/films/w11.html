@@ -1,0 +1,51 @@
+<!doctype html>
+<html lang="en" data-composition-variables='[{"id":"samples","type":"number","label":"Samples","default":1},{"id":"scale","type":"number","label":"Scale","default":1}]'>
+<head><meta charset="utf-8"><title>Week 11. You keep the keys</title>
+<script type="importmap">{"imports":{"three":"../lib/three.module.js","three/addons/":"../lib/addons/"}}</script>
+<style>html,body{margin:0;background:#000}#root{position:relative;width:1080px;height:1920px;overflow:hidden;background:#050b08}canvas{position:absolute;inset:0;width:100%;height:100%;display:block}</style></head>
+<body>
+<div id="root" data-composition-id="w11" data-start="0" data-duration="9" data-width="1080" data-height="1920" data-no-timeline>
+  <canvas data-stage></canvas>
+  <audio id="a0" src="../audio/room_morning.wav" data-start="0" data-duration="9" data-volume="0.36"></audio>
+  <audio id="a1" src="../audio/keys_down.wav" data-start="0.12" data-duration="0.553" data-volume="0.42"></audio>
+  <audio id="a2" src="../audio/w11_skid.wav" data-start="0.14" data-duration="2.5" data-volume="0.2"></audio>
+  <audio id="a3" src="../audio/keys_down.wav" data-start="0.33" data-duration="0.553" data-volume="0.13"></audio>
+  <audio id="a4" src="../audio/w11_tag.wav" data-start="2.16" data-duration="1.218" data-volume="0.36"></audio>
+  <audio id="a5" src="../audio/w11_sprinkler.wav" data-start="3.0" data-duration="3.9" data-volume="0.08"></audio>
+  <audio id="a6" src="../audio/end_chord.wav" data-start="7" data-duration="2" data-volume="0.531"></audio>
+</div>
+<script type="module">
+import { THREE, film, seg, spring, ring, lerp, ease, clamp, C } from '../set/studio.js';
+import { wall } from '../set/base.js';
+import { sunDesk, bunch, evening, EDGE } from '../films/w11-set.js';
+import { say, endcard } from '../set/type.js';
+// ---- the beats, in seconds
+const T = { hit: .14, stop: 2.55, tip: 1.90, knock: 2.30, low: 3.70, dark: 5.70, keep: 4.45, fall: 6.90, end: 6.88 }, Z0 = .9, Z1 = EDGE + .09, X0 = -.05, SIZE = 120;
+
+film('w11', { w: 1080, h: 1920, duration: 9, fps: 24, build: async S => {
+  S.scene.background = new THREE.Color('#010302'); await sunDesk(S); const w = await wall(S);
+  const b = await bunch(S), sun = await evening(S, w, { pane: 1.9, target: [X0, 0, EDGE] });
+  const root = document.getElementById('root'), ground = document.createElement('div'); ground.style.cssText = `position:absolute;inset:0;background:${C.green};z-index:6;opacity:0`; root.append(ground); S.dom.push(t => { ground.style.opacity = seg(t, T.fall + .05, .38, ease.soft) * .999; });
+  say(S, [{ at: .60, out: 2.02, text: 'She runs\nthe desk.', size: SIZE, y: 190 }, { at: T.keep, out: T.fall + .10, text: 'You keep\nthe keys.', size: SIZE, y: 190 }]); await endcard(S, { at: T.end, from: 'light' }); S.hideFrom = T.fall + .5;
+  const base = S.samples, draw = S.render.bind(S); S.render = t => { if (base >= 4) S.samples = Math.min(32, Math.round(base * (t < .6 || (t > T.tip && t < 3.6) ? 4 : t < T.tip ? 2.5 : 1.5))); S.shutter = t < .4 || (t > T.knock - .1 && t < 2.9) ? .3 : .5; draw(t); }; S.mAdd.fragmentShader = S.mAdd.fragmentShader.replace('vec3(24.)', 'vec3(4.)'); // more motion samples where things move fast, in good renders only
+  const slide = t => Z0 + (Z1 - Z0) * (1 - Math.pow(1 - clamp((t - T.hit) / (T.stop - T.hit)), 1.7)) - .22 * (1 - clamp(t / T.hit)); // friction: fast at first, then it runs out
+  const follow = t => { let a = 0, n = 0; for (let j = -12; j <= 6; j++) { const g = Math.exp(-(((j + 3) / 5) ** 2)); a += g * slide(t + j * .035); n += g; } return a / n; }; // the camera backs off a moment behind the keys, so they gain on us first
+  // the tag turns because it falls: slowly while it tips, faster off the knock, then the chain winds up and brings it back. One and a half turns in all
+  const TH0 = Math.PI * .5, W0 = 13.5, LAM = 2.6, OM = 2.6, A0 = TH0 - 3 * Math.PI, B0 = (W0 + LAM * A0) / OM, twist = t => { const f = (t - T.tip) / (T.knock - T.tip); if (f <= 0) return 0; if (f < 1) return TH0 * f * f; const q = t - T.knock; return 3 * Math.PI + Math.exp(-LAM * q) * (A0 * Math.cos(OM * q) + B0 * Math.sin(OM * q)); };
+  return t => {
+    const z = slide(t), v = Math.max(0, slide(t + .02) - slide(t - .02)) / .04, sh = clamp(v / 3) * (t > T.hit + .3 ? 1 : 0), run = clamp((t - T.hit) / (T.stop - T.hit));
+    // the bunch: falls in a heap, then the keys fold back behind the ring, flat on the wood. The tag's weight tips the ring over the edge and tugs it forward
+    const mix = seg(t, T.hit + .10, .55, ease.soft); if (mix < 1) { b.group.position.set(X0, 0, z); b.group.rotation.y = 1.7 - 1.2 * mix; b.drop(t < T.hit ? lerp(.362, .4, (t / T.hit) ** 1.7) : clamp((t - T.hit) / .9 + .4), { from: 1.7 }); }
+    const u = t - T.knock, tug = spring(t, T.knock - .10, 2.6, .34), dip = .55 * tug; b.lie([X0 + .02 * Math.sin(t * 9) * sh, z - .035 * (1 - tug)], dip, .55 * (1 - run) ** 1.7 - .03 * ring(t, T.knock, 2.2, 3.2), mix, .02 * sh * Math.sin(t * 31));
+    // the tag leads the way on its face; past the edge it falls, knocks the front of the desk, and swings out
+    const air = 1 - clamp((t - .02) / (T.hit + .02)) ** 1.8, f = clamp((t - T.tip) / (T.knock - T.tip)), pitch = t < T.tip ? lerp(.03, 1.25, ease.soft(air)) : u < 0 ? .03 + (Math.PI / 2 + .07) * f * f : Math.PI / 2 + .10 * Math.exp(-9 * u) - .24 * Math.sin(6.3 * u) * Math.exp(-1.7 * u);
+    const A = b.grip(); if (t < T.tip) A.y = Math.max(A.y, .024); b.hang(A.toArray(), pitch, Math.PI + twist(t) + 1.2 * air, .05 * ring(t, T.knock, .8, 1.1), .42 * (1 - seg(t, T.hit, T.tip - T.hit, ease.soft)) + .05 * Math.sin(t * 23) * sh);
+    // the sun: low and golden from the left. Then it goes down: shadows reach across the wood, the dark follows them to the edge, and the last of the light is on the tag
+    const down = seg(t, T.low, T.dark - T.low, ease.soft), late = seg(t, T.dark, 1.6, ease.soft), out = 1 - seg(t, T.fall, .32, ease.soft), edge = seg(t, T.low + .1, T.dark - T.low - .1, k => k * (2 - k));
+    sun.sun(lerp(.42, .15, down), lerp(.30, .55, down), [X0, 0, z], { k: lerp(1.9, 1.35, down) * lerp(1, .85, late) * out, col: '#' + new THREE.Color('#ffd596').lerp(new THREE.Color('#ffb665'), down).getHexString(), l: down > 0 ? lerp(-9, -.12, edge) + .12 * late : -30, bottom: -.66, r: lerp(9, .62, down), wall: lerp(1, .12, down) * out, wallY: lerp(2.6, 3.6, down), gk: lerp(1, .34, down) * out });
+    S.lamp.intensity = 0; S.hemi.color.set('#9fb4b0'); S.hemi.groundColor.set('#4a3018'); S.hemi.intensity = lerp(.42, .16, down) * out; S.scene.environmentIntensity = lerp(.42, .33, down) * out; Object.assign(S.look, { exposure: 1.0, vignette: .34, warmth: 0, bloom: .015 });
+    const fz = follow(t), D = 3.55, up = .24 * (1 - seg(t, 0, .55, ease.soft)); S.cam = { pos: [.10, .76, fz + D], look: [0, .76 - D * .196 + up, fz], fov: 34, aperture: .03, focus: [0, .02, z + .1], roll: 0 };
+  };
+} });
+</script>
+</body></html>

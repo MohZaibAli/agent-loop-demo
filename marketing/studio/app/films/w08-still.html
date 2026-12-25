@@ -1,0 +1,26 @@
+<!doctype html>
+<html lang="en" data-composition-variables='[{"id":"samples","type":"number","label":"Samples","default":1},{"id":"scale","type":"number","label":"Scale","default":1}]'>
+<head><meta charset="utf-8"><title>Lunch stays lunch, still</title>
+<script type="importmap">{"imports":{"three":"../lib/three.module.js","three/addons/":"../lib/addons/"}}</script>
+<style>html,body{margin:0;background:#000}#root{position:relative;width:1080px;height:1350px;overflow:hidden;background:#050b08}canvas{position:absolute;inset:0;width:100%;height:100%;display:block}</style></head>
+<body>
+<div id="root" data-composition-id="w08-still" data-start="0" data-duration="1" data-width="1080" data-height="1350" data-no-timeline>
+  <canvas data-stage></canvas>
+</div>
+<script type="module">
+import { THREE, film, asset } from '../set/studio.js';
+import { desk, wall } from '../set/base.js';
+import { windowLight } from '../set/props/room.js';
+import { say } from '../set/type.js';
+import { dayBook, sandwich, crumbs, base } from '../films/w08-book.js';
+film('w08-still', { w: 1080, h: 1350, duration: 1, fps: 24, build: async S => {
+  await desk(S); await wall(S); const B = await dayBook(S, { x: -.98, z: 1.1, ry: .40 }, [{ text: 'Maya', row: 0, seed: 21 }, { text: 'Luis', row: 1, seed: 25 }, { text: 'Ana', row: 3, seed: 29 }]); B.draw([1, 1, 1]);
+  const W = await sandwich(S, { leg: 1.0 }), cr = await crumbs(S, B, [[838, 1290, .028], [778, 1246, .014], [880, 1350, .018], [800, 1352, .010], [962, 1376, .012], [968, 1096, .015]], [960, 1240]), D = await windowLight(S, { aim: [.2, 1.0], from: -1, lampOff: .22, sun: .42 }); S.win.shadow.normalBias = .09; S.win.shadow.bias = -.0016; D.daybreak(1); S.lamp.intensity *= .5; S.hemi.intensity = .86; S.scene.environmentIntensity = .42; S.look.exposure = .92;
+  { const w = B.on(1280, 1270); w.x += .05; W.put(w, { ry: -.16, slope: -.03 }); } cr.fly(3);
+  say(S, [{ at: -2, out: 9, text: 'She never asks\nfor lunch.\nShe books\naround yours.', y: 76, size: 96 }]);
+  { const d = document.createElement('div'); d.style.cssText = 'position:absolute;right:84px;bottom:76px;width:230px;z-index:6'; d.innerHTML = await (await fetch(asset('logos/current/lockup.svg'))).text(); const v = d.querySelector('svg'); v.setAttribute('width', 230); v.removeAttribute('height'); v.style.display = 'block'; document.getElementById('root').append(d); }
+  const f = B.on(620, base(2) - 90); S.cam = { pos: [f.x + .62, 5.0, f.z + 4.0], look: [f.x + .22, f.y, f.z - 1.17], fov: 26, aperture: .10, focus: [f.x, f.y, f.z], roll: 0 };
+  return () => {};
+} });
+</script>
+</body></html>
