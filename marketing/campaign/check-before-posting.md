@@ -53,7 +53,7 @@ I opened each page and read the figure there on December 25, 2026. No other numb
 
 Found but left out: the often-quoted Harvard Business Review audit from 2011 (2,241 US companies, 23% never responded, 42-hour average). It is fifteen years old, one author ran InsideSales.com, and the [original](https://hbr.org/2011/03/the-short-life-of-online-sales-leads) is behind a paywall. I could only confirm the figures as quoted in a [2011 SmartCompany article](https://www.smartcompany.com.au/marketing/20110704-are-you-letting-online-leads-go-cold/). Clio’s law-firm figures were blocked to me, so they are out too. A UK dental test (40% silent after a week) is real but British and small.
 
-The week 3 film and still carry “Leadferno, 2024” on screen. Ask Leadferno whether they mind being named in paid ads before Meta 1 and Google 3 run. The page those ads point to should show the source as well.
+The week 3 film, the week 3 still and the week 7 film carry “Leadferno, 2024” on screen. Ask Leadferno whether they mind being named in paid ads before Meta 1 and Google 3 run. The page those ads point to should show the source as well.
 
 ## For a lawyer
 
