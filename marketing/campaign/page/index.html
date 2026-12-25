@@ -15,7 +15,7 @@ p{margin:0;max-width:66ch}button{font:inherit;color:inherit;cursor:pointer}
 :focus-visible{outline:3px solid var(--br);outline-offset:3px;border-radius:8px}
 #top{background:var(--g);color:var(--b);padding-bottom:0}
 #top p{margin-top:18px;font-size:18px;max-width:58ch;color:#DDE5DC}
-.reel{display:flex;align-items:flex-start;gap:12px;overflow-x:auto;scroll-snap-type:x proximity;margin-top:34px;padding:4px max(5vw,16px) 40px;margin-inline:calc(-1*max(5vw,16px));scrollbar-color:#5d7a6b transparent}
+.reel{display:flex;align-items:flex-start;gap:12px;overflow-x:auto;scroll-snap-type:x proximity;margin-top:28px;padding:10px max(5vw,16px) 40px;margin-inline:calc(-1*max(5vw,16px));scrollbar-color:#5d7a6b transparent}
 .reel button{flex:none;width:clamp(132px,13vw,168px);scroll-snap-align:center;border:0;background:none;padding:0;text-align:left}
 .reel .pic{aspect-ratio:9/16;border-radius:14px;overflow:hidden;background:var(--gd);display:grid;place-items:center;padding:12px;font-weight:800;font-size:17px;line-height:1.15;letter-spacing:-.02em;color:var(--b);outline:3px solid transparent;outline-offset:3px;transition:outline-color .15s}
 .reel img{width:100%;height:100%;object-fit:cover;display:block}.reel .pic:has(img){padding:0}
@@ -25,7 +25,7 @@ p{margin:0;max-width:66ch}button{font:inherit;color:inherit;cursor:pointer}
 .media{display:grid;gap:14px;position:sticky;top:20px}
 .media video,.media .ph{width:100%;aspect-ratio:9/16;border-radius:18px;background:var(--gd);display:block;object-fit:cover}
 .media .ph{display:grid;place-items:center;color:var(--b);padding:28px;text-align:center;font-weight:600}
-.media img{width:100%;border-radius:18px;display:block}
+.media img{width:100%;border-radius:18px;display:block}.media figure{margin:0}.media figcaption{font-size:14px;color:var(--mut);margin-top:8px}
 .sub{color:var(--mut);margin-top:12px;font-size:17px}
 .tabs{display:flex;gap:8px;flex-wrap:wrap;margin:28px 0 18px}
 .tabs button{border:1.5px solid var(--ln);background:none;border-radius:99px;min-height:44px;padding:8px 18px;font-weight:600}
@@ -60,7 +60,7 @@ const pad=n=>String(n).padStart(2,'0');let D,cur=1,tab='film';
 const copy=txt=>{const b=el('button',{class:'cp',type:'button',text:'Copy'});b.addEventListener('click',async()=>{try{await navigator.clipboard.writeText(txt);b.textContent='Copied';b.classList.add('ok')}catch{b.textContent='Select and copy'}setTimeout(()=>{b.textContent='Copy';b.classList.remove('ok')},1600)});return b};
 const card=(h,txt)=>el('article',{class:'post'},el('header',{},el('h3',{text:h}),copy(txt)),el('div',{class:'t',text:txt}));
 function week(n,scroll){cur=n;const w=D.weeks[n-1],p=pad(n),box=$('#wk');[...$('#reel').children].forEach((b,i)=>b.setAttribute('aria-pressed',i===n-1));
- const m=el('div',{class:'media'});if(w.has.film){const v=el('video',{src:`films/w${p}.mp4`,controls:'',playsinline:'',preload:'metadata','aria-label':`Week ${n} video, ${w.film.title}`});if(w.has.poster)v.poster=`posters/w${p}.jpg`;m.append(v)}else m.append(el('div',{class:'ph',text:`Video: ${w.film.title}`}));
+ const m=el('div',{class:'media'});if(w.has.film){const v=el('video',{src:`films/w${p}.mp4`,controls:'',playsinline:'',preload:'metadata','aria-label':`Week ${n} video, ${w.film.title}`});if(w.has.poster)v.poster=`posters/w${p}.jpg`;m.append(v)}else m.append(el('figure',{},el('img',{src:`posters/w${p}.jpg`,alt:`Week ${n}, one frame of the video ${w.film.title}`}),el('figcaption',{text:'The video is still rendering. This is one frame of it.'})));
  if(w.has.still)m.append(el('img',{src:`stills/w${p}.jpg`,alt:`Week ${n} still. ${w.still.headline}`}));
  const T={film:['Video post',w.post_days.film],words_post:['Words only',w.post_days.words_post],still:['Still',w.post_days.still]};if(w.email)T.email=['Email',w.post_days.email];if(!T[tab])tab='film';
  const body=el('div'),tabs=el('div',{class:'tabs',role:'group','aria-label':'What to post'});
@@ -70,7 +70,7 @@ function week(n,scroll){cur=n;const w=D.weeks[n-1],p=pad(n),box=$('#wk');[...$('
   if(k==='still')a.push(card('Headline on the picture',w.still.headline),card('Caption',w.still.caption));
   if(k==='email')a.push(card('Subject',w.email.subject),card('Preview line',w.email.preview),card('Body',w.email.body));body.replaceChildren(...a)};
  for(const[k,[l,d]]of Object.entries(T))tabs.append(el('button',{type:'button','data-k':k,'aria-pressed':'false',text:`${l}, ${d}`,on:()=>show(k)}));
- box.replaceChildren(m,el('div',{},el('h2',{text:w.film.title}),el('p',{class:'sub',text:w.belief}),tabs,body));show(tab);
+ box.replaceChildren(m,el('div',{},el('h2',{text:w.film.title}),el('p',{class:'sub',text:`What the viewer should think: ${w.belief}`}),tabs,body));show(tab);
  if(scroll)box.scrollIntoView({behavior:matchMedia('(prefers-reduced-motion:reduce)').matches?'auto':'smooth',block:'start'})}
 fetch('data.json').then(r=>r.json()).then(d=>{D=d;
  $('#reel').append(...d.weeks.map(w=>el('button',{type:'button','aria-pressed':'false',on:()=>week(w.week,true)},el('div',{class:'pic'},w.has.poster?el('img',{src:`posters/w${pad(w.week)}.jpg`,alt:'',loading:'lazy'}):document.createTextNode(w.film.title)),el('span',{text:`Week ${w.week}. ${w.film.title}`}))));
