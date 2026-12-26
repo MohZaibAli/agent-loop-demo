@@ -4,10 +4,10 @@
 <script type="importmap">{"imports":{"three":"../lib/three.module.js","three/addons/":"../lib/addons/"}}</script>
 <style>html,body{margin:0;background:#000}#root{position:relative;width:1080px;height:1920px;overflow:hidden;background:#050b08}canvas{position:absolute;inset:0;width:100%;height:100%;display:block}</style></head>
 <body>
-<div id="root" data-composition-id="w09" data-start="0" data-duration="8" data-width="1080" data-height="1920" data-no-timeline>
+<div id="root" data-composition-id="w09" data-start="0" data-duration="8.5" data-width="1080" data-height="1920" data-no-timeline>
   <canvas data-stage></canvas>
   <!-- sound: data-start = moment of the event minus transient_at in audio/sfx.json -->
-  <audio id="a1" src="../audio/room_night.wav" data-start="0" data-duration="8" data-volume="0.398"></audio>
+  <audio id="a1" src="../audio/room_night.wav" data-start="0" data-duration="8.500" data-volume="0.398"></audio>
   <audio id="a2" src="../audio/pen_write.wav" data-start="0" data-duration="0.60" data-volume="0.42"></audio>
   <audio id="a3" src="../audio/tick_2.wav" data-start="0.8596" data-duration="0.56" data-volume="0.14"></audio>
   <audio id="a4" src="../audio/whoosh_soft.wav" data-start="0.70" data-duration="1.359" data-volume="0.133"></audio>
@@ -15,7 +15,8 @@
   <audio id="a6" src="../audio/plate_down.wav" data-start="2.3718" data-duration="0.555" data-volume="0.2"></audio>
   <audio id="a7" src="../audio/cord_slide.wav" data-start="3.52" data-duration="1.145" data-volume="0.26"></audio>
   <audio id="a8" src="../audio/plate_down.wav" data-start="4.7818" data-duration="0.555" data-volume="0.537"></audio>
-  <audio id="a9" src="../audio/end_chord.wav" data-start="5.7896" data-duration="2.21" data-volume="0.531"></audio>
+  <audio id="a9" src="../audio/end_chord.wav" data-start="6.650" data-duration="1.850" data-volume="0.531" data-fade-out="0.35"></audio>
+  <audio id="asw" src="../audio/switch_on.wav" data-start="6.568" data-duration="0.526" data-volume="0.62"></audio>
 </div>
 <script type="module">
 import { THREE, film, seg, ring, lerp, ease, clamp, C } from '../set/studio.js';
@@ -29,7 +30,7 @@ const ungrade = (hex, ex) => { const A = [[.59719, .35458, .04823], [.07600, .90
 // the overhead light on the wall: one soft pool behind the plate, stretched upwards, dark at the corners
 function pool() { const c = document.createElement('canvas'); c.width = 256; c.height = 456; const x = c.getContext('2d'), im = x.createImageData(256, 456); for (let j = 0; j < 456; j++) for (let i = 0; i < 256; i++) { const X = (i / 255 - .5) * 2, Y = j / 455 - .56, r = Math.hypot(X / .92, Y / (Y < 0 ? .50 : .34)), v = .16 + .84 * Math.pow(1 - ease.soft(clamp(r / 1.12)), 1.15); im.data.set([v * 255, v * 255, v * 255, 255], (j * 256 + i) * 4); } x.putImageData(im, 0, 0); const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.NoColorSpace; return t; }
 
-film('w09', { w: 1080, h: 1920, duration: 8, fps: 24, build: async S => {
+film('w09', { w: 1080, h: 1920, duration: 8.5, fps: 24, build: async S => {
   const m = await materials(), EX = 1.12; S.scene.background = new THREE.Color('#020504');
   // the desk: its front comes right up under the edge, so there is no gap
   const D = await desk(S); D.children[1].position.set(0, -2.575, 5.402); { const g = D.children[0].geometry, q = g.attributes.position, n = g.attributes.normal, uv = g.attributes.uv; for (let i = 0; i < q.count; i++) if (n.getZ(i) > .75) uv.setXY(i, q.getX(i) / 5.2 + .37, q.getY(i) / 5.2 * 2 + .2); }

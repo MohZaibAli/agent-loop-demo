@@ -1,0 +1,24 @@
+<!doctype html><meta charset=utf-8><title>WillContact logo</title><style>
+@font-face{font-family:"Plus Jakarta Sans";src:url("../brand/kit/font/PlusJakartaSans_wght.ttf");font-weight:200 800}
+*{box-sizing:border-box;margin:0}@page{size:1600px 2060px;margin:0}
+body{width:1600px;font:600 22px/1.45 "Plus Jakarta Sans",sans-serif;color:#1E3B2E;background:#F3EEE2;-webkit-print-color-adjust:exact}
+.g{background:#1E3B2E;color:#F3EEE2}.hero{height:560px;display:grid;place-items:center}
+.row{display:grid;grid-template-columns:repeat(3,1fr)}.row>div{height:430px;display:grid;place-items:center;position:relative}
+.cap{position:absolute;left:36px;bottom:26px;right:36px;font-size:19px}
+h2{font-size:34px;letter-spacing:-.03em;line-height:1.1;font-weight:800;margin-bottom:14px}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:0}.two>div{padding:56px 64px;height:470px}
+.space{position:relative;display:inline-block;margin-top:28px;padding:44px;background:#E4DDCB}.space img{display:block;width:470px;background:#F3EEE2}
+.space i{position:absolute;width:44px;height:44px;border-radius:50%;background:#F0B64A}
+.sw{display:flex;gap:0;margin-top:26px;border-radius:14px;overflow:hidden;border:2px solid #F3EEE2}.sw div{flex:1;height:150px;padding:18px 20px;display:flex;flex-direction:column;justify-content:flex-end;font-size:19px;line-height:1.35}
+.no{display:grid;grid-template-columns:repeat(4,1fr);border-top:1px solid rgba(30,59,46,.16)}.no>div{height:300px;border-right:1px solid rgba(30,59,46,.16);display:grid;place-items:center;position:relative}.no>div:last-child{border:0}
+</style>
+<div class="hero g"><img src="kit/logo/willcontact-on-dark.svg" width="1120"></div>
+<div class="row"><div><img src="kit/logo/willcontact.svg" width="380"><p class="cap">The logo. Use this first.</p></div><div style="background:#E9E2D2"><img src="kit/stacked/willcontact-stacked.svg" width="270"><p class="cap">Stacked, for phone screens, squares and circles.</p></div><div><div style="display:flex;align-items:flex-end;gap:26px"><img src="kit/icon/icon.svg" width="176"><img src="kit/icon/icon-small.svg" width="48"><img src="kit/icon/icon-small.svg" width="24"></div><p class="cap">The icon, for apps and browser tabs.</p></div></div>
+<div class="two g"><div style="background:#F3EEE2;color:#1E3B2E"><h2>Give it room</h2><p>Leave at least one dot of the i on every side. Never smaller than 90 px wide on a screen, 25 mm in print. Below that, use the icon.</p><div class="space"><img src="kit/logo/willcontact.svg"><i style="left:0;top:0"></i><i style="right:0;top:0"></i><i style="left:0;bottom:0"></i><i style="right:0;bottom:0"></i></div></div>
+<div><h2>Three colors</h2><p>Brass is the light that is on. Never set brass letters on bone: use the version for light backgrounds, where the green case holds the brass.</p><div class="sw"><div style="background:#1E3B2E">Green<br>#1E3B2E</div><div style="background:#F3EEE2;color:#1E3B2E">Bone<br>#F3EEE2</div><div style="background:#F0B64A;color:#1E3B2E">Brass<br>#F0B64A</div></div></div></div>
+<div class="no" id="no"></div>
+<script>
+const P=async f=>(await (await fetch(f)).text());
+(async()=>{const dk=document.getElementById('no');const S=window.__svg;const mk=(html,t)=>{const d=document.createElement('div');d.innerHTML=html+`<p class="cap">${t}</p>`;dk.append(d)};
+mk(S.off,'Never switch it off. The dot stays at the top.');mk(S.recol,'Never change the colors.');mk(`<div style="transform:scale(1,1.7)">${S.ok}</div>`,'Never stretch it.');mk(`<div style="width:100%;height:100%;position:absolute;inset:0;background:#B9A98A"></div><div style="position:relative">${S.dark}</div>`,'Never put it where it is hard to read.');})();
+</script>

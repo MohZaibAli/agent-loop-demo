@@ -25,7 +25,7 @@ film('w07-still', { w: 1080, h: 1350, duration: 1, fps: 24, build: async S => {
   S.lamp.position.set(-8.5, 4.0, 1.6); S.lamp.target.position.copy(k); S.lamp.angle = .34; S.lamp.penumbra = .7; S.lampSize = .3; S.lamp.color.set('#ffdcb4'); S.lamp.intensity = 210; S.win.position.set(-3, 5, 9); S.win.color.set('#a9c2b4'); S.win.intensity = .4; S.hemi.intensity = .16; S.scene.environmentIntensity = .24;
   say(S, [{ at: -2, out: 9, text: '“Sorry, I was driving.”\nBooked on the\nsecond call.', y: 84, size: 87 }]);
   const box = [...document.getElementById('root').children].pop(), rows = [...box.children].map(m => m.firstChild); box.style.maxWidth = 'none'; rows[0].innerHTML = '<span>“</span>Sorry, I was driving<span>.</span><span style="margin-left:-.24em">”</span>'; const hang = rows[0].firstChild.getBoundingClientRect().width; box.style.left = 84 - hang + 'px'; rows[1].parentNode.style.paddingLeft = rows[2].parentNode.style.paddingLeft = hang + 'px'; // the opening quote hangs in the margin
-  const lg = document.createElement("img"); lg.src = asset("logos/current/lockup-dark.svg"); await lg.decode(); lg.style.cssText = "position:absolute;left:84px;bottom:72px;width:230px;z-index:5"; document.getElementById("root").append(lg);
+  const lg = document.createElement("img"); lg.src = asset("logos/current/stacked-dark.svg"); await lg.decode(); lg.style.cssText = "position:absolute;left:84px;bottom:72px;width:196px;z-index:5"; document.getElementById("root").append(lg);
   S.cam = { pos: [k.x - .42, k.y + 1.075, k.z + 5.6], look: [k.x - .29, k.y + .30, k.z], fov: 19.5, aperture: .035, focus: k.clone().addScaledVector(nrm, .22).toArray(), roll: 0 }; return () => {};
 } });
 </script>

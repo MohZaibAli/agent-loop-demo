@@ -24,7 +24,7 @@ film('w04-still', { w: 1080, h: 1350, duration: 1, fps: 24, build: async S => {
   const st = new THREE.CanvasTexture(sh), sq = new THREE.Mesh(new THREE.PlaneGeometry(3.6, 1.8), new THREE.MeshBasicMaterial({ map: st, transparent: true, depthWrite: false })); sq.rotation.x = -Math.PI / 2; sq.position.y = .001; S.add(sq);
   S.lamp.position.set(-2.4, 5.2, 2.4); S.lamp.target.position.set(0, .3, 0); S.lamp.angle = .3; S.lamp.penumbra = .9; S.lampSize = .25; S.lamp.intensity = 120; S.win.intensity = .35; S.hemi.intensity = .35; S.scene.environmentIntensity = .34;
   say(S, [{ at: 0, out: 9, text: 'They rang.\nThen they\nfound a guy.', y: 84, size: 150 }]); S.dom.push(() => document.querySelectorAll('#root > div div div').forEach(e => { e.style.transform = 'none'; }));
-  const lg = document.createElement('img'); lg.src = asset('logos/current/lockup-dark.svg'); await lg.decode(); lg.style.cssText = 'position:absolute;left:84px;bottom:72px;width:230px;z-index:5'; document.getElementById('root').append(lg);
+  const lg = document.createElement('img'); lg.src = asset('logos/current/stacked-dark.svg'); await lg.decode(); lg.style.cssText = 'position:absolute;left:84px;bottom:72px;width:196px;z-index:5'; document.getElementById('root').append(lg);
   const cx = -.27, el = .17, d = 7, H = 1.93, Y = H / 2 - .20; S.cam = { pos: [cx, Y + Math.sin(el) * d, Math.cos(el) * d], look: [cx, Y, 0], fov: 2 * Math.atan(H / 2 / d) * 180 / Math.PI, aperture: .02, focus: [0, .3, .35], roll: 0 }; return () => {};
 } });
 </script>

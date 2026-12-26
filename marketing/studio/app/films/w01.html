@@ -4,10 +4,10 @@
 <script type="importmap">{"imports":{"three":"../lib/three.module.js","three/addons/":"../lib/addons/"}}</script>
 <style>html,body{margin:0;background:#000}#root{position:relative;width:1080px;height:1920px;overflow:hidden;background:#050b08}canvas{position:absolute;inset:0;width:100%;height:100%;display:block}</style></head>
 <body>
-<div id="root" data-composition-id="w01" data-start="0" data-duration="9" data-width="1080" data-height="1920" data-no-timeline>
+<div id="root" data-composition-id="w01" data-start="0" data-duration="9.5" data-width="1080" data-height="1920" data-no-timeline>
   <canvas data-stage></canvas>
   <!-- sound: five tears, each quicker (data-playback-rate), the fifth cut short; one fibre gives at 4.22; Friday falls without a sound; lamp chain; brand chord -->
-  <audio id="a0" src="../audio/room_night.wav" data-start="0" data-duration="9" data-volume="0.398"></audio>
+  <audio id="a0" src="../audio/room_night.wav" data-start="0" data-duration="9.500" data-volume="0.398"></audio>
   <audio id="a1" src="../audio/paper_tear.wav" data-start="0.175" data-duration="0.979" data-volume="0.72"></audio>
   <audio id="a2" src="../audio/paper_tear.wav" data-start="0.983" data-duration="0.851" data-volume="0.74" data-playback-rate="1.15"></audio>
   <audio id="a3" src="../audio/paper_tear.wav" data-start="1.672" data-duration="0.753" data-volume="0.76" data-playback-rate="1.3"></audio>
@@ -15,7 +15,8 @@
   <audio id="a5" src="../audio/paper_tear.wav" data-start="2.95" data-duration="0.4" data-volume="0.84" data-playback-rate="1.25" data-fade-out="0.05"></audio>
   <audio id="a6" src="../audio/paper_tear.wav" data-start="4.205" data-duration="0.08" data-volume="0.4" data-media-start="0.20" data-fade-out="0.03"></audio>
   <audio id="a7" src="../audio/lamp_off.wav" data-start="6.705" data-duration="0.641" data-volume="0.42"></audio>
-  <audio id="a8" src="../audio/end_chord.wav" data-start="7.08" data-duration="1.92" data-volume="0.531" data-fade-out="0.3"></audio>
+  <audio id="a8" src="../audio/end_chord.wav" data-start="7.610" data-duration="1.890" data-volume="0.531" data-fade-out="0.3"></audio>
+  <audio id="asw" src="../audio/switch_on.wav" data-start="7.528" data-duration="0.526" data-volume="0.62"></audio>
 </div>
 <script type="module">
 import { THREE, film, seg, spring, ring, lerp, clamp, ease, C, rand } from '../set/studio.js';
@@ -26,7 +27,7 @@ import { setup, smooth } from '../films/w01-paper.js';
 // ---- the beats, in seconds. rip = the moment a sheet comes free, dur = how long it peels first
 const RIP = [.72, 1.46, 2.10, 2.66], DUR = [.72, .42, .34, .27], FRI = { peel: .24, rip: 3.14, cling: 3.86, slip: 4.22, go: 4.66 }, T = { caption: 3.08, off: 6.86, end: 6.72 };
 const Z = 1.2, G = 29; // paper falls slower than a stone
-film('w01', { w: 1080, h: 1920, duration: 9, fps: 24, build: async S => {
+film('w01', { w: 1080, h: 1920, duration: 9.5, fps: 24, build: async S => {
   await desk(S); await wall(S);
   await setup(); const faces = [['MON', 'January 4'], ['TUE', 'January 5'], ['WED', 'January 6'], ['THU', 'January 7'], ['FRI', 'January 8']].map(a => dayFace(...a)); faces.push(noteFace([['Found', 92, 452, 158], ['someone else.', 92, 652, 144], ['Thanks', 92, 946, 150], ['though.', 92, 1140, 150]]));
   const cal = await padOf(S, { x: 0, z: Z }, faces), sh = cal.sheets;

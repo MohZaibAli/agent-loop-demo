@@ -21,7 +21,7 @@ film('w11-still', { w: 1080, h: 1350, duration: 1, fps: 24, build: async S => {
   sun.sun(.15, .30, [0, 0, 1.9], { k: 4.6, col: '#ffcf8c', l: -.62, r: .62 });
   S.lamp.intensity = 0; S.hemi.color.set('#9fb4b0'); S.hemi.groundColor.set('#4a3018'); S.hemi.intensity = .34; S.scene.environmentIntensity = .34; Object.assign(S.look, { exposure: 1.0, vignette: .3, bloom: .015 });
   say(S, [{ at: -2, out: 9, text: 'She runs the desk.\nYou’re still\nthe boss.', y: 76, size: 98 }]);
-  const lg = document.createElement("img"); lg.src = asset("logos/current/lockup-dark.svg"); await lg.decode(); lg.style.cssText = "position:absolute;right:84px;bottom:72px;width:230px;z-index:5"; document.getElementById("root").append(lg);
+  const lg = document.createElement("img"); lg.src = asset("logos/current/stacked-dark.svg"); await lg.decode(); lg.style.cssText = "position:absolute;right:84px;bottom:72px;width:196px;z-index:5"; document.getElementById("root").append(lg);
   S.cam = { pos: [0, 4.6, 3.1], look: [0, 0, 1.62], fov: 23.5, aperture: .03, focus: [0, .02, 1.95], roll: 0 }; return () => {};
 } });
 </script>

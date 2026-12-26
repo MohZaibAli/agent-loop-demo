@@ -24,7 +24,7 @@ film('w09-still', { w: 1080, h: 1350, duration: 1, fps: 24, build: async S => {
   S.look.vignette = .25; S.look.bloom = .003; S.look.exposure = EX; S.win.castShadow = false; S.win.color.set('#ffdcb4'); S.win.position.set(-1.5, 5, 9); S.win.intensity = .6; S.hemi.intensity = .8; S.hemi.color.set('#7fa08e'); S.scene.environmentIntensity = .1;
   S.lamp.position.set(-3.2, 3.6, Z + 1.5); S.lamp.target.position.set(.1, .3, Z + .2); S.lamp.angle = .40; S.lamp.penumbra = .95; S.lampSize = .10; S.lamp.intensity = 170;
   say(S, [{ at: 0, out: 9, text: 'She’s an AI.\nShe’ll tell you\nso herself.', y: 84, size: 124 }]); S.dom.push(() => document.querySelectorAll('#root > div div div').forEach(e => e.style.transform = 'none'));
-  const lg = document.createElement('img'); lg.src = asset('logos/current/lockup-dark.svg'); await lg.decode(); lg.style.cssText = 'position:absolute;left:84px;bottom:72px;width:230px;z-index:5'; document.getElementById('root').append(lg);
+  const lg = document.createElement('img'); lg.src = asset('logos/current/stacked-dark.svg'); await lg.decode(); lg.style.cssText = 'position:absolute;left:84px;bottom:72px;width:196px;z-index:5'; document.getElementById('root').append(lg);
   S.cam = { pos: [.25, .52, Z + 4.4], look: [.02, .53, Z], fov: 23.8, aperture: .02, focus: [0, .34, Z + .30], roll: 0 }; return () => {};
 } });
 </script>

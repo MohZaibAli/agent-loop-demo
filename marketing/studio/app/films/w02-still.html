@@ -25,7 +25,7 @@ film('w02-still', { w: 1080, h: 1350, duration: 1, fps: 24, build: async S => {
   glow.position.set(c.x + .9, .5, c.z + 2.4); glow.color.set('#ffb058'); glow.intensity = 4; glow.distance = 4.2;
   B.board.traverse(o => { if (o.isMesh && (o.material.map || o.material.vertexColors)) o.material.color.set('#ffd89c'); });
   say(S, [{ at: -2, out: 9, text: 'You lock the door.\nThe form stays open.', y: 864, size: 80 }]);
-  { const d = document.createElement('div'); d.style.cssText = 'position:absolute;left:84px;bottom:76px;width:230px;z-index:6'; d.innerHTML = await (await fetch(asset('logos/current/lockup-dark.svg'))).text(); const v = d.querySelector('svg'); v.setAttribute('width', 230); v.removeAttribute('height'); v.style.display = 'block'; document.getElementById('root').append(d); }
+  { const d = document.createElement('div'); d.style.cssText = 'position:absolute;left:84px;bottom:76px;width:196px;z-index:6'; d.innerHTML = await (await fetch(asset('logos/current/stacked-dark.svg'))).text(); const v = d.querySelector('svg'); v.setAttribute("width", 196); v.removeAttribute('height'); v.style.display = 'block'; document.getElementById('root').append(d); }
   S.cam = { pos: [c.x - 1.5, 1.7, c.z + 14.0], look: [c.x + 1.06, .34, c.z], fov: 30, aperture: .09, focus: [c.x, 2, c.z], roll: 0 };
   return () => {};
 } });

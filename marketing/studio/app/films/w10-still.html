@@ -21,7 +21,7 @@ film('w10-still', { w: 1080, h: 1350, duration: 1, fps: 24, build: async S => {
   S.win.position.set(5.5, 8.5, 5); S.win.target.position.set(0, 1.2, -4); S.win.color.set('#b9ccd2'); S.win.intensity = 1.3; S.hemi.color.set('#6f8f93'); S.hemi.intensity = .32; S.scene.environmentIntensity = .28; S.look.exposure = 1.12; S.look.vignette = .3;
   S.lamp.position.set(hubX - 2.6, 1.5, hz - .5); S.lamp.target.position.set(hubX - .1, 0, hz + .05); S.lamp.angle = .7; S.lamp.penumbra = 1; S.lampSize = .12; S.lamp.color.set('#ffd9a6'); S.lamp.intensity = 13;
   say(S, [{ at: -2, out: 9, text: 'One line on your site.', y: 730, size: 88 }, { at: -2, out: 9, text: 'Same form.', y: 958, size: 88 }]);
-  const lg = document.createElement("img"); lg.src = asset("logos/current/lockup-dark.svg"); await lg.decode(); lg.style.cssText = "position:absolute;right:84px;bottom:72px;width:230px;z-index:5"; document.getElementById("root").append(lg);
+  const lg = document.createElement("img"); lg.src = asset("logos/current/stacked-dark.svg"); await lg.decode(); lg.style.cssText = "position:absolute;right:84px;bottom:72px;width:196px;z-index:5"; document.getElementById("root").append(lg);
   const pitch = Math.atan((675 - 322) / F); S.cam = { pos: [0, H, cz], look: [0, H - Math.tan(pitch) * 5, cz - 5], fov: 30, aperture: .02, focus: [0, .05, hz], roll: 0 }; return () => {};
 } });
 </script>

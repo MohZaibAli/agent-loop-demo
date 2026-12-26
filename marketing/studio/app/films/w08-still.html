@@ -18,7 +18,7 @@ film('w08-still', { w: 1080, h: 1350, duration: 1, fps: 24, build: async S => {
   const W = await sandwich(S, { leg: 1.0 }), cr = await crumbs(S, B, [[838, 1290, .028], [778, 1246, .014], [880, 1350, .018], [800, 1352, .010], [962, 1376, .012], [968, 1096, .015]], [960, 1240]), D = await windowLight(S, { aim: [.2, 1.0], from: -1, lampOff: .22, sun: .42 }); S.win.shadow.normalBias = .09; S.win.shadow.bias = -.0016; D.daybreak(1); S.lamp.intensity *= .5; S.hemi.intensity = .86; S.scene.environmentIntensity = .42; S.look.exposure = .92;
   { const w = B.on(1280, 1270); w.x += .05; W.put(w, { ry: -.16, slope: -.03 }); } cr.fly(3);
   say(S, [{ at: -2, out: 9, text: 'She never asks\nfor lunch.\nShe books\naround yours.', y: 76, size: 96 }]);
-  { const d = document.createElement('div'); d.style.cssText = 'position:absolute;right:84px;bottom:76px;width:230px;z-index:6'; d.innerHTML = await (await fetch(asset('logos/current/lockup.svg'))).text(); const v = d.querySelector('svg'); v.setAttribute('width', 230); v.removeAttribute('height'); v.style.display = 'block'; document.getElementById('root').append(d); }
+  { const d = document.createElement('div'); d.style.cssText = 'position:absolute;right:84px;bottom:76px;width:196px;z-index:6'; d.innerHTML = await (await fetch(asset('logos/current/stacked.svg'))).text(); const v = d.querySelector('svg'); v.setAttribute("width", 196); v.removeAttribute('height'); v.style.display = 'block'; document.getElementById('root').append(d); }
   const f = B.on(620, base(2) - 90); S.cam = { pos: [f.x + .62, 5.0, f.z + 4.0], look: [f.x + .22, f.y, f.z - 1.17], fov: 26, aperture: .10, focus: [f.x, f.y, f.z], roll: 0 };
   return () => {};
 } });

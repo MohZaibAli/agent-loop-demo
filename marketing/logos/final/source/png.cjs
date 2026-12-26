@@ -1,0 +1,5 @@
+const {chromium}=require('playwright'),fs=require('fs'),path=require('path');(async()=>{const b=await chromium.launch();const K=__dirname+'/kit/';
+const J=[];for(const [d,w] of [['logo',2400],['stacked',1600]])for(const f of fs.readdirSync(K+d))if(f.endsWith('.svg'))J.push([d+'/'+f,w,null,d+'/'+f.replace('.svg','.png')]);
+for(const s of [1024,512,192])J.push(['icon/icon-square.svg',s,s,`icon/icon-${s}.png`]);J.push(['icon/icon-square.svg',180,180,'icon/apple-touch-icon.png'],['icon/avatar.svg',1080,1080,'icon/avatar-1080.png']);for(const s of [16,32,48])J.push(['icon/icon-small.svg',s,s,`icon/favicon-${s}.png`]);
+for(const [src,w,h,out] of J){const svg=fs.readFileSync(K+src,'utf8');const vb=svg.match(/viewBox="([^"]+)"/)[1].split(' ').map(Number);const H=h||Math.round(w*vb[3]/vb[2]);const p=await b.newPage({viewport:{width:w,height:H}});await p.setContent(`<style>*{margin:0}svg{display:block;width:${w}px;height:${H}px}</style>${svg}`);await p.screenshot({path:K+out,omitBackground:true});await p.close();}
+await b.close();})();

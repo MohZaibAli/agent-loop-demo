@@ -4,15 +4,16 @@
 <script type="importmap">{"imports":{"three":"../lib/three.module.js","three/addons/":"../lib/addons/"}}</script>
 <style>html,body{margin:0;background:#000}#root{position:relative;width:1080px;height:1920px;overflow:hidden;background:#050b08}canvas{position:absolute;inset:0;width:100%;height:100%;display:block}</style></head>
 <body>
-<div id="root" data-composition-id="w11" data-start="0" data-duration="9" data-width="1080" data-height="1920" data-no-timeline>
+<div id="root" data-composition-id="w11" data-start="0" data-duration="9.5" data-width="1080" data-height="1920" data-no-timeline>
   <canvas data-stage></canvas>
-  <audio id="a0" src="../audio/room_morning.wav" data-start="0" data-duration="9" data-volume="0.36"></audio>
+  <audio id="a0" src="../audio/room_morning.wav" data-start="0" data-duration="9.500" data-volume="0.36"></audio>
   <audio id="a1" src="../audio/keys_down.wav" data-start="0.12" data-duration="0.553" data-volume="0.42"></audio>
   <audio id="a2" src="../audio/w11_skid.wav" data-start="0.14" data-duration="2.5" data-volume="0.2"></audio>
   <audio id="a3" src="../audio/keys_down.wav" data-start="0.33" data-duration="0.553" data-volume="0.13"></audio>
   <audio id="a4" src="../audio/w11_tag.wav" data-start="2.16" data-duration="1.218" data-volume="0.36"></audio>
   <audio id="a5" src="../audio/w11_sprinkler.wav" data-start="3.0" data-duration="3.9" data-volume="0.08"></audio>
-  <audio id="a6" src="../audio/end_chord.wav" data-start="7" data-duration="2" data-volume="0.531"></audio>
+  <audio id="a6" src="../audio/end_chord.wav" data-start="7.770" data-duration="1.730" data-volume="0.531" data-fade-out="0.35"></audio>
+  <audio id="asw" src="../audio/switch_on.wav" data-start="7.688" data-duration="0.526" data-volume="0.62"></audio>
 </div>
 <script type="module">
 import { THREE, film, seg, spring, ring, lerp, ease, clamp, C } from '../set/studio.js';
@@ -22,7 +23,7 @@ import { say, endcard } from '../set/type.js';
 // ---- the beats, in seconds
 const T = { hit: .14, stop: 2.55, tip: 1.90, knock: 2.30, low: 3.70, dark: 5.70, keep: 4.45, fall: 6.90, end: 6.88 }, Z0 = .9, Z1 = EDGE + .09, X0 = -.05, SIZE = 120;
 
-film('w11', { w: 1080, h: 1920, duration: 9, fps: 24, build: async S => {
+film('w11', { w: 1080, h: 1920, duration: 9.5, fps: 24, build: async S => {
   S.scene.background = new THREE.Color('#010302'); await sunDesk(S); const w = await wall(S);
   const b = await bunch(S), sun = await evening(S, w, { pane: 1.9, target: [X0, 0, EDGE] });
   const root = document.getElementById('root'), ground = document.createElement('div'); ground.style.cssText = `position:absolute;inset:0;background:${C.green};z-index:6;opacity:0`; root.append(ground); S.dom.push(t => { ground.style.opacity = seg(t, T.fall + .05, .38, ease.soft) * .999; });

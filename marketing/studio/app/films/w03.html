@@ -4,11 +4,11 @@
 <script type="importmap">{"imports":{"three":"../lib/three.module.js","three/addons/":"../lib/addons/"}}</script>
 <style>html,body{margin:0;background:#000}#root{position:relative;width:1080px;height:1920px;overflow:hidden;background:#050b08}canvas{position:absolute;inset:0;width:100%;height:100%;display:block}</style></head>
 <body>
-<div id="root" data-composition-id="w03" data-start="0" data-duration="9" data-width="1080" data-height="1920" data-no-timeline>
+<div id="root" data-composition-id="w03" data-start="0" data-duration="9.5" data-width="1080" data-height="1920" data-no-timeline>
   <canvas data-stage></canvas>
   <!-- sound: data-start = moment of the event minus the file's transient_at -->
   <audio id="a0" src="../audio/room_night.wav" data-start="0" data-duration="1.25" data-volume="0.09"></audio>
-  <audio id="a1" src="../audio/room_night.wav" data-start="1.25" data-duration="7.75" data-volume="0.398"></audio>
+  <audio id="a1" src="../audio/room_night.wav" data-start="1.25" data-duration="8.250" data-volume="0.398"></audio>
   <audio id="a2" src="../audio/whoosh_soft.wav" data-start="1.02" data-duration="1.359" data-volume="0.12"></audio>
   <audio id="a3" src="../audio/paper_slip.wav" data-start="1.17" data-duration="0.856" data-volume="0.26"></audio>
   <audio id="a4" src="../audio/paper_slip.wav" data-start="1.32" data-duration="0.856" data-volume="0.18"></audio>
@@ -17,7 +17,8 @@
   <audio id="a7" src="../audio/paper_on_spike.wav" data-start="3.101" data-duration="0.638" data-volume="0.58"></audio>
   <audio id="a8" src="../audio/paper_on_spike.wav" data-start="3.471" data-duration="0.638" data-volume="0.74"></audio>
   <audio id="a9" src="../audio/lamp_off.wav" data-start="6.515" data-duration="0.641" data-volume="0.34"></audio>
-  <audio id="a10" src="../audio/end_chord.wav" data-start="6.8" data-duration="2.2" data-volume="0.531"></audio>
+  <audio id="a10" src="../audio/end_chord.wav" data-start="7.330" data-duration="2.170" data-volume="0.531" data-fade-out="0.35"></audio>
+  <audio id="asw" src="../audio/switch_on.wav" data-start="7.248" data-duration="0.526" data-volume="0.62"></audio>
 </div>
 <script type="module">
 import { THREE, C, film, seg, ring, lerp, clamp, ease, rand, asset } from '../set/studio.js';
@@ -69,7 +70,7 @@ const HOVER = [
   { p: [-.70, 1.05, -2.30], r: [1.85, -.35, -.36], c: .24, side: -1 },
 ];
 
-film('w03', { w: 1080, h: 1920, duration: 9, fps: 24, build: async S => {
+film('w03', { w: 1080, h: 1920, duration: 9.5, fps: 24, build: async S => {
   S.shutter = .22; // a short shutter: at 8 samples a falling sheet otherwise prints as a stack of lines
   await desk(S); const w = await wall(S); w.material = w.material.clone(); w.material.emissive.set('#16392a'); w.material.emissiveIntensity = .16; const sp = await spike(S, { z: SZ, count: 0, height: TIP }); const slips = [];
   for (let i = 0; i < 10; i++) { const s = await slip(S, { text: null, seed: 3 + i }); s.shadow.visible = false; await paint(s, i, HOVER[i].n === 3); slips.push(s);

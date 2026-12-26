@@ -34,6 +34,6 @@ Not installed, on purpose: `leonxlnx/taste-skill` (needs its own Node scripts an
 
 | Surface | File(s) | What it is for |
 |---|---|---|
-| Logos | `marketing/logos/` | Four WillContact directions as SVG. No choice made yet. |
+| Logos | `marketing/logos/` | `final/` is the finished logo, The Switch, with its one-page sheet. The rest are the directions it came from. |
 | 3D films and stills | `marketing/studio/` | HyperFrames and three.js. One shared night desk, 4 logo films, 12 weekly films, 12 stills. |
 | Campaign page | `marketing/campaign/page/index.html` | Twelve weeks: watch, copy the words, post. |

@@ -12,7 +12,7 @@ import { THREE, C, film, asset, lerp, rand } from '../set/studio.js';
 import { materials } from '../set/base.js';
 import { say } from '../set/type.js';
 import { spike } from '../set/props/paper.js';
-const logo = async (side = 'right') => { const d = document.createElement('div'); d.style.cssText = `position:absolute;${side}:84px;bottom:78px;width:230px;z-index:6`; d.innerHTML = await (await fetch(asset('logos/current/lockup-dark.svg'))).text(); const s = d.querySelector('svg'); s.removeAttribute('height'); s.setAttribute('width', 230); s.style.cssText = 'display:block;width:230px;height:auto'; document.getElementById('root').append(d); };
+const logo = async (side = 'right') => { const d = document.createElement('div'); d.style.cssText = `position:absolute;${side}:84px;bottom:78px;width:196px;z-index:6`; d.innerHTML = await (await fetch(asset('logos/current/stacked-dark.svg'))).text(); const s = d.querySelector('svg'); s.removeAttribute('height'); s.setAttribute("width", 196); s.style.cssText = 'display:block;width:196px;height:auto'; document.getElementById('root').append(d); };
 
 film('w03-still', { w: 1080, h: 1350, duration: 1, fps: 24, build: async S => {
   await materials(); S.scene.background = new THREE.Color('#2f473c'); // one flat green, no floor and no backdrop: the only thing under the spike is its own shadow
