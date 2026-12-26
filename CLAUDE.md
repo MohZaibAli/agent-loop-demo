@@ -4,6 +4,9 @@ Monorepo of demo products. `sandbox-agents/` is the cloud coding agent; `outboun
 and Outreach (embeddable AI receptionist). Each has its own `Makefile`, tests and Dockerfile and deploys
 as its own Railway service from this branch.
 
+Where the work goes on: the product that grew out of these demos lives in the private repository `calling-engine`. To continue it, check out
+its branch `continue-here` and read `HANDOVER.md` there first.
+
 Rules that always apply:
 - Never place a real call or send a real SMS unless the user writes `run real`. Everything defaults to mock.
 - Run the subproject's `make test` before pushing. E2E uses Playwright at `/opt/pw-browsers`.
