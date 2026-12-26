@@ -174,3 +174,50 @@ async def test_claude_compiler_parses_structured_output_with_fake_client():
 
     with pytest.raises(FlowError):
         await ClaudeCompiler(client=RefusingClient()).compile("x" * 20, BRAND)
+
+
+class _Counting:
+    """A live-shaped provider that sends nothing and counts how often it was asked to."""
+    def __init__(self, inner):
+        self.inner, self.name, self.asked = inner, inner.name, 0
+
+    async def send_sms(self, *a):
+        self.asked += 1
+        r = await self.inner.send_sms(*a)
+        r.mock, r.price_usd = False, 0.0079
+        return r
+
+    async def create_call(self, *a):
+        self.asked += 1
+        r = await self.inner.create_call(*a)
+        r.mock = False
+        return r
+
+
+async def _live_lead(tmp_path, ceiling):
+    from agent.budget import Budget
+    from agent.events import EventLog
+    from agent.providers import Providers
+    from agent.retell import MockRetellClient
+    from agent.twilio_client import MockTwilioClient
+    from outreach.receptionist import run_receptionist
+    s = Store(str(tmp_path / "o.sqlite3"))
+    lead = s.create_lead(s.create_tenant("Acme")["id"], name="Jo", phone="+15550100001", message="hi")
+    p = Providers(name="live", sms=_Counting(MockTwilioClient()), calls=_Counting(MockRetellClient()))
+    budget = Budget(path=str(tmp_path / "spend.json"), ceiling=ceiling)
+    res = await run_receptionist(s, lead["id"], p, EventLog(), budget, run_id="r", wait_s=0)
+    return res, p, budget
+
+
+async def test_the_spend_ceiling_stops_a_live_lead_before_anything_is_sent(tmp_path):
+    res, p, budget = await _live_lead(tmp_path, ceiling=0.01)
+    assert res["status"] == "failed" and "exceeds remaining" in res["error"]
+    assert (p.sms.asked, p.calls.asked) == (0, 0)
+    assert budget.spent() == 0.0
+
+
+async def test_a_live_lead_costs_what_it_cost(tmp_path):
+    res, p, budget = await _live_lead(tmp_path, ceiling=5)
+    assert res["status"] == "completed", res
+    assert (p.sms.asked, p.calls.asked) == (1, 1)
+    assert budget.spent() == pytest.approx(res["cost_usd"]) and res["cost_usd"] == pytest.approx(0.4279)

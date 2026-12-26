@@ -1,12 +1,26 @@
-"""Global spend guard persisted to SPEND_FILE under a file lock."""
+"""Global spend guard persisted to SPEND_FILE under a file lock.
+
+The calling engine shares this file and its format: {"spent": 1.23}, with a lock beside it. No file means nothing was
+spent yet. A file that can't be read or makes no sense means nobody knows what was spent, so nothing more may be, and
+the file is left as it is for a person to look at.
+"""
 from __future__ import annotations
 
 import fcntl
 import json
+import logging
+import math
 import os
+from collections.abc import Callable
 from pathlib import Path
 
 from agent.config import load_config
+
+log = logging.getLogger(__name__)
+
+
+class SpendUnknown(Exception):
+    """The spend file is there, but what it says can't be trusted."""
 
 
 class Budget:
@@ -28,35 +42,84 @@ class Budget:
 
     def _read(self) -> float:
         try:
-            return float(json.loads(self.path.read_text()).get("spent", 0.0))
-        except (FileNotFoundError, ValueError):
+            text = self.path.read_text()
+        except FileNotFoundError:
             return 0.0
+        except OSError as exc:
+            raise SpendUnknown(f"the spend file {self.path} can't be read; fix it before anything more is spent") from exc
+        try:
+            spent = json.loads(text)["spent"]
+            if isinstance(spent, bool) or not math.isfinite(spent) or spent < 0:
+                raise ValueError(spent)
+        except (ValueError, KeyError, TypeError) as exc:
+            raise SpendUnknown(f"the spend file {self.path} is damaged; fix it before anything more is spent") from exc
+        return float(spent)
 
     def spent(self) -> float:
-        return self._read()
+        """What was spent, or the whole ceiling when nobody can tell."""
+        try:
+            return self._read()
+        except SpendUnknown:
+            return self.ceiling
 
     def remaining(self) -> float:
         return max(0.0, self.ceiling - self.spent())
 
+    def _room_for(self, spent: float, estimate: float) -> str:
+        """Why this much can't be spent, or nothing when it can."""
+        if spent >= self.ceiling:
+            return f"global budget exhausted (${self.ceiling:.2f})"
+        left = self.ceiling - spent
+        return f"estimated ${estimate:.3f} exceeds remaining ${left:.3f}" if estimate > left else ""
+
     def can_start(self, estimate: float) -> tuple[bool, str]:
-        if self.spent() >= self.ceiling:
-            return False, f"global budget exhausted (${self.ceiling:.2f})"
-        if estimate > self.remaining():
-            return False, f"estimated ${estimate:.3f} exceeds remaining ${self.remaining():.3f}"
-        return True, ""
+        try:
+            why = self._room_for(self._read(), estimate)
+        except SpendUnknown as exc:
+            why = str(exc)
+        return not why, why
+
+    def _change(self, how: Callable[[float], float]) -> float:
+        self.path.parent.mkdir(parents=True, exist_ok=True)
+        with open(self.path.with_suffix(".lock"), "w") as lock:
+            fcntl.flock(lock, fcntl.LOCK_EX)
+            total = max(0.0, how(self._read()))
+            tmp = self.path.with_suffix(".tmp")
+            tmp.write_text(json.dumps({"spent": round(total, 8)}))
+            os.replace(tmp, self.path)
+        return total
 
     def add(self, amount: float) -> float:
         if amount <= 0:
             return self.spent()
-        self.path.parent.mkdir(parents=True, exist_ok=True)
-        with open(self.path.with_suffix(".lock"), "w") as lock:
-            fcntl.flock(lock, fcntl.LOCK_EX)
-            total = self._read() + amount
-            tmp = self.path.with_suffix(".tmp")
-            tmp.write_text(json.dumps({"spent": round(total, 8)}))
-            os.replace(tmp, self.path)
-            fcntl.flock(lock, fcntl.LOCK_UN)
-        return total
+        try:
+            return self._change(lambda spent: spent + amount)
+        except SpendUnknown as exc:
+            log.error("$%.4f was spent and could not be written down: %s", amount, exc)
+            return self.ceiling
+
+    def reserve(self, estimate: float) -> tuple[bool, str]:
+        """Sets the money aside before it is spent, so that several calls at once can't pass the ceiling together.
+        If the program dies in between, it stays counted as spent."""
+        refused = ""
+
+        def take(spent: float) -> float:
+            nonlocal refused
+            refused = self._room_for(spent, estimate)
+            return spent if refused else spent + estimate
+
+        try:
+            self._change(take)
+        except SpendUnknown as exc:
+            refused = str(exc)
+        return not refused, refused
+
+    def settle(self, reserved: float, actual: float) -> None:
+        """Gives back what was set aside and not used."""
+        try:
+            self._change(lambda spent: spent - reserved + actual)
+        except SpendUnknown as exc:
+            log.error("$%.4f was spent and could not be settled: %s", actual, exc)
 
     def snapshot(self) -> dict[str, float]:
         spent = self.spent()

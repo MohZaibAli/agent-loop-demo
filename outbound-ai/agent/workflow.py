@@ -48,8 +48,11 @@ async def run_workflow(sheet: Sheet, providers: Providers, events: EventLog, bud
     max_leads = max_leads or int(cfg["max_leads_per_run"])
     delay = wait_seconds(providers.mock) if wait_s is None else wait_s
     mode = "MOCK" if providers.mock else "LIVE"
+    reserved = 0.0
 
     def finish(status: str, error: str | None = None) -> RunResult:
+        if reserved:
+            budget.settle(reserved, result.cost_usd)
         result.status, result.error = status, error
         result.duration_s = time.monotonic() - started
         events.emit("run_finished", run_id=run_id, mode=mode, **result.to_dict())
@@ -79,10 +82,12 @@ async def run_workflow(sheet: Sheet, providers: Providers, events: EventLog, bud
             return finish("skipped", "no pending leads")
 
         estimate = budget.estimate_lead() * len(pending)
-        ok, reason = budget.can_start(0.0 if providers.mock else estimate)
-        if not ok:
-            events.emit("step_error", "FILTER_LEADS", error=reason, estimate_usd=estimate)
-            return finish("failed", reason)
+        if not providers.mock:
+            ok, reason = budget.reserve(estimate)
+            if not ok:
+                events.emit("step_error", "FILTER_LEADS", error=reason, estimate_usd=estimate)
+                return finish("failed", reason)
+            reserved = estimate
 
         for lead in pending:
             await _process_lead(lead, sheet, providers, events, budget, result, delay, tick_s)
@@ -103,8 +108,6 @@ async def _process_lead(lead: Lead, sheet: Sheet, providers: Providers, events: 
     cost = 0.0 if sms.mock else sms.price_usd
     events.emit("step_payload", "SEND_SMS", **ctx, sms=sms.to_dict())
     events.emit("step_complete", "SEND_SMS", **ctx, sid=sms.sid, status=sms.status, cost_usd=cost)
-    if cost:
-        budget.add(cost)
     result.cost_usd += cost
 
     # 4. WAIT
@@ -124,8 +127,6 @@ async def _process_lead(lead: Lead, sheet: Sheet, providers: Providers, events: 
     events.emit("step_payload", "RETELL_CALL", **ctx, request=call.request, response=call.response)
     events.emit("step_complete", "RETELL_CALL", **ctx, call_id=call.call_id, call_status=call.call_status,
                 cost_usd=call_cost)
-    if call_cost:
-        budget.add(call_cost)
     result.cost_usd += call_cost
 
     # 6. UPDATE_SHEET

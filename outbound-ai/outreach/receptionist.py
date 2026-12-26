@@ -32,8 +32,13 @@ async def run_receptionist(store: Store, lead_id: str, providers: Providers, eve
         "company": brand.get("company", ""), "agent_name": brand.get("agent_name", "Sarah"),
         "call_script": to_prompt(flow["graph"], brand) if flow else "",
     }
-    cost = 0.0
+    cost = reserved = 0.0
     try:
+        if not providers.mock:
+            ok, reason = budget.reserve(budget.estimate_lead())
+            if not ok:
+                raise RuntimeError(reason)
+            reserved = budget.estimate_lead()
         events.emit("step_start", "FETCH_LEAD", run_id=run_id, mode=mode, lead_id=lead_id, tenant=tenant["name"])
         events.emit("step_payload", "FETCH_LEAD", lead={k: lead[k] for k in ("id", "name", "phone", "email", "message", "page")},
                     flow_version=flow["version"] if flow else None)
@@ -43,8 +48,6 @@ async def run_receptionist(store: Store, lead_id: str, providers: Providers, eve
         sms = await providers.sms.send_sms(lead["phone"], variables)
         c = 0.0 if sms.mock else sms.price_usd
         cost += c
-        if c:
-            budget.add(c)
         store.update_lead(lead_id, status="sms_sent", sms_sid=sms.sid)
         events.emit("step_payload", "SEND_SMS", sms=sms.to_dict())
         events.emit("step_complete", "SEND_SMS", sid=sms.sid, status=sms.status, cost_usd=c)
@@ -63,8 +66,6 @@ async def run_receptionist(store: Store, lead_id: str, providers: Providers, eve
         call = await providers.calls.create_call(lead["phone"], variables)
         c = 0.0 if call.mock else budget.call_cost()
         cost += c
-        if c:
-            budget.add(c)
         events.emit("step_payload", "RETELL_CALL", request=call.request, response=call.response)
         events.emit("step_complete", "RETELL_CALL", call_id=call.call_id, call_status=call.call_status, cost_usd=c)
         if call.mock and RING_MOCK > 0:
@@ -97,6 +98,8 @@ async def run_receptionist(store: Store, lead_id: str, providers: Providers, eve
         store.update_lead(lead_id, status="failed", outcome={"error": str(exc)})
         events.emit("step_error", None, error=f"{type(exc).__name__}: {exc}")
         result = {"status": "failed", "lead_status": "failed", "cost_usd": round(cost, 6), "error": str(exc)}
+    if reserved:
+        budget.settle(reserved, cost)
     events.emit("run_finished", run_id=run_id, mode=mode, **result)
     return result
 
