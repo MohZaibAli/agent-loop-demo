@@ -16,6 +16,12 @@ available in the cloud sandbox; update by re-fetching the same paths.
 | fix-layout-shift | emilkowalski/skills | CLS problems; ships `scripts/shifts.cjs` for measuring with Playwright. |
 | animation-vocabulary | emilkowalski/skills | Shared terms for easing, springs and durations when discussing motion. |
 
+## Finding things online
+
+| Skill | Source | Use when |
+|---|---|---|
+| find-online | Written here, from the search for voices on December 30, 2026 | Anything has to be found, compared or sourced on the internet: tools, models, data, services, prices, "is this allowed for business". |
+
 Not installed, on purpose: `leonxlnx/taste-skill` (needs its own Node scripts and a Stop hook) and
 `pbakaus/impeccable` (needs the `npx impeccable` launcher). Both are strong; add them from a machine with Node.
 
